@@ -171,17 +171,17 @@ export const BRECHA_MINIMA_AEROPUERTO = 1.05;
  * Una categoría sin valor aquí se queda con el mínimo de la fórmula.
  */
 export const MINIMO_DESDE_AEROPUERTO: Partial<Record<Category, number>> = {
-  // SUV Lux: $2,500 desde el 16 nov 2026 = $2,300 hacia + $200 (antes 2450;
-  // 2750 antes del 18 oct 2026).
-  suv: 2500,
+  // SUV Lux: $2,300 desde el 29 nov 2026 (antes 2500 = 2300 hacia + 200;
+  // 2450 antes del 16 nov; 2750 antes del 18 oct 2026).
+  suv: 2300,
   // Executive, decisión del dueño del 18 oct 2026. Sólo muerde en los
   // trayectos cortos desde terminal —AICM a Centro/Roma/Condesa y cualquier
   // destino a menos de unos 13 km—, que es donde la fórmula caía a $1,160
   // por el mínimo de la categoría. El resto de rutas ya está por encima.
   executive: 1300,
 };
-// SUV Lux: $2,300 desde el 10 nov 2026 (antes 2150), igual al mínimo de traslado.
-export const MINIMO_HACIA_AEROPUERTO: Partial<Record<Category, number>> = { suv: 2300 };
+// SUV Lux: $1,950 desde el 29 nov 2026 (antes 2300; 2150 antes del 10 nov), igual al mínimo de traslado.
+export const MINIMO_HACIA_AEROPUERTO: Partial<Record<Category, number>> = { suv: 1950 };
 
 /**
  * PRIMA POR RECOGER EN LA TERMINAL, sobre el precio de LLEVAR a esa misma
@@ -230,27 +230,33 @@ const SUV_LUX_AEROPUERTO: Record<AirportCode, ReadonlyArray<readonly [number, nu
   // la competencia: $2,950 a Polanco quedaba arriba del mercado. Por horas no
   // se toca. AIFA y Toluca sin cambio.
   MEX: [
-    [8.5, 2500, 2150], // Centro / Roma / Condesa ($2,500 desde el 16 nov 2026)
-    [17.8, 2650, 2350], // Polanco / Lomas
-    [27.1, 3250, 2950], // Satélite / Naucalpan
-    [28.2, 3350, 3050], // Santa Fe / Interlomas
+    // 29 nov 2026: Centro baja a $2,300 recoger / $1,950 llevar. En las demás
+    // zonas la columna "llevar" ya es la efectiva (recoger − $200, la brecha
+    // del 16 nov), para que la brecha de cada zona salga de la propia tabla.
+    [8.5, 2300, 1950], // Centro / Roma / Condesa (antes 2500 / 2300)
+    [17.8, 2650, 2450], // Polanco / Lomas
+    [27.1, 3250, 3050], // Satélite / Naucalpan
+    [28.2, 3350, 3150], // Santa Fe / Interlomas
   ],
   NLU: [
-    [41.8, 4950, 4650], // Centro / Roma / Condesa
-    [51.1, 5150, 4850], // Polanco / Lomas
-    [66.1, 5650, 5350], // Santa Fe / Interlomas
+    [41.8, 4950, 4750], // Centro / Roma / Condesa
+    [51.1, 5150, 4950], // Polanco / Lomas
+    [66.1, 5650, 5450], // Santa Fe / Interlomas
   ],
   TLC: [
-    [43.1, 4750, 4450], // Santa Fe
-    [54.1, 4950, 4650], // Polanco / Lomas
-    [63.3, 5250, 4950], // Centro / Roma / Condesa
+    [43.1, 4750, 4550], // Santa Fe
+    [54.1, 4950, 4750], // Polanco / Lomas
+    [63.3, 5250, 5050], // Centro / Roma / Condesa
   ],
 };
 
 function tarifaZonaSuvLux(km: number, aeropuerto: AirportCode, hacia: boolean): number {
   const col = hacia ? 2 : 1;
+  // AIFA y Toluca arrancan en los mínimos previos al 29 nov 2026 (2500 / 2300):
+  // la baja de mínimos de ese día es sólo para el AICM y la ciudad.
+  const cero = aeropuerto === "MEX" ? [MINIMO_DESDE_AEROPUERTO.suv!, MINIMO_HACIA_AEROPUERTO.suv!] : [2500, 2300];
   const puntos: ReadonlyArray<readonly [number, number, number]> = [
-    [0, MINIMO_DESDE_AEROPUERTO.suv!, MINIMO_HACIA_AEROPUERTO.suv!],
+    [0, cero[0], cero[1]],
     ...SUV_LUX_AEROPUERTO[aeropuerto],
   ];
   const ultimo = puntos[puntos.length - 1];
@@ -299,7 +305,8 @@ const PISO_FORANEO: Partial<Record<Category, (km: number) => number>> = {
  * final y no a `tariffs.min` para no inflar los traslados de aeropuerto, que
  * ya fija la tabla por zona (hacia la terminal: MINIMO_HACIA_AEROPUERTO).
  */
-const MINIMO_TRASLADO_CON_IVA: Partial<Record<Category, number>> = { suv: 2300 };
+// 29 nov 2026: baja a $1,950 (antes 2300) para recuperar reservas web.
+const MINIMO_TRASLADO_CON_IVA: Partial<Record<Category, number>> = { suv: 1950 };
 
 /**
  * BRECHA MÁXIMA ENTRE RECOGER Y LLEVAR, con IVA. Decisión del dueño, 16 nov
@@ -374,7 +381,9 @@ export function calculatePrice(
       Math.min(pedido, techo),
       MINIMO_HACIA_AEROPUERTO[category] ?? 0,
       zona(true),
-      brecha ? desdeFormula() - brecha : 0,
+      // En el mínimo de Centro la brecha es mayor ($350, 29 nov 2026): manda
+      // la que fija la tabla por zona si supera la general.
+      brecha ? desdeFormula() - Math.max(brecha, zona(false) - zona(true)) : 0,
     );
   };
 

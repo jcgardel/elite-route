@@ -315,8 +315,18 @@ export function precioConEscalade(precio: number, cat: Category, escalade: boole
  */
 export const HORAS_MIN_CATEGORIA: Partial<Record<Category, number>> = { suv: 5 };
 
+/**
+ * Mínimo por horas por categoría en fechas puntuales, en toda la ciudad (sin
+ * importar la recogida). 29 nov 2026: SUV Lux a 8 horas en las fechas de los
+ * conciertos de Bruno Mars (3, 4, 7, 8 y 11 dic 2026).
+ */
+export const HORAS_MIN_FECHA: ReadonlyArray<{ fechas: readonly string[]; horas: Partial<Record<Category, number>> }> = [
+  { fechas: ["2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-11"], horas: { suv: 8 } },
+];
+
 /** Horas mínimas del servicio por horas para esa fecha y categoría. */
 export function horasMinimas(fecha: string, normal: number, cat?: Category) {
-  const base = Math.max(normal, (cat && HORAS_MIN_CATEGORIA[cat]) || 0);
+  const porFecha = cat ? Math.max(0, ...HORAS_MIN_FECHA.filter((r) => r.fechas.includes(fecha)).map((r) => r.horas[cat] ?? 0)) : 0;
+  const base = Math.max(normal, (cat && HORAS_MIN_CATEGORIA[cat]) || 0, porFecha);
   return Math.max(base, eventoDe(fecha)?.horasMin ?? 0);
 }

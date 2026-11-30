@@ -627,6 +627,8 @@ export default function ChauffeurPage({ lang }: { lang: Lang }) {
             <span className="cf-cardmark">VISA</span>
             <span className="cf-cardmark">MASTERCARD</span>
             <span className="cf-cardmark">AMEX</span>
+            <span className="cf-cardmark">APPLE PAY</span>
+            <span className="cf-cardmark">GOOGLE PAY</span>
           </p>
 
           {/* Sin domicilio: es la casa del dueño. Ver el pie de HomeClient. */}

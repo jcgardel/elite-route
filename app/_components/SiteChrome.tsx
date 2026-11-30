@@ -149,6 +149,8 @@ export function SiteFooter({ lang }: { lang: Lang }) {
           <span className="sc-card">VISA</span>
           <span className="sc-card">MASTERCARD</span>
           <span className="sc-card">AMEX</span>
+          <span className="sc-card">APPLE PAY</span>
+          <span className="sc-card">GOOGLE PAY</span>
         </p>
         <a href="mailto:contabilidad@eliteroute.mx">{t.billing} · contabilidad@eliteroute.mx</a>
       </div>

@@ -1820,6 +1820,8 @@ export default function HomeClient({
                     <span className="er-cardmark">VISA</span>
                     <span className="er-cardmark">MASTERCARD</span>
                     <span className="er-cardmark">AMEX</span>
+                    <span className="er-cardmark">APPLE PAY</span>
+                    <span className="er-cardmark">GOOGLE PAY</span>
                   </span>
                 </p>
 
@@ -2817,6 +2819,8 @@ export default function HomeClient({
                   <span className="er-cardmark">VISA</span>
                   <span className="er-cardmark">MASTERCARD</span>
                   <span className="er-cardmark">AMEX</span>
+                  <span className="er-cardmark">APPLE PAY</span>
+                  <span className="er-cardmark">GOOGLE PAY</span>
                 </span>
               </p>
               <a className="er-foot-billing" href="mailto:contabilidad@eliteroute.mx">

@@ -1,0 +1,39 @@
+import "server-only";
+
+import { calculatePrice } from "./booking";
+import { LEGS, aeropuertoDeLeg } from "./distances";
+import { ROUTES, type RouteKey } from "./routes";
+
+/**
+ * El "desde" que se anuncia por ruta en títulos de Google y en la portada:
+ * Sedan Lite, la categoría de entrada (decisión del dueño, 30 nov 2026).
+ *
+ * En las rutas de aeropuerto es la SALIDA desde la terminal —la dirección
+ * que dice el título, "AICM a Polanco"—, con el mismo cálculo que la
+ * columna "Desde AICM" de la tabla de la página. En las foráneas, su
+ * precio único. Así el número del título siempre está en la tabla.
+ */
+export function precioDesdeLite(key: RouteKey): number {
+  const leg = LEGS[key];
+  if (ROUTES[key].precioUnico === true) {
+    return calculatePrice(leg.km, leg.min, "sedan", "route", 3, false, false, aeropuertoDeLeg(key));
+  }
+  return calculatePrice(leg.km, leg.min, "sedan", "route", 3, true, false, aeropuertoDeLeg(key));
+}
+
+export function mxn(n: number) {
+  return "$" + n.toLocaleString("es-MX");
+}
+
+/** "Traslado AICM a Polanco | Precio Fijo con IVA" → "Traslado AICM a Polanco desde $812 | IVA incluido". */
+export function tituloConDesde(lang: "es" | "en", key: RouteKey): string {
+  const base = ROUTES[key][lang].metaTitle.split(" | ")[0];
+  const p = mxn(precioDesdeLite(key));
+  return lang === "es" ? `${base} desde ${p} | IVA incluido` : `${base} from ${p} MXN`;
+}
+
+export function descripcionConDesde(lang: "es" | "en", key: RouteKey): string {
+  const p = mxn(precioDesdeLite(key));
+  const pre = lang === "es" ? `Desde ${p} en Sedan Lite, IVA incluido. ` : `From ${p} MXN in Sedan Lite, VAT included. `;
+  return pre + ROUTES[key][lang].metaDescription;
+}

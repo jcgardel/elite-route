@@ -4,6 +4,7 @@ import { pageMetadata } from "@/lib/seo";
 import { paquetesTours, tablasCotizador } from "@/lib/price-book";
 import { isLang, LANGS, path, SITE, url, type Lang } from "@/lib/i18n";
 import { ROUTES, ROUTE_KEYS, routePath } from "@/lib/routes";
+import { mxn, precioDesdeLite } from "@/lib/route-desde";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -156,6 +157,9 @@ function enlacesDeRuta(lang: Lang) {
     href: routePath(lang, key),
     label: `${corto(ROUTES[key][lang].airport)} → ${ROUTES[key][lang].zone}`,
     foranea: ROUTES[key].precioUnico === true,
+    // "Desde" en Sedan Lite (30 nov 2026): el mismo número que el título de
+    // la página de la ruta y que su tabla.
+    desde: mxn(precioDesdeLite(key)),
   }));
 }
 

@@ -6,6 +6,7 @@ import { isLang, path, SITE } from "@/lib/i18n";
 import { socialImage } from "@/lib/seo";
 import { ROUTE_KEYS, ROUTES, routeFromSlug, routePath, routeSlug } from "@/lib/routes";
 import { LEGS } from "@/lib/distances";
+import { descripcionConDesde, tituloConDesde } from "@/lib/route-desde";
 
 const LANG = "en" as const;
 const PARAM = "route";
@@ -23,12 +24,13 @@ export async function generateMetadata({ params }: Props) {
   const p = await params;
   const key = routeFromSlug(LANG, p.route);
   if (!isLang(p.lang) || p.lang !== LANG || !key) notFound();
-  const c = ROUTES[key][LANG];
+  const title = tituloConDesde(LANG, key);
+  const description = descripcionConDesde(LANG, key);
 
   return {
-    title: c.metaTitle,
-    description: c.metaDescription,
-    keywords: c.keywords,
+    title,
+    description,
+    keywords: ROUTES[key][LANG].keywords,
     alternates: {
       canonical: SITE + routePath(LANG, key),
       languages: {
@@ -38,8 +40,8 @@ export async function generateMetadata({ params }: Props) {
       },
     },
     openGraph: {
-      title: c.metaTitle,
-      description: c.metaDescription,
+      title,
+      description,
       url: SITE + routePath(LANG, key),
       siteName: "Elite Route",
       locale: "en_US",
@@ -49,8 +51,8 @@ export async function generateMetadata({ params }: Props) {
     },
     twitter: {
       card: "summary_large_image",
-      title: c.metaTitle,
-      description: c.metaDescription,
+      title,
+      description,
       images: [socialImage(LANG)],
     },
   };

@@ -66,7 +66,7 @@ const TX = {
     toLabel: "Traslado hacia aeropuerto",
     toTitle: "CDMX → AICM, AIFA y Toluca",
     toCopy:
-      "Precio directo sin espera en aeropuerto. Reserva con al menos 12 horas de anticipación para garantizar disponibilidad.",
+      "Precio directo sin espera en aeropuerto. Reserva con al menos 3 horas de anticipación; con menos de 6 horas aplica un cargo de urgencia del 20%.",
     hourLabel: "Servicio por hora y día completo",
     hourTitle: "Chofer por horas en CDMX",
     hourMore: "Todo sobre el chofer por horas",
@@ -149,7 +149,7 @@ const TX = {
     toLabel: "Transfer to the airport",
     toTitle: "Mexico City → AICM, AIFA and Toluca",
     toCopy:
-      "Direct price with no airport waiting. Book at least 12 hours ahead to guarantee availability.",
+      "Direct price with no airport waiting. Book at least 3 hours ahead; under 6 hours a 20% urgent-service fee applies.",
     hourLabel: "Hourly and full-day service",
     hourTitle: "Chauffeur by the hour in Mexico City",
     hourMore: "Everything about hourly service",

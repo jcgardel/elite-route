@@ -5,7 +5,7 @@ import { CATEGORIES, vehicles, type Category } from "./booking";
 import { CAPACIDAD } from "./vehicles";
 import { contactoValido, cotizar, crearPago, type Cotizacion } from "./cotizacion";
 import { RouteLookupError } from "./distance";
-import { MIN_ADVANCE_HOURS } from "./booking-form";
+import { MIN_ADVANCE_HOURS, URGENTE_HORAS } from "./booking-form";
 import { HORAS_MAX, HORAS_MIN } from "./rate-tables";
 import { REDONDO_HORAS_CORTESIA, REDONDO_HORAS_MAX } from "./service-limits";
 import { enviarTexto } from "./whatsapp";
@@ -161,6 +161,7 @@ function resumenCotizacion(c: Cotizacion) {
     minutos_estimados: c.minutes,
     recoge_en_aeropuerto: c.airportPickup,
     deja_en_aeropuerto: c.airportDropoff,
+    cargo_urgencia_incluido: c.urgente,
   };
 }
 
@@ -228,6 +229,7 @@ La Cadillac Escalade 2027 se puede garantizar dentro de SUV Lux por +20 %.
 Reglas:
 - Nunca des un precio que no salga de la herramienta "cotizar". Si cambia algún dato, vuelve a cotizar.
 - Los servicios se reservan con al menos ${MIN_ADVANCE_HOURS} horas de anticipación. Si es para antes, pasa a humano.
+- Con menos de ${URGENTE_HORAS} horas de anticipación es servicio urgente: el precio de "cotizar" ya incluye un cargo de urgencia del 20 % (cargo_urgencia_incluido). Díselo al cliente al dar el precio.
 - El chofer por horas es de ${HORAS_MIN} a ${HORAS_MAX} horas y sólo dentro de la CDMX.
 - Los precios incluyen chofer, combustible y casetas del trayecto; el pago es con tarjeta por el link.
 - Si la herramienta devuelve "sin_unidades" para una categoría, ofrece las otras; si ninguna sirve, pasa a humano.

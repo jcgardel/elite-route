@@ -34,7 +34,15 @@ import { CAPACIDAD,
   type Zone,
 } from "@/lib/vehicles";
 import { HORAS_MIN, type PaquetesTours, type PrecioPorCategoria, type TablasCotizador, type TablasRedondo } from "@/lib/rate-tables";
-import { MIN_ADVANCE_HOURS, VUELO_MAX, esVueloValido, NOTAS_MAX } from "@/lib/booking-form";
+import {
+  MIN_ADVANCE_HOURS,
+  URGENTE_HORAS,
+  VUELO_MAX,
+  conRecargoUrgente,
+  esVueloValido,
+  horasHastaServicio,
+  NOTAS_MAX,
+} from "@/lib/booking-form";
 import { identidadGa, track } from "@/lib/analytics";
 import { DESPUES_DE_PAGAR } from "@/lib/booking-status";
 import {
@@ -252,7 +260,11 @@ const TX = {
     flightPh: "AM234, AA1234, LA456…",
     flightHelpFrom: "We track this flight and the chauffeur adjusts to the real landing time. The waiting is already included in the fare.",
     flightHelpTo: "So we can check your flight before setting off and choose the pickup time with it in mind.",
-    alertFlight: "The flight number is required for airport transfers.",
+    alertFlight: "The flight number is required for airport pickups.",
+    flightOptional: "(optional)",
+    urgentNote: (h: number) => `Less than ${h} hours' notice: prices include a 20% urgent-service fee.`,
+    stUrgent: "Urgent service",
+    stUrgentValue: "+20% included",
     currencyNote: "Prices are in Mexican pesos. At checkout the amount is converted to your own currency — dollars, pounds, euros — and you see it before confirming.",
     routesTitle: "Every route, with its price in the open",
     routesAirport: "Airport transfers",
@@ -346,7 +358,7 @@ const TX = {
     alertDateTime: "Select the service date and time.",
     alertMinHours: (h: number) => `Minimum hourly service is ${h} hours.`,
     alertPast: "Select a future date and time.",
-    alertAdvance: "At least 12 hours of advance notice are required.",
+    alertAdvance: `At least ${MIN_ADVANCE_HOURS} hours of advance notice are required. For anything sooner, message us on WhatsApp.`,
     alertTooManyReq: "Too many requests. Please wait a moment and try again.",
     alertRouteErr: "We could not calculate the route. Please verify the addresses.",
     alertBloqueada: (n: string) => `${n} is not available on that date. Choose another category or message us on WhatsApp.`,
@@ -439,7 +451,11 @@ const TX = {
     flightPh: "AM234, AA1234, LA456…",
     flightHelpFrom: "Monitoreamos este vuelo y el chofer se ajusta a la hora real de aterrizaje. La espera ya va incluida en la tarifa.",
     flightHelpTo: "Para revisar tu vuelo antes de salir y elegir la hora de recogida con eso en la mano.",
-    alertFlight: "El número de vuelo es obligatorio en traslados de aeropuerto.",
+    alertFlight: "El número de vuelo es obligatorio al recogerte en el aeropuerto.",
+    flightOptional: "(opcional)",
+    urgentNote: (h: number) => `Con menos de ${h} horas de anticipación los precios incluyen un cargo de urgencia del 20%.`,
+    stUrgent: "Servicio urgente",
+    stUrgentValue: "+20% incluido",
     currencyNote: "Los precios están en pesos mexicanos. Al pagar, el importe se convierte a tu moneda y lo ves antes de confirmar.",
     routesTitle: "Cada ruta, con su precio por delante",
     routesAirport: "Traslados de aeropuerto",
@@ -529,7 +545,7 @@ const TX = {
     alertDateTime: "Selecciona la fecha y hora del servicio.",
     alertMinHours: (h: number) => `El servicio mínimo por hora es de ${h} horas.`,
     alertPast: "Selecciona una fecha y hora futura.",
-    alertAdvance: "Se requieren al menos 12 horas de anticipación.",
+    alertAdvance: `Se requieren al menos ${MIN_ADVANCE_HOURS} horas de anticipación. Para antes, escríbenos por WhatsApp.`,
     alertTooManyReq: "Demasiadas solicitudes. Por favor espera un momento e intenta de nuevo.",
     alertRouteErr: "No pudimos calcular la ruta. Por favor verifica las direcciones.",
     alertBloqueada: (n: string) => `${n} no está disponible en esa fecha. Elige otra categoría o escríbenos por WhatsApp.`,
@@ -875,6 +891,8 @@ const styles = `
   .er-routes-list { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px 24px; }
   .er-routes-list a { color:var(--tx); text-decoration:none; font-size:14px; line-height:1.5; opacity:0.85; }
   .er-routes-list a:hover { opacity:1; text-decoration:underline; text-underline-offset:3px; }
+  .er-urgent-note { margin:0 0 14px; padding:10px 14px; border:1px solid rgba(200,164,107,0.45); border-radius:3px; color:#C8A46B; font-size:13px; line-height:1.5; }
+  .er-flight-opt { color:var(--tx2); font-weight:400; text-transform:none; letter-spacing:0; }
   .er-routes-from { display:block; color:#C8A46B; font-size:12px; letter-spacing:0.02em; font-variant-numeric:tabular-nums; }
   .er-routes-rt { margin:14px 0 0; font-size:13.5px; line-height:1.65; color:var(--tx2); }
   .er-routes-rt strong { color:var(--tx); }
@@ -1182,7 +1200,9 @@ export default function HomeClient({
    */
   const [redondo, setRedondo] = useState(false);
   const [horasEspera, setHorasEspera] = useState(REDONDO_HORAS_CORTESIA);
-  const [category, setCategory] = useState<Category>("executive");
+  // Sedan Lite preseleccionada (30 nov 2026): el paso 2 abre con el precio de
+  // entrada. El orden de las tarjetas no cambia: Executive y SUV Lux van primero.
+  const [category, setCategory] = useState<Category>("sedan");
   // Dirección exacta que Google confirmó como aeropuerto. Se guarda el texto
   // (y no un booleano) para que el recargo se caiga solo si el cliente edita
   // el campo después de haber elegido el aeropuerto en el autocompletado.
@@ -1256,6 +1276,14 @@ export default function HomeClient({
   const [paymentLoading, setPaymentLoading] = useState(false);
   const [alert1, setAlert1] = useState("");
   const [alert3, setAlert3] = useState("");
+  // Cada aviso que frena al cliente se cuenta en GA4 (30 nov 2026): sin esto
+  // no se sabe en qué validación se pierde la venta entre cotizar y pagar.
+  useEffect(() => {
+    if (alert1) track("alerta_formulario", { paso: 1, mensaje: alert1.slice(0, 95) });
+  }, [alert1]);
+  useEffect(() => {
+    if (alert3) track("alerta_formulario", { paso: 3, mensaje: alert3.slice(0, 95) });
+  }, [alert3]);
 
   // Lo que la dirección delata por sí sola: el texto del origen —así funciona
   // aunque el cliente escriba "AICM" o "aeropuerto" a mano sin elegir
@@ -1326,10 +1354,23 @@ export default function HomeClient({
   /** Horas a cobrar por categoría: la tarjeta de SUV Lux enseña su mínimo. */
   const horasPara = (cat: Category) => Math.max(rentalHours, horasMinimas(serviceDate, HORAS_MIN, cat));
 
+  /**
+   * El momento en que se validó el paso 1. Se guarda en estado y no se lee
+   * con Date.now() al pintar: así el precio no cambia solo entre un render y
+   * otro, y es el mismo instante con el que se decidió si es urgente.
+   */
+  const [ahora, setAhora] = useState(() => Date.now());
+  const horasAntes = serviceDate && serviceTime ? horasHastaServicio(serviceDate, serviceTime, ahora) : Infinity;
+  /** Menos de URGENTE_HORAS: cargo de urgencia (+20 %), igual que el servidor. */
+  const urgente = horasAntes < URGENTE_HORAS;
+
   /** Precio con la tarifa de evento aplicada según la fecha. */
   function priceFor(cat: Category) {
     const horas = serviceType === "day" ? 10 : serviceType === "hour" ? horasPara(cat) : undefined;
-    return precioConEscalade(precioConEvento(precioBase(cat), cat, serviceDate, horas, origin, serviceTime), cat, escalade);
+    return conRecargoUrgente(
+      precioConEscalade(precioConEvento(precioBase(cat), cat, serviceDate, horas, origin, serviceTime), cat, escalade),
+      horasAntes,
+    );
   }
   function precioBase(cat: Category) {
     if (serviceType === "day") return tablas.dia[cat] ?? 0;
@@ -1368,6 +1409,7 @@ export default function HomeClient({
         serviceType === "route"
           ? [t.stDistance, `${km} km · ${minutes} min`]
           : [t.stDuration, serviceTypeLabelEs(serviceType, rentalHours)],
+        ...(urgente ? [[t.stUrgent, t.stUrgentValue] as [string, string]] : []),
       ]
     : [
         [t.stServiceType, labelServicio],
@@ -1379,6 +1421,7 @@ export default function HomeClient({
         serviceType === "route"
           ? [t.stDistance, `${km} km · ${minutes} min`]
           : [t.stDuration, serviceTypeLabel(serviceType, rentalHours)],
+        ...(urgente ? [[t.stUrgent, t.stUrgentValue] as [string, string]] : []),
       ];
 
   function goStep(n: number) {
@@ -1452,8 +1495,9 @@ export default function HomeClient({
     if (!serviceDate || !serviceTime) { setAlert1(t.alertDateTime); return; }
     if (serviceType === "hour" && rentalHours < horasMin) { setAlert1(t.alertMinHours(horasMin)); return; }
 
-    const svc = new Date(`${serviceDate}T${serviceTime}`);
-    const diff = (svc.getTime() - Date.now()) / 3600000;
+    const momento = Date.now();
+    setAhora(momento);
+    const diff = horasHastaServicio(serviceDate, serviceTime, momento);
     if (diff <= 0) { setAlert1(t.alertPast); return; }
     if (diff < MIN_ADVANCE_HOURS) { setAlert1(t.alertAdvance); return; }
     if (categoriaBloqueada(category, serviceDate)) { setAlert1(t.alertBloqueada(vehicles[category].name)); return; }
@@ -1536,6 +1580,7 @@ export default function HomeClient({
       // Junto al resto del servicio y no al final: es parte de lo que hay
       // que preparar, no una posdata.
       notes.trim() ? `*Solicitudes del cliente:* ${notes.trim()}` : null,
+      urgente ? "⚡ Servicio urgente: incluye cargo de urgencia del 20%" : null,
       "",
       `*💰 Total estimado con IVA: $${price.toLocaleString("es-MX")} MXN*`,
       "",
@@ -1549,7 +1594,7 @@ export default function HomeClient({
     if (!fullName.trim()) { setAlert3(t.alertName); return; }
     if (!phone) { setAlert3(t.alertPhone); return; }
     if (!isValidPhoneNumber(phone)) { setAlert3(t.alertPhoneInvalid); return; }
-    if (airportTrip && !esVueloValido(flightNumber)) { setAlert3(t.alertFlight); return; }
+    if (airportPickup && !esVueloValido(flightNumber)) { setAlert3(t.alertFlight); return; }
     if (airportTrip) { const m = avisoCapacidad(); if (m) { setAlert3(m); return; } }
     if (price === 0) { setAlert3(t.alertPriceErr); return; }
     setAlert3("");
@@ -1588,7 +1633,7 @@ export default function HomeClient({
     if (!fullName.trim()) { setAlert3(t.alertName); return; }
     if (!phone) { setAlert3(t.alertPhone); return; }
     if (!isValidPhoneNumber(phone)) { setAlert3(t.alertPhoneInvalid); return; }
-    if (airportTrip && !esVueloValido(flightNumber)) { setAlert3(t.alertFlight); return; }
+    if (airportPickup && !esVueloValido(flightNumber)) { setAlert3(t.alertFlight); return; }
     if (airportTrip) { const m = avisoCapacidad(); if (m) { setAlert3(m); return; } }
     if (price === 0) { setAlert3(t.alertPriceErr); return; }
 
@@ -2010,6 +2055,8 @@ export default function HomeClient({
               </div>
             )}
 
+            {urgente && <p className="er-urgent-note" role="status">{t.urgentNote(URGENTE_HORAS)}</p>}
+
             <div className="er-vehicles">
               {DISPLAY_ORDER.map((cat) => {
                 const p = priceFor(cat);
@@ -2139,7 +2186,8 @@ export default function HomeClient({
             {airportTrip && (
               <div className="er-field er-flight" style={{ marginBottom: 20 }}>
                 <label className="er-label" htmlFor="flight-input">
-                  {t.flight} <span aria-hidden="true">*</span>
+                  {t.flight}{" "}
+                  {airportPickup ? <span aria-hidden="true">*</span> : <span className="er-flight-opt">{t.flightOptional}</span>}
                 </label>
                 <input
                   id="flight-input"
@@ -2147,7 +2195,7 @@ export default function HomeClient({
                   placeholder={t.flightPh}
                   value={flightNumber}
                   maxLength={VUELO_MAX}
-                  required
+                  required={airportPickup}
                   autoComplete="off"
                   aria-describedby="flight-help"
                   onChange={(e) => setFlightNumber(e.target.value.toUpperCase())}

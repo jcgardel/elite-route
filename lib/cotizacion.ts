@@ -18,7 +18,15 @@ import { getStripe } from "./stripe";
 import { CAPACIDAD } from "./vehicles";
 import { escaladeLibre, hayHueco, ventanaDeOcupacion } from "./agenda";
 import { DEFAULT_LANG, isLang, path } from "./i18n";
-import { MIN_ADVANCE_HOURS, NOTAS_MAX, VUELO_MAX, esVueloValido } from "./booking-form";
+import {
+  MIN_ADVANCE_HOURS,
+  NOTAS_MAX,
+  URGENTE_HORAS,
+  VUELO_MAX,
+  conRecargoUrgente,
+  esVueloValido,
+  horasHastaServicio,
+} from "./booking-form";
 import { lookupRouteDistance } from "./distance";
 import { HORAS_MAX, HORAS_MIN } from "./rate-tables";
 import {
@@ -75,6 +83,8 @@ export type Cotizacion = {
   vehicle: string;
   serviceLabel: string;
   serviceLabelEn: string;
+  /** Menos de URGENTE_HORAS de anticipación: lleva el cargo de urgencia. */
+  urgente: boolean;
 };
 
 export type FalloCotizacion = {
@@ -153,12 +163,13 @@ export async function cotizar(body: Record<string, unknown>): Promise<Cotizacion
 
   // Sin número de vuelo no se puede monitorear el vuelo, que es lo que el
   // sitio promete en el hero, en el FAQ y en las páginas de ruta.
-  if ((airportPickup || airportDropoff) && !esVueloValido(flightNumber)) {
-    return fallo(400, "El número de vuelo es obligatorio en traslados de aeropuerto");
+  // 30 nov 2026: sólo al RECOGER en terminal. Quien va hacia el aeropuerto
+  // puede dejarlo vacío; si lo escribe, se guarda igual.
+  if (airportPickup && !esVueloValido(flightNumber)) {
+    return fallo(400, "El número de vuelo es obligatorio al recoger en el aeropuerto");
   }
 
-  const startsAt = new Date(`${serviceDate}T${serviceTime}`);
-  const hoursUntilService = (startsAt.getTime() - Date.now()) / 3600000;
+  const hoursUntilService = horasHastaServicio(serviceDate, serviceTime);
   if (!Number.isFinite(hoursUntilService) || hoursUntilService < MIN_ADVANCE_HOURS) {
     return fallo(400, `El servicio requiere al menos ${MIN_ADVANCE_HOURS} horas de anticipación`);
   }
@@ -227,7 +238,10 @@ export async function cotizar(body: Record<string, unknown>): Promise<Cotizacion
   // entra: un AICM -> AIFA no puede cobrar las dos cosas.
   const haciaAeropuerto = !airportPickup && airportDropoff;
 
-  const price = precioConEscalade(precioConEvento(
+  // Cargo de urgencia (+20 %) con menos de URGENTE_HORAS: se aplica sobre el
+  // total ya con evento y Escalade, igual que en el cotizador.
+  const urgente = hoursUntilService < URGENTE_HORAS;
+  const price = conRecargoUrgente(precioConEscalade(precioConEvento(
     quiereRedondo
       ? precioRedondo(km, minutes, category, horasEspera, airportPickup)
       : calculatePrice(
@@ -239,7 +253,7 @@ export async function cotizar(body: Record<string, unknown>): Promise<Cotizacion
     serviceType === "day" ? 10 : serviceType === "hour" ? rentalHours : undefined,
     origin,
     serviceTime,
-  ), category, escalade);
+  ), category, escalade), hoursUntilService);
   if (price <= 0) return fallo(400, "No se pudo calcular el total");
 
   // Si el cuerpo no trae idioma —una petición vieja o manipulada— cae al de
@@ -285,6 +299,7 @@ export async function cotizar(body: Record<string, unknown>): Promise<Cotizacion
     vehicle: vehicles[category].name,
     serviceLabel,
     serviceLabelEn,
+    urgente,
   };
 }
 
@@ -310,9 +325,13 @@ export async function crearPago(
 ) {
   // La Escalade viaja en `escalade` y al frente de las notas, que es lo que
   // leen el equipo, el chofer y el correo del cliente.
-  const notasConEscalade = cot.escalade
+  const notasEscalade = cot.escalade
     ? `Cadillac Escalade 2027 garantizada${cot.notes ? ` · ${cot.notes}` : ""}`
     : cot.notes;
+  // El equipo tiene que ver de un vistazo que es urgente: va al frente.
+  const notasConEscalade = cot.urgente
+    ? `URGENTE (+20 %)${notasEscalade ? ` · ${notasEscalade}` : ""}`
+    : notasEscalade;
 
   /** Todo lo que hace falta para operar el servicio, en un solo sitio. */
   const reserva: Record<string, string> = {
@@ -343,6 +362,7 @@ export async function crearPago(
     flightNumber: trimMetadata(cot.flightNumber),
     notes: trimMetadata(notasConEscalade),
     escalade: String(cot.escalade),
+    urgente: String(cot.urgente),
     priceMxn: String(cot.price),
   };
 

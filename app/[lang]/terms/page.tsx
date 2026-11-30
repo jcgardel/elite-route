@@ -52,7 +52,8 @@ export default function TermsPage() {
 
       <h2>Minimum notice</h2>
       <p>
-        Transfers are booked at least <strong>12 hours in advance</strong>. The
+        Transfers are booked at least <strong>3 hours in advance</strong>; under 6 hours a 20%
+        urgent-service fee applies. The
         quote form will not let you pick a closer time. For anything more
         immediate, message us on WhatsApp at{" "}
         <a href={LEGAL.whatsappUrl}>{LEGAL.whatsapp}</a> and we will tell you

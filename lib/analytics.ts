@@ -57,7 +57,9 @@ export type EventoEmbudo =
   /** Pulsó pagar y se le mandó a Stripe. */
   | "pago_iniciado"
   /** Volvió de Stripe con el pago hecho. Cierra el embudo. */
-  | "reserva_pagada";
+  | "reserva_pagada"
+  /** El formulario le mostró un aviso que lo frenó (paso 1 o 3). */
+  | "alerta_formulario";
 
 type Gtag = (comando: string, ...resto: unknown[]) => void;
 

@@ -27,8 +27,37 @@ export const NOTAS_MAX = 300;
  *
  * Los textos del sitio —términos, FAQ, páginas de ruta— dicen este mismo
  * número a mano. Si cambia, hay que cambiarlos también.
+ *
+ * 30 nov 2026: bajó de 12 a 3 horas. Por debajo de URGENTE_HORAS se cobra
+ * el cargo de urgencia (política del dueño: +20 % con menos de 6 h).
  */
-export const MIN_ADVANCE_HOURS = 12;
+export const MIN_ADVANCE_HOURS = 3;
+
+/** Con menos de estas horas de anticipación el servicio es urgente. */
+export const URGENTE_HORAS = 6;
+
+/** Cargo de urgencia: +20 % sobre el total. */
+export const RECARGO_URGENTE = 1.2;
+
+/**
+ * Horas que faltan para el servicio, leyendo fecha y hora como hora de la
+ * Ciudad de México (UTC-6, sin horario de verano desde 2022).
+ *
+ * POR QUÉ EL DESFASE EXPLÍCITO. Sin él, `new Date("2026-12-01T18:00")` se
+ * lee en la zona del equipo que lo ejecuta: bien en el navegador del
+ * cliente, pero el servidor de Vercel corre en UTC y restaba seis horas.
+ * Una reserva a 14 h pasaba el cotizador y el cobro la rechazaba por "menos
+ * de 12 horas" en el último paso.
+ */
+export function horasHastaServicio(serviceDate: string, serviceTime: string, ahora = Date.now()): number {
+  const t = new Date(`${serviceDate}T${serviceTime}:00-06:00`).getTime();
+  return (t - ahora) / 3600000;
+}
+
+/** El total con el cargo de urgencia, si aplica. */
+export function conRecargoUrgente(precio: number, horas: number): number {
+  return horas < URGENTE_HORAS ? Math.round(precio * RECARGO_URGENTE) : precio;
+}
 
 /**
  * Cuánto puede medir un número de vuelo. Los reales rondan los 6 caracteres

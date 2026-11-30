@@ -202,7 +202,7 @@ const TX = {
       ],
       [
         "¿Con cuánta anticipación hay que reservar?",
-        "Doce horas como mínimo. Para un vuelo de madrugada, varios vehículos o un grupo con mucho equipaje, conviene avisar antes.",
+        "Tres horas como mínimo; con menos de seis aplica un cargo de urgencia del 20%. Para un vuelo de madrugada, varios vehículos o un grupo con mucho equipaje, conviene avisar antes.",
       ],
       [
         "¿Cabe todo mi equipaje?",
@@ -222,7 +222,7 @@ const TX = {
 
     ctaTitle: "Reserva tu traslado de aeropuerto",
     ctaCopy:
-      "El cotizador calcula el precio exacto con tu dirección real y te deja pagar con tarjeta. Doce horas de anticipación como mínimo.",
+      "El cotizador calcula el precio exacto con tu dirección real y te deja pagar con tarjeta. Mínimo 3 horas de anticipación; con menos de 6 horas aplica un cargo de urgencia del 20%.",
     ctaBtn: "Cotizar ahora",
 
     alsoTitle: "También te puede servir",
@@ -326,7 +326,7 @@ const TX = {
       ],
       [
         "How far ahead should I book?",
-        "Twelve hours minimum. For an early-morning flight, several vehicles or a group with a lot of luggage, earlier is better.",
+        "Three hours minimum; under six hours a 20% urgent-service fee applies. For an early-morning flight, several vehicles or a group with a lot of luggage, earlier is better.",
       ],
       [
         "Will all my luggage fit?",
@@ -418,7 +418,7 @@ const TX = {
 
     ctaTitle: "Book your airport transfer",
     ctaCopy:
-      "The quote form works out the exact price from your real address and lets you pay by card. Twelve hours' notice minimum.",
+      "The quote form works out the exact price from your real address and lets you pay by card. Minimum 3 hours' notice; under 6 hours a 20% urgent-service fee applies.",
     ctaBtn: "Get a quote",
 
     alsoTitle: "You may also need",

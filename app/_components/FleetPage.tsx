@@ -653,6 +653,8 @@ export default function FleetPage({ lang }: { lang: Lang }) {
             <span className="fl-cardmark">VISA</span>
             <span className="fl-cardmark">MASTERCARD</span>
             <span className="fl-cardmark">AMEX</span>
+            <span className="fl-cardmark">APPLE PAY</span>
+            <span className="fl-cardmark">GOOGLE PAY</span>
           </p>
 
           {/* Sin domicilio: es la casa del dueño. Ver el pie de HomeClient. */}

@@ -650,6 +650,8 @@ export default function ExecutivePage({ lang }: { lang: Lang }) {
             <span className="ex-cardmark">VISA</span>
             <span className="ex-cardmark">MASTERCARD</span>
             <span className="ex-cardmark">AMEX</span>
+            <span className="ex-cardmark">APPLE PAY</span>
+            <span className="ex-cardmark">GOOGLE PAY</span>
           </p>
 
           {/* Sin domicilio: es la casa del dueño. Ver el pie de HomeClient. */}

@@ -567,6 +567,8 @@ export default function HourlyPage({ lang }: { lang: Lang }) {
             <span className="hp-cardmark">VISA</span>
             <span className="hp-cardmark">MASTERCARD</span>
             <span className="hp-cardmark">AMEX</span>
+            <span className="hp-cardmark">APPLE PAY</span>
+            <span className="hp-cardmark">GOOGLE PAY</span>
           </p>
 
           {/* Sin domicilio: es la casa del dueño. Ver el pie de HomeClient. */}

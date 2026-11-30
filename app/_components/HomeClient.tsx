@@ -333,6 +333,7 @@ const TX = {
     // hidratación por un dato que no aporta.
     footRights: "Elite Route MX · Mexico City",
     payBtn: "Pay and reserve with card", payLoading: "Opening secure payment...",
+    payBarBtn: "Pay and book", payBarLabel: "Total incl. VAT",
     whatsappBtn: "Prefer to book over WhatsApp?",
     payStepsTitle: DESPUES_DE_PAGAR.en.pasosTitulo,
     paySteps: DESPUES_DE_PAGAR.en.pasos,
@@ -520,6 +521,7 @@ const TX = {
     footFleet: "Flota",
     footRights: "Elite Route MX · Ciudad de México",
     payBtn: "Pagar y reservar con tarjeta", payLoading: "Abriendo pago seguro...",
+    payBarBtn: "Pagar y reservar", payBarLabel: "Total con IVA",
     whatsappBtn: "¿Prefieres reservar por WhatsApp?",
     payStepsTitle: DESPUES_DE_PAGAR.es.pasosTitulo,
     paySteps: DESPUES_DE_PAGAR.es.pasos,
@@ -951,6 +953,15 @@ const styles = `
   @media (max-width:900px) { .er-testimonials-grid > * { flex-basis:100%; } .er-testimonials { padding:64px 20px; } }
 
   .er-wa-fab { position:fixed; bottom:calc(22px + env(safe-area-inset-bottom)); right:22px; z-index:50; width:56px; height:56px; border-radius:50%; background:#25D366; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 24px -8px rgba(0,0,0,0.6); transition:opacity 0.2s, transform 0.2s, visibility 0.2s; }
+  .er-paybar { display:none; }
+  @media (max-width:700px) {
+    .er-paybar { position:fixed; left:0; right:0; bottom:0; z-index:60; display:flex; align-items:center; gap:14px; padding:10px 16px calc(10px + env(safe-area-inset-bottom)); background:rgba(8,13,18,0.96); border-top:1px solid var(--line); box-shadow:0 -10px 24px -12px rgba(0,0,0,0.7); transition:transform 0.22s var(--ease), visibility 0.22s; }
+    .er-paybar--oculta { transform:translateY(110%); visibility:hidden; }
+    .er-paybar-total { display:flex; flex-direction:column; gap:2px; min-width:0; }
+    .er-paybar-label { font-size:11.5px; color:var(--tx2); letter-spacing:0.02em; }
+    .er-paybar-amount { font-size:18px; font-weight:700; color:var(--tx); font-variant-numeric:tabular-nums; white-space:nowrap; }
+    .er-paybar .er-btn-primary { width:auto; flex:1; min-height:48px; padding:12px 14px; font-size:15px; }
+  }
   @media (max-width:700px) { .er-wa-fab--oculto { opacity:0; visibility:hidden; transform:scale(0.8); pointer-events:none; } }
 
   /* ── Pie ── */
@@ -1283,6 +1294,30 @@ export default function HomeClient({
   }, [alert1]);
   useEffect(() => {
     if (alert3) track("alerta_formulario", { paso: 3, mensaje: alert3.slice(0, 95) });
+  }, [alert3]);
+
+  // BARRA DE PAGO EN MÓVIL. En un teléfono el paso 3 empieza con nombre,
+  // teléfono, vuelo, pasajeros y notas; el total queda a pantalla y media y el
+  // botón de pagar a dos y media. En noviembre de 2026, de 119 personas que
+  // llegaron a este paso sólo 26 pulsaron pagar, y el celular convertía la
+  // mitad que el escritorio. La barra deja el total y el botón siempre a mano
+  // mientras se llenan los datos, y se esconde cuando el botón de verdad ya
+  // está en pantalla para no duplicarlo.
+  const botonPagoRef = useRef<HTMLButtonElement>(null);
+  const [botonPagoALaVista, setBotonPagoALaVista] = useState(false);
+  useEffect(() => {
+    const boton = botonPagoRef.current;
+    if (!boton || typeof IntersectionObserver === "undefined") return;
+    const obs = new IntersectionObserver(([e]) => setBotonPagoALaVista(e.isIntersecting), { threshold: 0.5 });
+    obs.observe(boton);
+    return () => obs.disconnect();
+  }, []);
+
+  // Si falta un dato, el aviso sale junto al botón de abajo. Quien pulsó la
+  // barra está pantallas más arriba y no lo vería: se le lleva hasta él.
+  useEffect(() => {
+    if (!alert3) return;
+    document.querySelector(".er-panel.active .er-alert-err")?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [alert3]);
 
   // Lo que la dirección delata por sí sola: el texto del origen —así funciona
@@ -1629,7 +1664,7 @@ export default function HomeClient({
     );
   }
 
-  async function handleCheckout() {
+  async function handleCheckout(origen: "boton" | "barra_movil" = "boton") {
     if (!fullName.trim()) { setAlert3(t.alertName); return; }
     if (!phone) { setAlert3(t.alertPhone); return; }
     if (!isValidPhoneNumber(phone)) { setAlert3(t.alertPhoneInvalid); return; }
@@ -1644,6 +1679,7 @@ export default function HomeClient({
       value: price,
       currency: "MXN",
       con_solicitudes: notes.trim().length > 0,
+      origen,
     });
     setPaymentLoading(true);
     try {
@@ -2364,9 +2400,30 @@ export default function HomeClient({
             */}
             {lang === "en" && <p className="er-currency-note">{t.currencyNote}</p>}
 
-            <button className="er-btn-primary" onClick={handleCheckout} disabled={paymentLoading || bloqueadoPorAgenda} type="button">
+            <button ref={botonPagoRef} className="er-btn-primary" onClick={() => handleCheckout()} disabled={paymentLoading || bloqueadoPorAgenda} type="button">
               {paymentLoading ? t.payLoading : t.payBtn}
             </button>
+
+            {/* La barra de pago de móvil (ver botonPagoRef). Sólo CSS la
+                muestra en pantallas chicas; aquí se decide cuándo. */}
+            <div
+              className={`er-paybar${step === 3 && formularioALaVista && !botonPagoALaVista && price > 0 && !bloqueadoPorAgenda ? "" : " er-paybar--oculta"}`}
+              aria-hidden={botonPagoALaVista || step !== 3}
+            >
+              <div className="er-paybar-total">
+                <span className="er-paybar-label">{t.payBarLabel}</span>
+                <span className="er-paybar-amount">${price.toLocaleString("es-MX")} MXN</span>
+              </div>
+              <button
+                className="er-btn-primary"
+                onClick={() => handleCheckout("barra_movil")}
+                disabled={paymentLoading}
+                type="button"
+                tabIndex={step === 3 && !botonPagoALaVista ? 0 : -1}
+              >
+                {paymentLoading ? t.payLoading : t.payBarBtn}
+              </button>
+            </div>
 
             {/* La salida para quien no quiere dejar la tarjeta todavía.
                 Deliberadamente un enlace y no un botón: el pago con precio

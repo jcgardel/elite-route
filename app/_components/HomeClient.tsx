@@ -875,6 +875,7 @@ const styles = `
   .er-routes-list { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px 24px; }
   .er-routes-list a { color:var(--tx); text-decoration:none; font-size:14px; line-height:1.5; opacity:0.85; }
   .er-routes-list a:hover { opacity:1; text-decoration:underline; text-underline-offset:3px; }
+  .er-routes-from { display:block; color:#C8A46B; font-size:12px; letter-spacing:0.02em; font-variant-numeric:tabular-nums; }
   .er-routes-rt { margin:14px 0 0; font-size:13.5px; line-height:1.65; color:var(--tx2); }
   .er-routes-rt strong { color:var(--tx); }
 
@@ -1045,7 +1046,7 @@ const TOUR_IMAGES = ["/tours/teotihuacan.webp", "/tours/xochimilco.webp", "/tour
 const CATALOG_ORDER: readonly Category[] = ["suv", "executive", "minivan", "sedan"];
 
 /** Un enlace de ruta ya resuelto en el servidor. Ver `app/[lang]/page.tsx`. */
-export type EnlaceDeRuta = { key: string; href: string; label: string; foranea: boolean };
+export type EnlaceDeRuta = { key: string; href: string; label: string; foranea: boolean; desde: string };
 
 /** Un enlace a una guía, resuelto igual y por el mismo motivo. */
 export type EnlaceDeGuia = { href: string; label: string };
@@ -2586,7 +2587,12 @@ export default function HomeClient({
                     <ul className="er-routes-list">
                       {lista.map((r) => (
                         <li key={r.href}>
-                          <a href={r.href}>{r.label}</a>
+                          <a href={r.href}>
+                            {r.label}
+                            <span className="er-routes-from">
+                              {lang === "es" ? "desde" : "from"} {r.desde}
+                            </span>
+                          </a>
                         </li>
                       ))}
                     </ul>

@@ -76,17 +76,24 @@ const COPY: Partial<Record<Page, Record<Lang, Copy>>> = {
      * note ya desde el resultado de búsqueda. Ver la nota larga en
      * `toluca.en` de `lib/routes.ts` para el porqué de "shuttle".
      */
+    /*
+     * `{desde}` lo rellena la página con `rangoTarifas().low`, el precio más
+     * bajo de sus propias tablas (dic 2026). Igual que en las rutas (#86): un
+     * número en el resultado dice "aquí hay precio publicado" antes del clic.
+     * En noviembre de 2026 la versión en español salió 1,795 veces en la
+     * posición 6.6 y tuvo 35 clics (2%).
+     */
     en: {
-      title: "Mexico City Airport Shuttle Prices | Private Car",
+      title: "Mexico City Airport Shuttle Prices from {desde} MXN | Private Car",
       description:
-        "How much a private airport shuttle costs in Mexico City. Fixed, VAT-included prices for AICM, AIFA and Toluca, charged per vehicle, not per seat.",
+        "How much a private airport shuttle costs in Mexico City: from {desde} MXN, VAT included. Fixed prices for AICM, AIFA and Toluca, charged per vehicle, not per seat.",
       keywords:
         "how much is a shuttle from Mexico City airport, Mexico City airport transfer price, private airport shuttle cost Mexico City, AICM to Polanco rate, private driver cost Mexico City",
     },
     es: {
-      title: "Tarifas de Transporte Ejecutivo en CDMX | Elite Route",
+      title: "Tarifas de chofer y transporte ejecutivo en CDMX desde {desde}",
       description:
-        "Tarifas fijas de traslado ejecutivo en CDMX. Precios con IVA incluido para AICM, AIFA, Toluca y rutas corporativas. Sedan Lite, Executive, SUV Urban y SUV Lux.",
+        "Precios publicados, sin pedir cotización: desde {desde} con IVA incluido. Traslados AICM, AIFA y Toluca, y chofer por horas. Por auto, no por persona.",
       keywords:
         "tarifa traslado aeropuerto CDMX, precio chofer ejecutivo Ciudad de México, tarifa AICM Polanco, costo traslado AIFA CDMX, transporte ejecutivo precio, tarifa chofer privado CDMX",
     },
@@ -359,8 +366,18 @@ export function breadcrumbLd(lang: Lang, trail: Page[]) {
   };
 }
 
-export function pageMetadata(lang: Lang, page: Page): Metadata {
+/**
+ * `vars` rellena los `{nombre}` del título y la descripción con datos que
+ * sólo la página tiene a mano (p. ej. el precio "desde" de sus tablas). Un
+ * `{nombre}` sin valor es un error: nunca debe llegar tal cual a Google.
+ */
+export function pageMetadata(lang: Lang, page: Page, vars: Record<string, string> = {}): Metadata {
   const copy = COPY[page]?.[lang];
   if (!copy) throw new Error(`Sin copy de SEO para ${page}/${lang}`);
-  return metadataFrom(lang, page, copy);
+  const fill = (s: string) =>
+    s.replace(/\{(\w+)\}/g, (_, k: string) => {
+      if (!(k in vars)) throw new Error(`Falta {${k}} en el SEO de ${page}/${lang}`);
+      return vars[k];
+    });
+  return metadataFrom(lang, page, { ...copy, title: fill(copy.title), description: fill(copy.description) });
 }

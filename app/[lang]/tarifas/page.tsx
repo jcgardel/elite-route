@@ -24,7 +24,8 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata() {
-  return pageMetadata(LANG, "rates");
+  // El "desde" del título sale de las mismas tablas que pinta la página.
+  return pageMetadata(LANG, "rates", { desde: "$" + rangoTarifas().low.toLocaleString("es-MX") });
 }
 
 export default async function Page({ params }: { params: Promise<{ lang: string }> }) {

@@ -22,10 +22,16 @@ export const GUIA_TERMINALES: Guia = {
   contenido: {
     en: {
       kicker: "Airport guide",
-      title: "Mexico City Airport: Terminal 1 or Terminal 2?",
+      // El título contesta la búsqueda en vez de repetirla. En noviembre de
+      // 2026 la página salía en la posición 7–9 para "what terminal is
+      // Aeroméxico / Delta / United in Mexico City" con 3,638 apariciones y
+      // 15 clics: el título preguntaba lo mismo que el usuario y no le daba
+      // motivo para entrar. Las aerolíneas y sus terminales son las de la
+      // sección "Which terminal is mine?" de abajo; si cambian allí, cambian aquí.
+      title: "Mexico City Airport Terminals: Delta & Aeroméxico T2, United T1",
       h1: "AICM Terminal 1 or Terminal 2: how to tell, and how to move between them",
       description:
-        "Which airlines use each AICM terminal, why you cannot walk between them, how the free Aerotrén works and what to do if you do not have a boarding pass yet.",
+        "Aeroméxico and Delta: Terminal 2. United, American and most others: Terminal 1. No walking between them: the free Aerotrén takes 5 min with a boarding pass.",
       intro:
         "Mexico City's airport has two terminals in two separate buildings, and people find this out at the worst possible moment. You cannot walk from one to the other. Here is how to know which one you need, how to cross if you are in the wrong one, and how much time to leave.",
       revisado: "Last checked: October 2026",
@@ -177,10 +183,12 @@ export const GUIA_TERMINALES: Guia = {
 
     es: {
       kicker: "Guía de aeropuerto",
-      title: "AICM: ¿Terminal 1 o Terminal 2?",
+      // Mismo motivo que en inglés: 925 apariciones y 1 clic en noviembre de
+      // 2026 para "aeroméxico terminal 1 o 2" y "diferencia terminal 1 y 2".
+      title: "AICM Terminal 1 o 2: Aeroméxico en T2; United y American en T1",
       h1: "AICM Terminal 1 o Terminal 2: cómo saber cuál es la tuya y cómo cambiar",
       description:
-        "Qué aerolíneas usa cada terminal del AICM, por qué no se puede caminar de una a otra, cómo funciona el Aerotrén gratuito y qué hacer sin pase de abordar.",
+        "Aeroméxico y Delta: Terminal 2. United, American y casi todas las demás: Terminal 1. No se camina entre ellas: el Aerotrén gratis tarda 5 min con pase de abordar.",
       intro:
         "El aeropuerto de la Ciudad de México tiene dos terminales en dos edificios separados, y la gente se entera en el peor momento posible. No se puede caminar de una a otra. Esto es cómo saber cuál te toca, cómo cruzar si estás en la equivocada y cuánto tiempo dejar.",
       revisado: "Datos revisados: octubre de 2026",

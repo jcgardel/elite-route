@@ -87,7 +87,7 @@ const TX = {
     faqTitle: "Preguntas frecuentes",
     ctaTitle: "Reserva esta ruta",
     ctaCopy:
-      "El cotizador calcula el precio exacto con tu dirección real y te deja pagar con tarjeta. Doce horas de anticipación como mínimo.",
+      "El cotizador calcula el precio exacto con tu dirección real y te deja pagar con tarjeta. Mínimo 3 horas de anticipación; con menos de 6 horas aplica un cargo de urgencia del 20%.",
     ctaBtn: "Cotizar ahora",
     othersTitle: "Otras rutas",
     allRates: "Ver todas las tarifas",
@@ -144,7 +144,7 @@ const TX = {
     faqTitle: "Frequently asked",
     ctaTitle: "Book this route",
     ctaCopy:
-      "The quote form works out the exact price from your real address and lets you pay by card. Twelve hours' notice minimum.",
+      "The quote form works out the exact price from your real address and lets you pay by card. Minimum 3 hours' notice; under 6 hours a 20% urgent-service fee applies.",
     ctaBtn: "Get a quote",
     othersTitle: "Other routes",
     allRates: "See all rates",

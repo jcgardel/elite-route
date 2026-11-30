@@ -48,8 +48,9 @@ export default function TerminosPage() {
 
       <h2>Anticipación mínima</h2>
       <p>
-        Los traslados se reservan con un mínimo de <strong>12 horas de
-        anticipación</strong>. El cotizador no permite seleccionar un horario
+        Los traslados se reservan con un mínimo de <strong>3 horas de
+        anticipación</strong>; con menos de 6 horas se cobra un cargo de
+        urgencia del 20%. El cotizador no permite seleccionar un horario
         más cercano. Para algo más inmediato, escríbenos por WhatsApp al{" "}
         <a href={LEGAL.whatsappUrl}>{LEGAL.whatsapp}</a> y te decimos si hay
         unidad disponible.

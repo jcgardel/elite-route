@@ -130,7 +130,7 @@ const TX = {
       "El mismo chofer durante todo el servicio contratado.",
       "Monitoreo del vuelo en las salidas de aeropuerto, con la espera ya incluida en la tarifa.",
       "Factura CFDI a solicitud y pago con tarjeta vía Stripe, sin comisión.",
-      "Reserva con doce horas de anticipación como mínimo, confirmada por WhatsApp.",
+      "Reserva con tres horas de anticipación como mínimo, confirmada por WhatsApp.",
     ],
 
     faqTitle: "Preguntas frecuentes",
@@ -157,7 +157,7 @@ const TX = {
       ],
       [
         "¿Con cuánta anticipación hay que reservar?",
-        "Doce horas como mínimo. Para un día completo, una ruta foránea o varios vehículos conviene avisar antes.",
+        "Tres horas como mínimo; con menos de seis aplica un cargo de urgencia del 20%. Para un día completo, una ruta foránea o varios vehículos conviene avisar antes.",
       ],
     ] as ReadonlyArray<readonly [string, string]>,
 
@@ -173,7 +173,7 @@ const TX = {
 
     ctaTitle: "Cotiza tu servicio",
     ctaCopy:
-      "El cotizador calcula el precio exacto con tu dirección real y te deja pagar con tarjeta. Doce horas de anticipación como mínimo.",
+      "El cotizador calcula el precio exacto con tu dirección real y te deja pagar con tarjeta. Mínimo 3 horas de anticipación; con menos de 6 horas aplica un cargo de urgencia del 20%.",
     ctaBtn: "Cotizar ahora",
 
     alsoTitle: "También te puede servir",
@@ -240,7 +240,7 @@ const TX = {
       "The same chauffeur for the whole booked service.",
       "Flight tracking on airport pickups, with the waiting time already covered by the fare.",
       "CFDI invoice on request, and payment by card through Stripe, with no fee.",
-      "Booked twelve hours ahead at the minimum, confirmed over WhatsApp.",
+      "Booked at least three hours ahead, confirmed over WhatsApp.",
     ],
 
     faqTitle: "Frequently asked",
@@ -267,7 +267,7 @@ const TX = {
       ],
       [
         "How far ahead should I book?",
-        "Twelve hours minimum. For a full day, an out-of-town route or several vehicles, earlier is better.",
+        "Three hours minimum; under six hours a 20% urgent-service fee applies. For a full day, an out-of-town route or several vehicles, earlier is better.",
       ],
     ] as ReadonlyArray<readonly [string, string]>,
 
@@ -283,7 +283,7 @@ const TX = {
 
     ctaTitle: "Get your service quoted",
     ctaCopy:
-      "The quote form works out the exact price from your real address and lets you pay by card. Twelve hours' notice minimum.",
+      "The quote form works out the exact price from your real address and lets you pay by card. Minimum 3 hours' notice; under 6 hours a 20% urgent-service fee applies.",
     ctaBtn: "Get a quote",
 
     alsoTitle: "You may also need",

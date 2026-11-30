@@ -99,7 +99,7 @@ const TX = {
       "El conductor es el mismo de principio a fin. No hay un auto distinto en cada parada ni un viaje nuevo que pedir cuando sales de la reunión.",
       "El precio se cierra antes de reservar y no lo mueve el tráfico, la hora ni la demanda del momento.",
       "Las unidades son propias y están aseguradas, con monitoreo GPS las 24 horas.",
-      "Se agenda con anticipación —doce horas como mínimo— y se confirma por WhatsApp; un día antes (o el mismo día si reservas con menos anticipación) te enviamos los datos del chofer, la unidad y el punto de encuentro.",
+      "Se agenda con anticipación —tres horas como mínimo— y se confirma por WhatsApp; un día antes (o el mismo día si reservas con menos anticipación) te enviamos los datos del chofer, la unidad y el punto de encuentro.",
       "En salidas de aeropuerto monitoreamos el vuelo: si aterriza tarde, la espera ya está incluida en la tarifa.",
       "Se emite factura CFDI a solicitud, a nombre de una persona o de una empresa.",
     ],
@@ -115,7 +115,7 @@ const TX = {
     howTitle: "Cómo se contrata",
     how: [
       "Dinos el punto de recogida, el destino o las horas que necesitas, y elige la categoría de vehículo. El precio aparece en pantalla antes de pedirte cualquier dato de pago.",
-      "Pagas con tarjeta vía Stripe o reservas por WhatsApp y te enviamos el enlace de pago. Doce horas de anticipación como mínimo.",
+      "Pagas con tarjeta vía Stripe o reservas por WhatsApp y te enviamos el enlace de pago. Mínimo 3 horas de anticipación; con menos de 6 horas aplica un cargo de urgencia del 20%.",
       "Un día antes (o el mismo día si reservas con menos anticipación) te enviamos los datos del chofer, la unidad y el punto de encuentro. El chofer llega a la hora acordada y se queda contigo hasta terminar.",
     ],
 
@@ -158,7 +158,7 @@ const TX = {
       ],
       [
         "¿Con cuánta anticipación hay que reservar?",
-        "Doce horas como mínimo. Para un día completo o para varios vehículos conviene avisar antes. Si necesitas algo más inmediato, escríbenos por WhatsApp y te decimos si hay unidad disponible.",
+        "Tres horas como mínimo; con menos de seis aplica un cargo de urgencia del 20%. Para un día completo o para varios vehículos conviene avisar antes. Si necesitas algo más inmediato, escríbenos por WhatsApp y te decimos si hay unidad disponible.",
       ],
       [
         "¿Qué pasa si no llego a la hora acordada?",
@@ -182,7 +182,7 @@ const TX = {
 
     ctaTitle: "Reserva tu chofer privado",
     ctaCopy:
-      "El cotizador calcula el precio exacto con tu dirección real y te deja pagar con tarjeta. Doce horas de anticipación como mínimo.",
+      "El cotizador calcula el precio exacto con tu dirección real y te deja pagar con tarjeta. Mínimo 3 horas de anticipación; con menos de 6 horas aplica un cargo de urgencia del 20%.",
     ctaBtn: "Cotizar ahora",
 
     alsoTitle: "También te puede servir",
@@ -221,7 +221,7 @@ const TX = {
       "The driver is the same from start to finish. No different car at every stop, no new ride to order when you walk out of the meeting.",
       "The price is closed before you book and is not moved by traffic, time of day or how busy the moment is.",
       "The vehicles are our own, insured, and GPS-monitored around the clock.",
-      "It is scheduled in advance — twelve hours minimum — and confirmed over WhatsApp; one day before (or on the day if you book at shorter notice), we send you the chauffeur's and vehicle's details and the meeting point.",
+      "It is scheduled in advance — three hours minimum — and confirmed over WhatsApp; one day before (or on the day if you book at shorter notice), we send you the chauffeur's and vehicle's details and the meeting point.",
       "On airport pickups we track the flight: if it lands late, the waiting time is already covered by the fare.",
       "A CFDI invoice is issued on request, to a person or to a company.",
     ],
@@ -237,7 +237,7 @@ const TX = {
     howTitle: "How to book",
     how: [
       "Tell us the pickup point and the destination, or the hours you need, and pick a vehicle category. The price appears on screen before you hand over any payment details.",
-      "Pay by card through Stripe, or book over WhatsApp and we send you the payment link. Twelve hours' notice minimum.",
+      "Pay by card through Stripe, or book over WhatsApp and we send you the payment link. Minimum 3 hours' notice; under 6 hours a 20% urgent-service fee applies.",
       "One day before (or on the day if you book at shorter notice), we send you the chauffeur's and vehicle's details and the meeting point. Your chauffeur arrives at the agreed time and stays with you until the service ends.",
     ],
 
@@ -280,7 +280,7 @@ const TX = {
       ],
       [
         "How far ahead should I book?",
-        "Twelve hours minimum. For a full day or several vehicles, earlier is better. For anything more immediate, message us on WhatsApp and we will tell you whether a vehicle is free.",
+        "Three hours minimum; under six hours a 20% urgent-service fee applies. For a full day or several vehicles, earlier is better. For anything more immediate, message us on WhatsApp and we will tell you whether a vehicle is free.",
       ],
       [
         "What happens if I am late?",
@@ -304,7 +304,7 @@ const TX = {
 
     ctaTitle: "Book your private chauffeur",
     ctaCopy:
-      "The quote form works out the exact price from your real address and lets you pay by card. Twelve hours' notice minimum.",
+      "The quote form works out the exact price from your real address and lets you pay by card. Minimum 3 hours' notice; under 6 hours a 20% urgent-service fee applies.",
     ctaBtn: "Get a quote",
 
     alsoTitle: "You may also need",

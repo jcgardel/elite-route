@@ -25,7 +25,7 @@ import { CAPACIDAD,
   serviceTypeLabel,
   serviceTypeLabelEs,
   vehicles,
-  DISPLAY_ORDER,
+  QUOTE_ORDER,
   FEATURED,
   zoneLabel,
   zoneLabelEs,
@@ -2032,7 +2032,7 @@ export default function HomeClient({
                 value={category}
                 onChange={(e) => { const c = e.target.value as Category; setCategory(c); setRentalHours((h) => Math.max(h, horasMinimas(serviceDate, HORAS_MIN, c))); }}
               >
-                {DISPLAY_ORDER.map((cat) => (
+                {QUOTE_ORDER.map((cat) => (
                   <option key={cat} value={cat} disabled={categoriaBloqueada(cat, serviceDate)}>
                     {vehicles[cat].name} · {categoriaBloqueada(cat, serviceDate) ? t.notAvailable : capFor(cat)}
                   </option>
@@ -2161,7 +2161,7 @@ export default function HomeClient({
             </div>
 
             <div className="er-vehicles">
-              {DISPLAY_ORDER.map((cat) => {
+              {QUOTE_ORDER.map((cat) => {
                 const p = priceFor(cat);
                 const bloqueada = categoriaBloqueada(cat, serviceDate);
                 return (

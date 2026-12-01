@@ -39,6 +39,15 @@ export const CATEGORIES: readonly Category[] = ["sedan", "executive", "minivan",
  */
 export const DISPLAY_ORDER: readonly Category[] = ["executive", "suv", "minivan", "sedan"];
 
+/**
+ * El orden DENTRO DEL COTIZADOR (selector del paso 1 y tarjetas con precio
+ * del paso 2): la más económica primero. Decisión del dueño, 1 dic 2026.
+ * Quien llega por un "desde $780" —que sale del Sedan Lite— veía como primer
+ * precio el de Executive, y en noviembre el 43 % se iba en ese paso. Flota,
+ * portada y B2B siguen con DISPLAY_ORDER.
+ */
+export const QUOTE_ORDER: readonly Category[] = ["sedan", "executive", "suv", "minivan"];
+
 /** Las dos que se destacan en portada y flota. */
 export const FEATURED: readonly Category[] = ["executive", "suv"];
 

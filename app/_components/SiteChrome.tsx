@@ -23,7 +23,7 @@ const TX = {
   es: {
     services: "Servicios", routes: "Rutas", fleet: "Flota", companies: "Empresas",
     about: "Nosotros", contact: "Contacto", quote: "Cotizar", menu: "Menú",
-    call: "Llamar al +52 55 4130 1651",
+    call: "Llamar al +52 55 4358 2919",
     pay: "Pagos procesados por", billing: "Facturación CFDI", rights: "Elite Route MX · Ciudad de México",
     rates: "Tarifas", hourly: "Chofer por horas", airport: "Traslados de aeropuerto",
     chauffeur: "Chofer privado", executive: "Transporte ejecutivo", terms: "Términos", privacy: "Aviso de privacidad",
@@ -31,7 +31,7 @@ const TX = {
   en: {
     services: "Services", routes: "Routes", fleet: "Fleet", companies: "Companies",
     about: "About", contact: "Contact", quote: "Get a quote", menu: "Menu",
-    call: "Call +52 55 4130 1651",
+    call: "Call +52 55 4358 2919",
     pay: "Payments processed by", billing: "CFDI invoicing", rights: "Elite Route MX · Mexico City",
     rates: "Rates", hourly: "Hourly chauffeur", airport: "Airport transfers",
     chauffeur: "Private chauffeur", executive: "Executive transportation", terms: "Terms", privacy: "Privacy",

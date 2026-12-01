@@ -29,13 +29,13 @@ export const GOOGLE_PLACE_URL =
 export const GOOGLE_WRITE_REVIEW_URL = `https://search.google.com/local/writereview?placeid=${GOOGLE_PLACE_ID}`;
 
 /**
- * Lo que dice la ficha hoy. Verificado en Google Maps el 17 de octubre de
- * 2026 (captura del dueño): 5.0 con 32 reseñas. Eran 20 el 27 de agosto y 27
+ * Lo que dice la ficha hoy. Verificado en Google Maps el 1 de diciembre de
+ * 2026: 5.0 con 34 reseñas (32 el 17 de octubre). Eran 20 el 27 de agosto y 27
  * el 7 de septiembre, así que este número envejece solo. Conviene revisarlo cada cierto tiempo — decir menos reseñas de las
  * que hay es regalar prueba social que ya se ganó.
  */
 export const GOOGLE_RATING = "5.0";
-export const GOOGLE_REVIEW_COUNT = 32;
+export const GOOGLE_REVIEW_COUNT = 34;
 
 export type Review = {
   /** Transcrita literalmente de la ficha. */
@@ -52,8 +52,9 @@ export type Review = {
 };
 
 /**
- * Las cinco de la portada, transcritas de la ficha. Las páginas de ruta y
- * de chofer por horas enseñan las dos primeras, así que el orden importa.
+ * Las de la portada, transcritas de la ficha. Las páginas de ruta, chofer
+ * por horas, aeropuerto, flota y SUV Lux enseñan las dos primeras, y /b2b
+ * las tres primeras, así que el orden importa.
  *
  * SÓLO CLIENTES. El 15 de septiembre de 2026 salió de aquí la reseña de
  * Itzel Sanchez: el dueño confirmó que es conductora de Elite Route. Google
@@ -79,6 +80,32 @@ export type Review = {
  * una errata nuestra, no suya. Las palabras no se tocan.
  */
 export const REVIEWS: readonly Review[] = [
+  // LAS TRES EN INGLÉS VAN PRIMERO, decisión del dueño (1 dic 2026): son las
+  // dos que enseñan las páginas de ruta, aeropuerto y SUV Lux, y quien paga
+  // un traslado ejecutivo suele llegar de fuera. Transcritas de la ficha
+  // abierta en inglés (con la interfaz en español Google las enseña
+  // traducidas). El dueño confirmó ese día que los tres son clientes.
+  {
+    quote:
+      "I will always use this company in CDMX whenever I am there! They were extremely flexible and professional! Amazing business!",
+    name: "Carlos Sosa",
+    count: 2,
+    initial: "C",
+  },
+  {
+    quote:
+      "They're the only service I would trust with the safety of my family because of their professionalism and reliability. I have recommended them to family members, friends, and even clients, and everyone has been completely satisfied. Without a doubt, they are the best—their service truly deserves five stars.",
+    name: "Daniel Maldonado",
+    count: 2,
+    initial: "D",
+  },
+  {
+    quote:
+      "It is the most exclusive, sophisticated, and reliable private transportation service in Mexico City. Their discretion is unmatched. No matter the route, destination, or time of day, you can always count on Itzel and Kevin.",
+    name: "Andrea Rosas",
+    count: 18,
+    initial: "A",
+  },
   {
     quote:
       "Muy profesionales y confiables al proporcionar el servicio! Me he sentido super seguro y tranquilo en todos los viajes que he tomado con ellos! Más servicios así por favor!",

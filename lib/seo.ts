@@ -184,20 +184,22 @@ const COPY: Partial<Record<Page, Record<Lang, Copy>>> = {
         "traslado aeropuerto CDMX, transporte aeropuerto Ciudad de México, traslado AICM, traslado AIFA, traslado aeropuerto Toluca, taxi aeropuerto CDMX, recoger en el aeropuerto Ciudad de México",
     },
   },
+  // Flota deja "camioneta de lujo" y "Suburban" a /suburban-con-chofer-cdmx
+  // (dic 2026): dos páginas con el mismo título compiten entre sí en Google.
   fleet: {
     en: {
-      title: "Luxury SUV & Executive Car with Chauffeur in Mexico City",
+      title: "Chauffeur Fleet in Mexico City: 4 Categories, What Fits",
       description:
         "The four vehicle categories at Elite Route in Mexico City: how many passengers and suitcases each really takes, and when not to choose it. Own insured fleet.",
       keywords:
-        "executive car with driver Mexico City, SUV with chauffeur Mexico City, van with driver Mexico City, vehicle for 6 passengers with driver, Suburban with chauffeur CDMX, fleet executive transport Mexico City",
+        "executive car with driver Mexico City, van with driver Mexico City, vehicle for 6 passengers with driver, chauffeur fleet Mexico City, fleet executive transport Mexico City",
     },
     es: {
-      title: "Camioneta de Lujo y Auto Ejecutivo con Chofer en CDMX",
+      title: "Flota con Chofer en CDMX: 4 Categorías y Cuántos Caben",
       description:
         "Camionetas de lujo (Suburban, Escalade), autos ejecutivos y SUV con chofer en CDMX: cuántos pasajeros y maletas entran de verdad. Flota propia y asegurada.",
       keywords:
-        "auto con chofer CDMX, camioneta con chofer Ciudad de México, van para 6 personas con chofer, Suburban con chofer CDMX, suv ejecutiva con chofer, flota transporte ejecutivo CDMX",
+        "auto con chofer CDMX, camioneta con chofer Ciudad de México, van para 6 personas con chofer, suv ejecutiva con chofer, flota transporte ejecutivo CDMX",
     },
   },
   suvLux: {

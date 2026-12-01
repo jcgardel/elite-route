@@ -305,7 +305,8 @@ export function executiveFaqs(lang: Lang) {
   return TX[lang].faqs;
 }
 
-const styles = `
+/** Exportado para /suburban-con-chofer-cdmx, que usa el mismo diseño. */
+export const styles = `
   .ex-root { background:transparent; color:#ECEAE6; min-height:100vh; font-family:var(--font-barlow),sans-serif; font-weight:300; }
   .ex-nav { max-width:1180px; margin:0 auto; padding:24px 28px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
   .ex-nav a { text-decoration:none; }

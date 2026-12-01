@@ -36,6 +36,7 @@ export type Page =
   | "executive"
   | "airport"
   | "fleet"
+  | "suvLux"
   | "guideAirport"
   | "guideDayTrips"
   | "guideTerminals"
@@ -80,6 +81,10 @@ const SLUGS: Record<Page, Record<Lang, string>> = {
   // categoría, las mismas de /b2b— sino para contestar la pregunta que el
   // sitio no contestaba en ningún sitio: CUÁL ELEGIR, y cuándo no elegirla.
   fleet: { en: "fleet", es: "flota" },
+  // SUV Lux (dic 2026, decisión del dueño): la categoría de ticket más alto.
+  // Persigue "suburban con chofer cdmx", "escalade con chofer" y "luxury SUV
+  // with driver Mexico City", búsquedas en las que el sitio no aparecía.
+  suvLux: { en: "luxury-suv-chauffeur-mexico-city", es: "suburban-con-chofer-cdmx" },
   // LAS TRES GUÍAS. No persiguen "traslado ejecutivo" —eso ya lo cubren las
   // páginas de servicio— sino la búsqueda que ocurre ANTES, cuando el viajero
   // todavía no sabe cómo se va a mover: "how to get from Mexico City airport",

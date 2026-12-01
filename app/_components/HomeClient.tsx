@@ -1234,8 +1234,18 @@ export default function HomeClient({
   const [redondo, setRedondo] = useState(false);
   const [horasEspera, setHorasEspera] = useState(REDONDO_HORAS_CORTESIA);
   // Sedan Lite preseleccionada (30 nov 2026): el paso 2 abre con el precio de
-  // entrada. El orden de las tarjetas no cambia: Executive y SUV Lux van primero.
+  // entrada, y desde el 1 dic va también primera (QUOTE_ORDER).
   const [category, setCategory] = useState<Category>("sedan");
+  // ?cat=suv (dic 2026): la página de SUV Lux y sus anuncios mandan aquí con
+  // la categoría ya elegida. Sólo se aceptan las cuatro categorías reales.
+  useEffect(() => {
+    const cat = new URLSearchParams(window.location.search).get("cat");
+    if (cat && (QUOTE_ORDER as readonly string[]).includes(cat)) {
+      setCategory(cat as Category);
+      // Mismo ajuste que al elegirla a mano: SUV Lux tiene 5 h de mínimo.
+      setRentalHours((h) => Math.max(h, horasMinimas("", HORAS_MIN, cat as Category)));
+    }
+  }, []);
   // Dirección exacta que Google confirmó como aeropuerto. Se guarda el texto
   // (y no un booleano) para que el recargo se caiga solo si el cliente edita
   // el campo después de haber elegido el aeropuerto en el autocompletado.

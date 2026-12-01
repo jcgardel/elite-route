@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "revisar-distancias": "NODE_OPTIONS=--conditions=react-server npx -y tsx scripts/revisar-distancias.ts"
+    "revisar-distancias": "NODE_OPTIONS=--conditions=react-server npx -y tsx scripts/revisar-distancias.ts",
+    "indexnow": "npx -y tsx scripts/indexnow.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

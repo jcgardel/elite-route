@@ -255,8 +255,9 @@ const TX = {
     kilometers: "Kilometers", includedKm: "Included km", estimatedMin: "Estimated min.",
     airportNote: "✈️ Airport pickup — parking & flight-delay waiting time included",
     vatIncluded: "VAT included",
-    fixedRoute: "Fixed price per vehicle, not per person: VAT, tolls and fuel included. It doesn't change with traffic or at night.",
-    fixedHourly: "Fixed price per vehicle, not per person, VAT included. It doesn't change with traffic or at night.",
+    fixedTitle: "Fixed price per vehicle, not per person",
+    fixedRoute: ["VAT included", "Tolls included", "Fuel included", "Travel time doesn't change the fare"],
+    fixedHourly: ["VAT included", "Same fare day or night"],
     fullName: "Full Name", fullNamePlaceholder: "As shown on ID", phone: "Phone",
     flight: "Flight number",
     flightPh: "AM234, AA1234, LA456…",
@@ -449,8 +450,9 @@ const TX = {
     kilometers: "Kilómetros", includedKm: "Km incluidos", estimatedMin: "Min. estimados",
     airportNote: "✈️ Salida desde aeropuerto — estacionamiento y espera por retraso de vuelo incluidos",
     vatIncluded: "IVA incluido",
-    fixedRoute: "Precio fijo por vehículo, no por persona: IVA, casetas y gasolina incluidos. No cambia por tráfico ni de noche.",
-    fixedHourly: "Precio fijo por vehículo, no por persona, con IVA. No cambia por tráfico ni de noche.",
+    fixedTitle: "Precio fijo por vehículo, no por persona",
+    fixedRoute: ["IVA incluido", "Casetas incluidas", "Gasolina incluida", "El tiempo de trayecto no cambia la tarifa"],
+    fixedHourly: ["IVA incluido", "Misma tarifa de día o de noche"],
     fullName: "Nombre completo", fullNamePlaceholder: "Como aparece en identificación", phone: "Teléfono",
     flight: "Número de vuelo",
     flightPh: "AM234, AA1234, LA456…",
@@ -750,9 +752,13 @@ const styles = `
   .er-rt-max { margin:10px 0 0; }
 
   /* Paso 2: mismas proporciones para todas; sólo la elegida con línea dorada. */
-  .er-fixed { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; padding:12px 14px; margin-bottom:14px; border:1px solid var(--line); border-radius:10px; }
-  .er-fixed-main { display:flex; align-items:flex-start; gap:8px; margin:0; color:var(--tx); font-size:13px; line-height:1.5; flex:1 1 280px; }
-  .er-fixed-main svg { flex-shrink:0; margin-top:3px; color:#4CAF7A; }
+  .er-fixed { padding:14px 16px; margin-bottom:14px; border:1px solid var(--line); border-radius:10px; }
+  .er-fixed-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 16px; margin-bottom:10px; }
+  .er-fixed-title { margin:0; color:var(--tx); font-size:14px; font-weight:600; }
+  .er-fixed-list { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px 16px; }
+  .er-fixed-list li { display:flex; align-items:flex-start; gap:8px; color:var(--tx); font-size:13px; line-height:1.45; }
+  .er-fixed-list svg { flex-shrink:0; margin-top:2px; color:#4CAF7A; }
+  @media (max-width:420px) { .er-fixed-list { grid-template-columns:1fr; } }
   .er-fixed-google { display:inline-flex; align-items:center; gap:6px; min-height:32px; color:var(--tx2); font-size:12.5px; text-decoration:none; white-space:nowrap; }
   .er-fixed-google strong { color:var(--tx); font-weight:700; }
   .er-fixed-google .er-fixed-stars { color:#F4B400; letter-spacing:1px; }
@@ -2126,20 +2132,28 @@ export default function HomeClient({
 
                 Sólo lo que ya publican /terminos y las páginas de ruta: precio
                 por vehículo, sin cargos por tráfico ni horario nocturno, y en
-                trayectos casetas y gasolina. Por horas no se promete lo de
-                las casetas. La calificación sale de lib/social-proof.ts. */}
+                trayectos casetas, gasolina y que el tiempo de trayecto no
+                cambia la tarifa (lo pidió el dueño el 1 dic 2026). Por horas
+                no: ahí el tiempo ES la tarifa y /terminos no promete casetas. La calificación sale de lib/social-proof.ts. */}
             <div className="er-fixed">
-              <p className="er-fixed-main">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
-                  <polyline points="20 6 9 17 4 12"/>
-                </svg>
-                <span>{serviceType === "route" ? t.fixedRoute : t.fixedHourly}</span>
-              </p>
-              <a className="er-fixed-google" href={GOOGLE_PLACE_URL} target="_blank" rel="noopener noreferrer">
-                <strong>{GOOGLE_RATING}</strong>
-                <span className="er-fixed-stars" aria-hidden="true">★★★★★</span>
-                <span>{t.reviewsCount(GOOGLE_REVIEW_COUNT)}</span>
-              </a>
+              <div className="er-fixed-head">
+                <p className="er-fixed-title">{t.fixedTitle}</p>
+                <a className="er-fixed-google" href={GOOGLE_PLACE_URL} target="_blank" rel="noopener noreferrer">
+                  <strong>{GOOGLE_RATING}</strong>
+                  <span className="er-fixed-stars" aria-hidden="true">★★★★★</span>
+                  <span>{t.reviewsCount(GOOGLE_REVIEW_COUNT)}</span>
+                </a>
+              </div>
+              <ul className="er-fixed-list">
+                {(serviceType === "route" ? t.fixedRoute : t.fixedHourly).map((item) => (
+                  <li key={item}>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
 
             <div className="er-vehicles">

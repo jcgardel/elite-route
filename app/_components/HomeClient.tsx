@@ -58,6 +58,7 @@ import {
   horasMinimas,
   precioConEvento,
   precioConEscalade,
+  precioEspecialSuv,
   ESCALADE_PRIMA,
 } from "@/lib/service-limits";
 
@@ -1422,7 +1423,7 @@ export default function HomeClient({
     }
   }, [bloqueadoPorAgenda, serviceDate, serviceTime, serviceType]);
 
-  /** Mínimo por horas según la fecha y la categoría (SUV Lux 5 h; 8 h en fechas de evento). */
+  /** Mínimo por horas según la fecha y la categoría (SUV Lux 5 h; 10 h en sus fechas especiales). */
   const horasMin = horasMinimas(serviceDate, HORAS_MIN, category);
 
   /** Horas a cobrar por categoría: la tarjeta de SUV Lux enseña su mínimo. */
@@ -1442,7 +1443,10 @@ export default function HomeClient({
   function priceFor(cat: Category) {
     const horas = serviceType === "day" ? 10 : serviceType === "hour" ? horasPara(cat) : undefined;
     return conRecargoUrgente(
-      precioConEscalade(precioConEvento(precioBase(cat), cat, serviceDate, horas, origin, serviceTime), cat, escalade),
+      precioConEscalade(precioEspecialSuv(
+        precioConEvento(precioBase(cat), cat, serviceDate, horas, origin, serviceTime),
+        cat, serviceDate, serviceType === "route" && !redondoActivo, serviceTime,
+      ), cat, escalade),
       horasAntes,
     );
   }

@@ -180,6 +180,46 @@ export function categoriaBloqueada(cat: Category, fecha: string) {
 }
 
 /**
+ * FECHAS ESPECIALES DE SUV LUX, decisión del dueño el 1 dic 2026. Él valida
+ * la lista cada mes. En estas fechas, y SÓLO en SUV Lux:
+ *
+ * - No se bloquean horarios: si las dos unidades propias están ocupadas se
+ *   recurre a terceros, así que la agenda no cierra la venta.
+ * - Por horas, mínimo HORAS_MIN_ESPECIAL_SUV horas, para que valga la pena
+ *   si hay que pagarle a un tercero.
+ * - Traslados sencillos +25 % sobre la tarifa normal, en toda la ciudad. El
+ *   por horas no lleva recargo (ya lleva el mínimo) ni el viaje redondo.
+ *
+ * Cuenta también la madrugada del día siguiente (recogida antes de las
+ * 05:00), que es cuando sale la gente de un concierto.
+ *
+ * Diciembre 2026: conciertos de Bruno Mars (Estadio GNP).
+ */
+export const FECHAS_ESPECIALES_SUV: readonly string[] = [
+  "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-11",
+];
+export const RECARGO_ESPECIAL_SUV = 0.25;
+export const HORAS_MIN_ESPECIAL_SUV = 10;
+
+/** Si la fecha (y la hora, para la madrugada) cae en fecha especial de SUV Lux. */
+export function esFechaEspecialSuv(fecha: string, hora?: string) {
+  if (FECHAS_ESPECIALES_SUV.includes(fecha)) return true;
+  if (!hora || hora >= "05:00") return false;
+  const d = new Date(`${fecha}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 1);
+  return FECHAS_ESPECIALES_SUV.includes(d.toISOString().slice(0, 10));
+}
+
+/**
+ * El +25 % de SUV Lux en fecha especial. Sólo traslado sencillo (`sencillo`:
+ * ruta punto a punto, sin redondo). Se aplica en el cotizador y en el cobro.
+ */
+export function precioEspecialSuv(precio: number, cat: Category, fecha: string, sencillo: boolean, hora?: string) {
+  if (cat !== "suv" || !sencillo || !esFechaEspecialSuv(fecha, hora)) return precio;
+  return Math.round(precio * (1 + RECARGO_ESPECIAL_SUV));
+}
+
+/**
  * TARIFA DE EVENTO, decisión del dueño el 26 oct 2026 por el GP de México
  * (29 oct – 1 nov 2026). Multiplica el precio final con IVA según la fecha
  * de inicio del servicio: Sedan Lite +100 %, Executive y SUV Urban +80 %
@@ -225,9 +265,11 @@ export const TARIFAS_EVENTO: ReadonlyArray<{
     fechas: ["2026-11-22"],
     factor: { sedan: 1.2, executive: 1.2, minivan: 1.2, suv: 1.2 },
   },
+  // 1 dic 2026: SUV Lux sale de aquí; en estas fechas va por la regla de
+  // FECHAS_ESPECIALES_SUV (+25 % en toda la ciudad), para no cobrarlo doble.
   {
     fechas: ["2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-11"],
-    factor: { sedan: 1.25, executive: 1.25, minivan: 1.25, suv: 1.25 },
+    factor: { sedan: 1.25, executive: 1.25, minivan: 1.25 },
     origenes: ZONA_GNP,
     madrugada: true,
   },
@@ -318,10 +360,11 @@ export const HORAS_MIN_CATEGORIA: Partial<Record<Category, number>> = { suv: 5 }
 /**
  * Mínimo por horas por categoría en fechas puntuales, en toda la ciudad (sin
  * importar la recogida). 29 nov 2026: SUV Lux a 8 horas en las fechas de los
- * conciertos de Bruno Mars (3, 4, 7, 8 y 11 dic 2026).
+ * conciertos de Bruno Mars. 1 dic 2026: SUV Lux a 10 horas en todas sus
+ * fechas especiales (ver FECHAS_ESPECIALES_SUV).
  */
 export const HORAS_MIN_FECHA: ReadonlyArray<{ fechas: readonly string[]; horas: Partial<Record<Category, number>> }> = [
-  { fechas: ["2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-11"], horas: { suv: 8 } },
+  { fechas: FECHAS_ESPECIALES_SUV, horas: { suv: HORAS_MIN_ESPECIAL_SUV } },
 ];
 
 /** Horas mínimas del servicio por horas para esa fecha y categoría. */

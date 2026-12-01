@@ -13,7 +13,7 @@
    esas variables apuntan a Manrope) y pone el fondo de la especificación.
    "body ." le gana a la regla de cada componente, que va en un style dentro
    del body. */
-body :is(.rt-root, .ap-root, .tf-root) {
+body :is(.rt-root, .ap-root, .tf-root, .hp-root, .cf-root, .ex-root, .fl-root) {
   --font-barlow: var(--font-manrope);
   --font-barlow-condensed: var(--font-manrope);
   background: #080D12;

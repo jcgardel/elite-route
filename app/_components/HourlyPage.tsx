@@ -1,10 +1,8 @@
 import Link from "next/link";
-import BrandMark from "./BrandMark";
-import LangToggle from "./LangToggle";
+import { SiteFooter, SiteHeader } from "./SiteChrome";
 import { calculatePrice } from "@/lib/booking";
 import { vehicles, type Category } from "@/lib/vehicles";
 import { path, type Lang } from "@/lib/i18n";
-import { LEGAL } from "@/lib/legal";
 import {
   GOOGLE_PLACE_URL,
   GOOGLE_RATING,
@@ -390,16 +388,7 @@ export default function HourlyPage({ lang }: { lang: Lang }) {
     <div className="hp-root">
       <style>{styles}</style>
 
-      <nav className="hp-nav">
-        <Link href={home} aria-label="Elite Route">
-          <BrandMark size={17} compact={14} />
-        </Link>
-        <div className="hp-nav-right">
-          <Link href={path(lang, "rates")} className="hp-nav-link">{t.navRates}</Link>
-          <Link href={quote} className="hp-nav-cta" aria-label={t.navQuoteFull}>{t.navQuote}</Link>
-          <LangToggle lang={lang} page="hourly" />
-        </div>
-      </nav>
+      <SiteHeader lang={lang} toggle={{ page: "hourly" }} />
 
       <main className="hp-wrap">
         <p className="hp-kicker">{t.kicker}</p>
@@ -560,34 +549,8 @@ export default function HourlyPage({ lang }: { lang: Lang }) {
           </div>
         </section>
 
-        <footer className="hp-foot">
-          <p className="hp-foot-pay">
-            <span>{t.footPay}</span>
-            <span className="hp-stripe-mark">stripe</span>
-            <span className="hp-cardmark">VISA</span>
-            <span className="hp-cardmark">MASTERCARD</span>
-            <span className="hp-cardmark">AMEX</span>
-            <span className="hp-cardmark">APPLE PAY</span>
-            <span className="hp-cardmark">GOOGLE PAY</span>
-          </p>
-
-          {/* Sin domicilio: es la casa del dueño. Ver el pie de HomeClient. */}
-          <address className="hp-foot-id">
-            <span className="hp-foot-name">{LEGAL.responsable}</span>
-            <span className="hp-foot-contact">
-              <a href={LEGAL.whatsappUrl} target="_blank" rel="noopener noreferrer">{LEGAL.whatsapp}</a>
-              <a href={`mailto:${LEGAL.correoComercial}`}>{LEGAL.correoComercial}</a>
-            </span>
-          </address>
-
-          <div className="hp-foot-links">
-            <Link href={path(lang, "rates")}>{t.alsoRates}</Link>
-            <Link href={path(lang, "terms")}>{t.footTerms}</Link>
-            <Link href={path(lang, "privacy")}>{t.footPrivacy}</Link>
-            <Link href={home}>eliteroute.mx</Link>
-          </div>
-        </footer>
       </main>
+      <SiteFooter lang={lang} />
     </div>
   );
 }

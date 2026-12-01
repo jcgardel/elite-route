@@ -1,10 +1,8 @@
 import Link from "next/link";
-import BrandMark from "./BrandMark";
-import LangToggle from "./LangToggle";
+import { SiteFooter, SiteHeader } from "./SiteChrome";
 import { calculatePrice } from "@/lib/booking";
 import { CATEGORIES, vehicles, type Category } from "@/lib/vehicles";
 import { path, type Lang } from "@/lib/i18n";
-import { LEGAL } from "@/lib/legal";
 import {
   GOOGLE_PLACE_URL,
   GOOGLE_RATING,
@@ -448,16 +446,7 @@ export default function ChauffeurPage({ lang }: { lang: Lang }) {
     <div className="cf-root">
       <style>{styles}</style>
 
-      <nav className="cf-nav">
-        <Link href={home} aria-label="Elite Route">
-          <BrandMark size={17} compact={14} />
-        </Link>
-        <div className="cf-nav-right">
-          <Link href={path(lang, "rates")} className="cf-nav-link">{t.navRates}</Link>
-          <Link href={quote} className="cf-nav-cta" aria-label={t.navQuoteFull}>{t.navQuote}</Link>
-          <LangToggle lang={lang} page="chauffeur" />
-        </div>
-      </nav>
+      <SiteHeader lang={lang} toggle={{ page: "chauffeur" }} />
 
       <main className="cf-wrap">
         <p className="cf-kicker">{t.kicker}</p>
@@ -620,34 +609,8 @@ export default function ChauffeurPage({ lang }: { lang: Lang }) {
           </div>
         </section>
 
-        <footer className="cf-foot">
-          <p className="cf-foot-pay">
-            <span>{t.footPay}</span>
-            <span className="cf-stripe-mark">stripe</span>
-            <span className="cf-cardmark">VISA</span>
-            <span className="cf-cardmark">MASTERCARD</span>
-            <span className="cf-cardmark">AMEX</span>
-            <span className="cf-cardmark">APPLE PAY</span>
-            <span className="cf-cardmark">GOOGLE PAY</span>
-          </p>
-
-          {/* Sin domicilio: es la casa del dueño. Ver el pie de HomeClient. */}
-          <address className="cf-foot-id">
-            <span className="cf-foot-name">{LEGAL.responsable}</span>
-            <span className="cf-foot-contact">
-              <a href={LEGAL.whatsappUrl} target="_blank" rel="noopener noreferrer">{LEGAL.whatsapp}</a>
-              <a href={`mailto:${LEGAL.correoComercial}`}>{LEGAL.correoComercial}</a>
-            </span>
-          </address>
-
-          <div className="cf-foot-links">
-            <Link href={path(lang, "rates")}>{t.alsoRates}</Link>
-            <Link href={path(lang, "terms")}>{t.footTerms}</Link>
-            <Link href={path(lang, "privacy")}>{t.footPrivacy}</Link>
-            <Link href={home}>eliteroute.mx</Link>
-          </div>
-        </footer>
       </main>
+      <SiteFooter lang={lang} />
     </div>
   );
 }

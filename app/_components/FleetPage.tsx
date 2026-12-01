@@ -1,10 +1,8 @@
 import Link from "next/link";
-import BrandMark from "./BrandMark";
-import LangToggle from "./LangToggle";
+import { SiteFooter, SiteHeader } from "./SiteChrome";
 import { calculatePrice } from "@/lib/booking";
 import { CATEGORIES, DISPLAY_ORDER, vehicles, type Category } from "@/lib/vehicles";
 import { path, type Lang } from "@/lib/i18n";
-import { LEGAL } from "@/lib/legal";
 import {
   GOOGLE_PLACE_URL,
   GOOGLE_RATING,
@@ -454,16 +452,7 @@ export default function FleetPage({ lang }: { lang: Lang }) {
     <div className="fl-root">
       <style>{styles}</style>
 
-      <nav className="fl-nav">
-        <Link href={home} aria-label="Elite Route">
-          <BrandMark size={17} compact={14} />
-        </Link>
-        <div className="fl-nav-right">
-          <Link href={path(lang, "rates")} className="fl-nav-link">{t.navRates}</Link>
-          <Link href={quote} className="fl-nav-cta" aria-label={t.navQuoteFull}>{t.navQuote}</Link>
-          <LangToggle lang={lang} page="fleet" />
-        </div>
-      </nav>
+      <SiteHeader lang={lang} toggle={{ page: "fleet" }} />
 
       <main className="fl-wrap">
         <p className="fl-kicker">{t.kicker}</p>
@@ -646,34 +635,8 @@ export default function FleetPage({ lang }: { lang: Lang }) {
           </div>
         </section>
 
-        <footer className="fl-foot">
-          <p className="fl-foot-pay">
-            <span>{t.footPay}</span>
-            <span className="fl-stripe-mark">stripe</span>
-            <span className="fl-cardmark">VISA</span>
-            <span className="fl-cardmark">MASTERCARD</span>
-            <span className="fl-cardmark">AMEX</span>
-            <span className="fl-cardmark">APPLE PAY</span>
-            <span className="fl-cardmark">GOOGLE PAY</span>
-          </p>
-
-          {/* Sin domicilio: es la casa del dueño. Ver el pie de HomeClient. */}
-          <address className="fl-foot-id">
-            <span className="fl-foot-name">{LEGAL.responsable}</span>
-            <span className="fl-foot-contact">
-              <a href={LEGAL.whatsappUrl} target="_blank" rel="noopener noreferrer">{LEGAL.whatsapp}</a>
-              <a href={`mailto:${LEGAL.correoComercial}`}>{LEGAL.correoComercial}</a>
-            </span>
-          </address>
-
-          <div className="fl-foot-links">
-            <Link href={path(lang, "rates")}>{t.alsoRates}</Link>
-            <Link href={path(lang, "terms")}>{t.footTerms}</Link>
-            <Link href={path(lang, "privacy")}>{t.footPrivacy}</Link>
-            <Link href={home}>eliteroute.mx</Link>
-          </div>
-        </footer>
       </main>
+      <SiteFooter lang={lang} />
     </div>
   );
 }

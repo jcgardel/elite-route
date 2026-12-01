@@ -1,10 +1,8 @@
 import Link from "next/link";
-import BrandMark from "./BrandMark";
-import LangToggle from "./LangToggle";
+import { SiteFooter, SiteHeader } from "./SiteChrome";
 import { calculatePrice } from "@/lib/booking";
 import { CATEGORIES, vehicles, type Category } from "@/lib/vehicles";
 import { path, type Lang } from "@/lib/i18n";
-import { LEGAL } from "@/lib/legal";
 import { ROUTES, ROUTE_KEYS, routePath, type RouteKey } from "@/lib/routes";
 import { LEGS } from "@/lib/distances";
 import {
@@ -445,16 +443,7 @@ export default function ExecutivePage({ lang }: { lang: Lang }) {
     <div className="ex-root">
       <style>{styles}</style>
 
-      <nav className="ex-nav">
-        <Link href={home} aria-label="Elite Route">
-          <BrandMark size={17} compact={14} />
-        </Link>
-        <div className="ex-nav-right">
-          <Link href={rates} className="ex-nav-link">{t.navRates}</Link>
-          <Link href={quote} className="ex-nav-cta" aria-label={t.navQuoteFull}>{t.navQuote}</Link>
-          <LangToggle lang={lang} page="executive" />
-        </div>
-      </nav>
+      <SiteHeader lang={lang} toggle={{ page: "executive" }} />
 
       <main className="ex-wrap">
         <p className="ex-kicker">{t.kicker}</p>
@@ -644,34 +633,8 @@ export default function ExecutivePage({ lang }: { lang: Lang }) {
           </div>
         </section>
 
-        <footer className="ex-foot">
-          <p className="ex-foot-pay">
-            <span>{t.footPay}</span>
-            <span className="ex-stripe-mark">stripe</span>
-            <span className="ex-cardmark">VISA</span>
-            <span className="ex-cardmark">MASTERCARD</span>
-            <span className="ex-cardmark">AMEX</span>
-            <span className="ex-cardmark">APPLE PAY</span>
-            <span className="ex-cardmark">GOOGLE PAY</span>
-          </p>
-
-          {/* Sin domicilio: es la casa del dueño. Ver el pie de HomeClient. */}
-          <address className="ex-foot-id">
-            <span className="ex-foot-name">{LEGAL.responsable}</span>
-            <span className="ex-foot-contact">
-              <a href={LEGAL.whatsappUrl} target="_blank" rel="noopener noreferrer">{LEGAL.whatsapp}</a>
-              <a href={`mailto:${LEGAL.correoComercial}`}>{LEGAL.correoComercial}</a>
-            </span>
-          </address>
-
-          <div className="ex-foot-links">
-            <Link href={rates}>{t.alsoRates}</Link>
-            <Link href={path(lang, "terms")}>{t.footTerms}</Link>
-            <Link href={path(lang, "privacy")}>{t.footPrivacy}</Link>
-            <Link href={home}>eliteroute.mx</Link>
-          </div>
-        </footer>
       </main>
+      <SiteFooter lang={lang} />
     </div>
   );
 }

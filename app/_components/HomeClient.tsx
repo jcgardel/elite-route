@@ -648,6 +648,7 @@ const styles = `
   .er-hero-reviews:hover { border-color:#4A535B; }
   .er-hero-reviews strong { font-weight:700; }
   .er-hero-stars { color:#F4B400; letter-spacing:2px; font-size:13px; }
+  .er-hero-quote { display:none; }
   .er-hero-wa { display:block; width:max-content; margin-top:16px; color:var(--tx2); font-size:14px; text-decoration:underline; text-underline-offset:4px; text-decoration-color:rgba(184,190,195,0.4); min-height:24px; }
   .er-hero-wa:hover { color:var(--tx); }
 
@@ -1001,6 +1002,8 @@ const styles = `
     .er-nav-burger { display:inline-flex; }
     .er-nav-right { margin-left:auto; gap:10px; }
     .er-nav-cta { display:none; }
+    .er-hero-quote { display:flex; align-items:center; justify-content:center; width:100%; max-width:420px; min-height:52px; margin-top:20px; border-radius:12px; background:var(--gold-btn); color:#14181C; font-size:15.5px; font-weight:700; text-decoration:none; }
+    .er-hero-quote:active { transform:translateY(1px); }
     .er-hero::before { display:none; }
     .er-hero-inner { grid-template-columns:1fr; grid-template-areas:"lede" "photo" "strip" "card"; padding-top:44px; }
     .er-hero-lede { max-width:none; padding-top:0; }
@@ -1780,6 +1783,15 @@ export default function HomeClient({
                   <span className="er-hero-stars" aria-hidden="true">★★★★★</span>
                   <span><strong>{GOOGLE_RATING}</strong> · {t.reviewsCount(GOOGLE_REVIEW_COUNT)}</span>
                   <span aria-hidden="true">→</span>
+                </a>
+                {/* COTIZAR, SÓLO EN PANTALLAS ANGOSTAS. Hasta 960 px el botón
+                    "Cotizar" de la barra se oculta y el cotizador baja debajo
+                    de la foto: en un teléfono la primera pantalla sólo
+                    ofrecía WhatsApp, y el primer campo quedaba a pantalla y
+                    media. En escritorio no hace falta: la tarjeta ya está a la
+                    vista junto al texto. */}
+                <a className="er-hero-quote" href="#quote" onClick={() => setStep(1)}>
+                  {t.heroBtnReserve}
                 </a>
                 {/* WhatsApp sigue a un toque (69 % de las reservas pagadas se
                     cotizan por ahí), pero discreto: el cotizador manda. */}

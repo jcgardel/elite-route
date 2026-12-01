@@ -258,6 +258,7 @@ const TX = {
     fixedTitle: "Fixed price per vehicle, not per person",
     fixedRoute: ["VAT included", "Tolls included", "Fuel included", "Travel time doesn't change the fare"],
     fixedHourly: ["VAT included", "Same fare day or night"],
+    fixedAmenities: ["Complimentary water", "Phone chargers", "Air conditioning"],
     fullName: "Full Name", fullNamePlaceholder: "As shown on ID", phone: "Phone",
     flight: "Flight number",
     flightPh: "AM234, AA1234, LA456…",
@@ -453,6 +454,7 @@ const TX = {
     fixedTitle: "Precio fijo por vehículo, no por persona",
     fixedRoute: ["IVA incluido", "Casetas incluidas", "Gasolina incluida", "El tiempo de trayecto no cambia la tarifa"],
     fixedHourly: ["IVA incluido", "Misma tarifa de día o de noche"],
+    fixedAmenities: ["Agua de cortesía", "Cargadores para celular", "Aire acondicionado"],
     fullName: "Nombre completo", fullNamePlaceholder: "Como aparece en identificación", phone: "Teléfono",
     flight: "Número de vuelo",
     flightPh: "AM234, AA1234, LA456…",
@@ -2134,7 +2136,9 @@ export default function HomeClient({
                 por vehículo, sin cargos por tráfico ni horario nocturno, y en
                 trayectos casetas, gasolina y que el tiempo de trayecto no
                 cambia la tarifa (lo pidió el dueño el 1 dic 2026). Por horas
-                no: ahí el tiempo ES la tarifa y /terminos no promete casetas. La calificación sale de lib/social-proof.ts. */}
+                no: ahí el tiempo ES la tarifa y /terminos no promete casetas.
+                Agua, cargadores y aire acondicionado van en los dos: los
+                confirmó el dueño el 1 dic 2026. La calificación sale de lib/social-proof.ts. */}
             <div className="er-fixed">
               <div className="er-fixed-head">
                 <p className="er-fixed-title">{t.fixedTitle}</p>
@@ -2145,7 +2149,7 @@ export default function HomeClient({
                 </a>
               </div>
               <ul className="er-fixed-list">
-                {(serviceType === "route" ? t.fixedRoute : t.fixedHourly).map((item) => (
+                {[...(serviceType === "route" ? t.fixedRoute : t.fixedHourly), ...t.fixedAmenities].map((item) => (
                   <li key={item}>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
                       <polyline points="20 6 9 17 4 12"/>

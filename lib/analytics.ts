@@ -116,9 +116,10 @@ export function identidadGa(): { clientId: string; sessionId: string | null } | 
     // `_ga` vale GA1.1.<cliente>, y el cliente son los dos últimos campos.
     const ga = document.cookie.match(/(?:^|;\s*)_ga=GA\d\.\d\.([\d]+\.[\d]+)/);
     if (!ga) return null;
-    // `_ga_<contenedor>` vale GS1.1.<sesión>.<número>.…; la sesión es el 3.º.
+    // `_ga_<contenedor>` vale GS1.1.<sesión>.… o, en el formato nuevo,
+    // GS2.1.s<sesión>$o…: sin el `s?` la sesión no se leía (2 dic 2026).
     const contenedor = GA_ID.replace(/^G-/, "");
-    const ses = document.cookie.match(new RegExp(`(?:^|;\\s*)_ga_${contenedor}=GS\\d\\.\\d\\.([\\d]+)`));
+    const ses = document.cookie.match(new RegExp(`(?:^|;\\s*)_ga_${contenedor}=GS\\d\\.\\d\\.s?([\\d]+)`));
     return { clientId: ga[1], sessionId: ses ? ses[1] : null };
   } catch {
     return null;

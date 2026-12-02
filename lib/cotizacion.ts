@@ -151,16 +151,16 @@ export async function cotizar(body: Record<string, unknown>): Promise<Cotizacion
 
   // PASAJEROS Y MALETAS, comprobados contra la capacidad real. El coste de
   // equivocarse lo paga el chofer en la puerta: una reserva de cinco
-  // personas en un Sedan Lite no se puede servir.
+  // personas en un Sedan Lite no se puede servir. Desde el 2 dic 2026 en
+  // TODOS los servicios, no sólo en los de aeropuerto. Pasajeros y maletas se
+  // validan por separado.
   const pasajeros = Number(body.pasajeros);
   const maletas = Number(body.maletas);
-  if (airportPickup || airportDropoff) {
-    const cabe = CAPACIDAD[category];
-    const paxOk = !Number.isFinite(pasajeros) || (pasajeros >= 1 && pasajeros <= cabe.pax);
-    const malOk = !Number.isFinite(maletas) || (maletas >= 0 && maletas <= cabe.maletas);
-    if (!paxOk || !malOk) {
-      return fallo(400, `La categoría elegida admite ${cabe.pax} pasajeros y ${cabe.maletas} maletas`);
-    }
+  const cabe = CAPACIDAD[category];
+  const paxOk = !Number.isFinite(pasajeros) || (pasajeros >= 1 && pasajeros <= cabe.pax);
+  const malOk = !Number.isFinite(maletas) || (maletas >= 0 && maletas <= cabe.maletas);
+  if (!paxOk || !malOk) {
+    return fallo(400, `La categoría elegida admite ${cabe.pax} pasajeros y ${cabe.maletas} maletas`);
   }
 
   // Sin número de vuelo no se puede monitorear el vuelo, que es lo que el

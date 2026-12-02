@@ -5,7 +5,7 @@ import { CATEGORIES, type Category } from "@/lib/vehicles";
 import { isLang, path, SITE } from "@/lib/i18n";
 import { socialImage } from "@/lib/seo";
 import { ROUTE_KEYS, ROUTES, routeFromSlug, routePath, routeSlug } from "@/lib/routes";
-import { LEGS } from "@/lib/distances";
+import { LEGS, aeropuertoDeLeg } from "@/lib/distances";
 import { descripcionConDesde, tituloConDesde } from "@/lib/route-desde";
 
 const LANG = "en" as const;
@@ -84,8 +84,8 @@ export default async function Page({ params }: Props) {
           // El séptimo argumento es la ida HACIA la terminal, que lleva alza
           // propia desde el 12 oct 2026. Una foránea no la lleva: su única
           // columna no toca aeropuerto por ningún extremo.
-          calculatePrice(leg.km, leg.min, cat, "route", 0, false, true),
-          calculatePrice(leg.km, leg.min, cat, "route", 0, true),
+          calculatePrice(leg.km, leg.min, cat, "route", 0, false, true, aeropuertoDeLeg(key)),
+          calculatePrice(leg.km, leg.min, cat, "route", 0, true, false, aeropuertoDeLeg(key)),
         ],
   );
 

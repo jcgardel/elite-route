@@ -1,3 +1,4 @@
+import { MIN_ADVANCE_HOURS, URGENTE_HORAS, RECARGO_URGENTE_PCT } from "@/lib/politicas";
 import Link from "next/link";
 import WhatsAppLink from "./WhatsAppLink";
 import { SiteFooter, SiteHeader } from "./SiteChrome";
@@ -88,7 +89,7 @@ const TX = {
     faqTitle: "Preguntas frecuentes",
     ctaTitle: "Reserva esta ruta",
     ctaCopy:
-      "El cotizador calcula el precio exacto con tu dirección real y te deja pagar con tarjeta. Mínimo 3 horas de anticipación; con menos de 6 horas aplica un cargo de urgencia del 20%.",
+      `El cotizador calcula el precio exacto con tu dirección real y te deja pagar con tarjeta. Mínimo ${MIN_ADVANCE_HOURS} horas de anticipación; con menos de ${URGENTE_HORAS} horas aplica un cargo de urgencia del ${RECARGO_URGENTE_PCT}%.`,
     ctaBtn: "Cotizar ahora",
     othersTitle: "Otras rutas",
     allRates: "Ver todas las tarifas",
@@ -145,7 +146,7 @@ const TX = {
     faqTitle: "Frequently asked",
     ctaTitle: "Book this route",
     ctaCopy:
-      "The quote form works out the exact price from your real address and lets you pay by card. Minimum 3 hours' notice; under 6 hours a 20% urgent-service fee applies.",
+      `The quote form works out the exact price from your real address and lets you pay by card. Minimum ${MIN_ADVANCE_HOURS} hours' notice; under ${URGENTE_HORAS} hours a ${RECARGO_URGENTE_PCT}% urgent-service fee applies.`,
     ctaBtn: "Get a quote",
     othersTitle: "Other routes",
     allRates: "See all rates",
@@ -317,10 +318,10 @@ export default function RoutePage({ lang, routeKey }: { lang: Lang; routeKey: Ro
     calculatePrice(leg.km, leg.min, cat, "route", 3, airport, !airport && !unico, aeropuertoDeLeg(routeKey));
   const precio = (cat: Category, airport: boolean) => mxn(bruto(cat, airport));
 
-  // El precio más bajo que de verdad se ve en la tabla, que es el de la
-  // columna de ida. Se calcula con la misma función que la pinta para que no
-  // pueda anunciar un número que la tabla no tiene.
-  const desde = Math.min(...cats.map((cat) => bruto(cat, false)));
+  // El precio más bajo de la dirección que anuncia la página: en las de
+  // aeropuerto, la SALIDA de la terminal (2 dic 2026; antes enseñaba el precio
+  // del trayecto inverso). Misma función que pinta la tabla.
+  const desde = Math.min(...cats.map((cat) => bruto(cat, !unico)));
 
   const otras = ROUTE_KEYS.filter((k) => k !== routeKey);
 

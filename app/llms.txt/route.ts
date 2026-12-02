@@ -1,3 +1,4 @@
+import { MIN_ADVANCE_HOURS, URGENTE_HORAS, RECARGO_URGENTE_PCT, CANCELACION_HORAS, CANCELACION_RETENCION_PCT } from "@/lib/politicas";
 import { LEGAL } from "@/lib/legal";
 import { SITE, url, type Page } from "@/lib/i18n";
 import { ROUTES, ROUTE_KEYS, routePath } from "@/lib/routes";
@@ -94,8 +95,8 @@ ${rutas}
 ## Policies
 
 - Waiting included: 60 minutes at the airport from actual landing; 30 minutes anywhere else.
-- Book at least 3 hours ahead; under 6 hours a 20% urgent-service fee applies.
-- Cancellation: more than 24 h ahead, refund of what was paid minus 15%; within 24 h or no-show, no refund.
+- Book at least ${MIN_ADVANCE_HOURS} hours ahead; under ${URGENTE_HORAS} hours a ${RECARGO_URGENTE_PCT}% urgent-service fee applies.
+- Cancellation: more than ${CANCELACION_HORAS} h ahead, refund of what was paid minus ${CANCELACION_RETENCION_PCT}%; within ${CANCELACION_HORAS} h or no-show, no refund.
 - Extra stops, route changes or extra hours requested on the day are agreed and charged separately, always before charging.
 
 ## How to book

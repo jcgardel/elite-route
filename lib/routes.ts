@@ -1,4 +1,6 @@
+import { MIN_ADVANCE_HOURS, URGENTE_HORAS, RECARGO_URGENTE_PCT, CANCELACION_HORAS, CANCELACION_RETENCION_PCT } from "./politicas";
 import type { Lang } from "./i18n";
+import { CAPACIDAD } from "./vehicles";
 
 /**
  * Las rutas que Elite Route hace todos los días, cada una con su página.
@@ -16,7 +18,7 @@ import type { Lang } from "./i18n";
  * NADA de lo que se afirma aquí sobre una zona es inventado: son hechos
  * generales de la ciudad —dónde se concentran las oficinas, qué tan lejos
  * está cada aeropuerto— y todo lo que promete el servicio (precio fijo,
- * espera incluida, 12 horas de anticipación) ya lo prometen los términos.
+ * espera incluida, anticipación mínima) ya lo prometen los términos.
  */
 export type RouteKey =
   | "polanco"
@@ -159,11 +161,11 @@ const ESPERA_EN: readonly [string, string] = [
 ];
 const ANTICIPACION_ES: readonly [string, string] = [
   "¿Con cuánta anticipación tengo que reservar?",
-  "Tres horas como mínimo; con menos de seis aplica un cargo de urgencia del 20%. El cotizador no deja elegir un horario más cercano. Si necesitas algo más inmediato, escríbenos por WhatsApp y te decimos si hay unidad disponible.",
+  `Mínimo ${MIN_ADVANCE_HOURS} horas; con menos de ${URGENTE_HORAS} aplica un cargo de urgencia del ${RECARGO_URGENTE_PCT}%. El cotizador no deja elegir un horario más cercano. Si necesitas algo más inmediato, escríbenos por WhatsApp y te decimos si hay unidad disponible.`,
 ];
 const ANTICIPACION_EN: readonly [string, string] = [
   "How far ahead do I need to book?",
-  "Three hours minimum; under six hours a 20% urgent-service fee applies. The quote form will not let you pick a closer time. For anything more immediate, message us on WhatsApp and we will tell you whether a vehicle is free.",
+  `${MIN_ADVANCE_HOURS} hours minimum; under ${URGENTE_HORAS} hours a ${RECARGO_URGENTE_PCT}% urgent-service fee applies. The quote form will not let you pick a closer time. For anything more immediate, message us on WhatsApp and we will tell you whether a vehicle is free.`,
 ];
 
 /**
@@ -187,7 +189,7 @@ const REDONDO_EN: readonly [string, string] = [
 ];
 const VAN_EN: readonly [string, string] = [
   "Do you have vans for groups?",
-  "Yes. SUV Urban and SUV Lux (Chevrolet Suburban or Cadillac Escalade) carry up to 6 passengers. For larger groups we send more than one vehicle, travelling together: message us on WhatsApp with the number of people and bags.",
+  `Yes. SUV Urban and SUV Lux (Chevrolet Suburban or Cadillac Escalade) carry up to ${CAPACIDAD.suv.pax} passengers. For larger groups we send more than one vehicle, travelling together: message us on WhatsApp with the number of people and bags.`,
 ];
 
 export const ROUTES: Record<RouteKey, Route> = {
@@ -219,7 +221,7 @@ export const ROUTES: Record<RouteKey, Route> = {
         ANTICIPACION_ES,
         [
           "¿Cómo se paga y qué pasa si cancelo?",
-          "Se paga completo al reservar, con tarjeta por Stripe y sin comisión. Si cancelas con más de 24 horas de anticipación te reembolsamos lo pagado menos 15%; con menos de 24 horas no hay reembolso.",
+          `Se paga completo al reservar, con tarjeta por Stripe y sin comisión. Si cancelas con más de ${CANCELACION_HORAS} horas de anticipación te reembolsamos lo pagado menos ${CANCELACION_RETENCION_PCT}%; con menos de ${CANCELACION_HORAS} horas no hay reembolso.`,
         ],
       ],
     },
@@ -254,7 +256,7 @@ export const ROUTES: Record<RouteKey, Route> = {
         ],
         [
           "How do I pay, and what if I cancel?",
-          "You pay in full when you book, by card through Stripe, with no card fee. Cancel more than 24 hours ahead and we refund what you paid minus 15%; within 24 hours there is no refund.",
+          `You pay in full when you book, by card through Stripe, with no card fee. Cancel more than ${CANCELACION_HORAS} hours ahead and we refund what you paid minus ${CANCELACION_RETENCION_PCT}%; within ${CANCELACION_HORAS} hours there is no refund.`,
         ],
       ],
     },
@@ -659,7 +661,7 @@ export const ROUTES: Record<RouteKey, Route> = {
       suvLux: {
         title: "¿Llegas en vuelo privado? Suburban o Escalade",
         copy:
-          "La mayoría de los vuelos que aterrizan en Toluca son privados. Para ellos está SUV Lux: Chevrolet Suburban High Country o Cadillac Escalade 2027, hasta 6 pasajeros, con precio cerrado e IVA incluido. Te esperamos en el FBO o en la terminal, con el vuelo monitoreado.",
+          `La mayoría de los vuelos que aterrizan en Toluca son privados. Para ellos está SUV Lux: Chevrolet Suburban High Country o Cadillac Escalade 2027, hasta ${CAPACIDAD.suv.pax} pasajeros, con precio cerrado e IVA incluido. Te esperamos en el FBO o en la terminal, con el vuelo monitoreado.`,
         cta: "Ver SUV Lux",
       },
     },
@@ -720,7 +722,7 @@ export const ROUTES: Record<RouteKey, Route> = {
       suvLux: {
         title: "Flying private? Suburban or Escalade",
         copy:
-          "Most flights landing at Toluca are private. For them there is SUV Lux: a Chevrolet Suburban High Country or a Cadillac Escalade 2027, up to 6 passengers, bilingual chauffeur, fixed fare with VAT included. We meet you at the FBO or the terminal, with your flight tracked.",
+          `Most flights landing at Toluca are private. For them there is SUV Lux: a Chevrolet Suburban High Country or a Cadillac Escalade 2027, up to ${CAPACIDAD.suv.pax} passengers, bilingual chauffeur, fixed fare with VAT included. We meet you at the FBO or the terminal, with your flight tracked.`,
         cta: "See SUV Lux",
       },
     },

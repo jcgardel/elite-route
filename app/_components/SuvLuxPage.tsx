@@ -1,3 +1,4 @@
+import { MIN_ADVANCE_HOURS, URGENTE_HORAS, RECARGO_URGENTE_PCT } from "@/lib/politicas";
 import Link from "next/link";
 import BrandMark from "./BrandMark";
 import LangToggle from "./LangToggle";
@@ -5,6 +6,7 @@ import { styles as exStyles } from "./ExecutivePage";
 import { calculatePrice } from "@/lib/booking";
 import { path, type Lang } from "@/lib/i18n";
 import { LEGAL } from "@/lib/legal";
+import { CAPACIDAD } from "@/lib/vehicles";
 import { ROUTES, ROUTE_KEYS, routePath, type RouteKey } from "@/lib/routes";
 import { LEGS, aeropuertoDeLeg } from "@/lib/distances";
 import { ESCALADE_PRIMA, HORAS_MIN_CATEGORIA } from "@/lib/service-limits";
@@ -83,7 +85,7 @@ const TX = {
 
     factModelValue: "Última generación",
     factModelLabel: "Suburban High Country y Cadillac Escalade 2027, unidades propias",
-    factCapValue: "Hasta 6 pasajeros",
+    factCapValue: `Hasta ${CAPACIDAD.suv.pax} pasajeros`,
     factCapLabel: "6 maletas; con equipaje completo, recomendado para 4",
     factPriceValue: "Precio publicado",
     factPriceLabel: "fijo, por vehículo y con IVA, antes de dar tu tarjeta",
@@ -139,7 +141,7 @@ const TX = {
       ],
       [
         "¿Cuántas personas y maletas caben?",
-        "Hasta 6 pasajeros y 6 maletas. Si todos llevan equipaje completo, recomendamos un máximo de 4 pasajeros.",
+        `Hasta ${CAPACIDAD.suv.pax} pasajeros y ${CAPACIDAD.suv.maletas} maletas. Si todos llevan equipaje completo, recomendamos un máximo de ${CAPACIDAD.suv.maxConEquipaje} pasajeros.`,
       ],
       [
         "¿El precio cambia por tráfico o por la hora?",
@@ -147,7 +149,7 @@ const TX = {
       ],
       [
         "¿Con cuánta anticipación hay que reservar?",
-        "Tres horas como mínimo; con menos de seis aplica un cargo de urgencia del 20%. En fechas de mucha demanda conviene reservar con días de anticipación, porque son dos unidades.",
+        `Mínimo ${MIN_ADVANCE_HOURS} horas; con menos de ${URGENTE_HORAS} aplica un cargo de urgencia del ${RECARGO_URGENTE_PCT}%. En fechas de mucha demanda conviene reservar con días de anticipación, porque son dos unidades.`,
       ],
     ],
 
@@ -186,7 +188,7 @@ const TX = {
 
     factModelValue: "Latest generation",
     factModelLabel: "Suburban High Country and Cadillac Escalade 2027, our own vehicles",
-    factCapValue: "Up to 6 passengers",
+    factCapValue: `Up to ${CAPACIDAD.suv.pax} passengers`,
     factCapLabel: "6 bags; with full luggage, recommended for 4",
     factPriceValue: "Published price",
     factPriceLabel: "fixed, per vehicle and VAT included, before you enter your card",
@@ -242,7 +244,7 @@ const TX = {
       ],
       [
         "How many people and bags fit?",
-        "Up to 6 passengers and 6 bags. If everyone has full luggage, we recommend a maximum of 4 passengers.",
+        `Up to ${CAPACIDAD.suv.pax} passengers and ${CAPACIDAD.suv.maletas} bags. If everyone has full luggage, we recommend a maximum of ${CAPACIDAD.suv.maxConEquipaje} passengers.`,
       ],
       [
         "Does the price change with traffic or time of day?",
@@ -250,7 +252,7 @@ const TX = {
       ],
       [
         "How far ahead should I book?",
-        "Three hours minimum; under six hours a 20% urgent-service fee applies. On busy dates, book days ahead: there are two vehicles.",
+        `${MIN_ADVANCE_HOURS} hours minimum; under ${URGENTE_HORAS} hours a ${RECARGO_URGENTE_PCT}% urgent-service fee applies. On busy dates, book days ahead: there are two vehicles.`,
       ],
     ],
 

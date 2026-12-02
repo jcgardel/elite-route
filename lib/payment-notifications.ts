@@ -582,14 +582,14 @@ export async function sendClientConfirmationEmail(session: Stripe.Checkout.Sessi
               </p>
               <p style="margin:0;font-size:12px;color:#555;line-height:1.6">
                 ${t.factura}
-                <a href="mailto:contabilidad@eliteroute.mx" style="color:#C8A46B;text-decoration:none">contabilidad@eliteroute.mx</a>
+                <a href="mailto:${LEGAL.correoPrivacidad}" style="color:#C8A46B;text-decoration:none">${LEGAL.correoPrivacidad}</a>
               </p>
             </td></tr>
             <!-- Footer -->
             <tr><td style="padding:20px 40px;border-top:1px solid #1e1e1e;text-align:center">
               <p style="margin:0;font-size:11px;color:#444;line-height:1.8">
                 Elite Route CDMX · <a href="https://www.eliteroute.mx" style="color:#C8A46B;text-decoration:none">eliteroute.mx</a><br>
-                business@eliteroute.mx · +52 55 4358 2919
+                ${LEGAL.correoComercial} · ${LEGAL.telefono}
               </p>
             </td></tr>
           </table>

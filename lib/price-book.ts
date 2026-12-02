@@ -113,6 +113,20 @@ export function rangoTarifas(): { low: number; high: number } {
   return { low: Math.min(...todos), high: Math.max(...todos) };
 }
 
+/**
+ * El "desde" de /tarifas separado por SENTIDO (1 dic 2026). El mínimo global
+ * de `rangoTarifas()` es un traslado HACIA el aeropuerto; anunciarlo sin
+ * decirlo hacía creer que la salida desde la terminal costaba lo mismo, y la
+ * salida lleva el cargo de estacionamiento y espera. Los dos números salen de
+ * las mismas tablas que se pintan.
+ */
+export function desdePorSentido(): { haciaAeropuerto: number; desdeAeropuerto: number } {
+  const t = tablasTarifas();
+  const min = (o: Record<string, PrecioPorCategoria>) =>
+    Math.min(...Object.values(o).flatMap((porCat) => Object.values(porCat)));
+  return { haciaAeropuerto: min(t.hacia), desdeAeropuerto: min(t.desde) };
+}
+
 /** Las tablas de la página corporativa. */
 export function tablasB2b(): TablasB2b {
   const rutas: Record<string, PrecioPorCategoria> = {};

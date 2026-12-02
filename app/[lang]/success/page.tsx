@@ -4,6 +4,7 @@ import { getStripe } from "@/lib/stripe";
 import SuccessClient, { type Booking } from "../../_components/SuccessClient";
 import { isLang, LANGS, type Lang } from "@/lib/i18n";
 import { buildGoogleCalendarUrl, buildIcs } from "@/lib/calendar";
+import { LEGAL } from "@/lib/legal";
 
 /** La etiqueta del evento de calendario y el aviso previo van en el idioma
  *  del cliente: acaban en SU teléfono, no en el nuestro. */
@@ -12,9 +13,9 @@ const CAL = {
   en: { service: "Service", from: "Pickup", to: "Destination", ref: "Ref.", contact: "Contact", alarm: "Elite Route transfer tomorrow" },
 } as const;
 
-const WHATSAPP_NUMBER = "525543582919";
+const WHATSAPP_NUMBER = LEGAL.whatsappDigitos;
 /** El mismo número, como lo lee una persona en el cuerpo del evento. */
-const WHATSAPP_NUMBER_DISPLAY = "+52 55 4358 2919";
+const WHATSAPP_NUMBER_DISPLAY = LEGAL.whatsapp;
 
 export const dynamic = "force-dynamic";
 
@@ -166,7 +167,7 @@ export default async function SuccessPage({ params, searchParams }: SuccessPageP
         <div>
           <p style={{ color: "#C8A46B", marginBottom: "16px" }}>{f.kicker}</p>
           <h1 style={{ fontWeight: 300, marginBottom: "24px" }}>{f.title}</h1>
-          <a href={`https://wa.me/525543582919?text=${encodeURIComponent(f.msg)}`} target="_blank" rel="noopener noreferrer" style={{ background: "#25D366", color: "#000", padding: "14px 28px", fontWeight: 700, textDecoration: "none", display: "inline-block" }}>
+          <a href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(f.msg)}`} target="_blank" rel="noopener noreferrer" style={{ background: "#25D366", color: "#000", padding: "14px 28px", fontWeight: 700, textDecoration: "none", display: "inline-block" }}>
             {f.wa}
           </a>
         </div>

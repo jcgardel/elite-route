@@ -2,6 +2,16 @@ import LegalPage from "../../_components/LegalPage";
 import { pageMetadata } from "@/lib/seo";
 import { path } from "@/lib/i18n";
 import { LEGAL } from "@/lib/legal";
+import {
+  POLITICAS,
+  MIN_ADVANCE_HOURS,
+  URGENTE_HORAS,
+  RECARGO_URGENTE_PCT,
+  ESPERA_AEROPUERTO_MIN,
+  ESPERA_OTROS_MIN,
+  CANCELACION_HORAS,
+  CANCELACION_RETENCION_PCT,
+} from "@/lib/politicas";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -14,10 +24,13 @@ export async function generateMetadata() {
 
 /**
  * Términos del servicio. Todo lo que se afirma aquí es lo que el sitio ya
- * hace: la anticipación de 12 horas está validada en el cotizador y en las dos
+ * hace: la anticipación mínima (lib/politicas.ts) está validada en el cotizador y en las dos
  * rutas de cobro, el precio con IVA sale de lib/booking.ts, el recargo de
  * aeropuerto y la espera por retraso de vuelo están en la lógica de precio, y
- * la confirmación por WhatsApp es el flujo real después del pago.
+ * la confirmación al pagar es el flujo real (lib/booking-status.ts: el
+ * cotizador sólo vende horarios con unidad, ver lib/agenda.ts).
+ *
+ * Los números de las políticas salen de lib/politicas.ts.
  *
  * La política de cancelación (más de 24 h: reembolso de lo pagado menos 15%;
  * menos de 24 h o no presentado: sin reembolso) la fijó el dueño el 6 de
@@ -40,17 +53,14 @@ export default function TerminosPage() {
       <p>
         Al pagar en el cotizador solicitas un traslado privado con chofer para
         una fecha, hora, origen y destino determinados.{" "}
-        <strong>La reserva queda sujeta a confirmación final de disponibilidad</strong>{" "}
-        por parte de {LEGAL.responsable}. Confirmamos por WhatsApp o correo el
-        mismo día. Si no hubiera disponibilidad, se reembolsa el importe
-        completo.
+        <strong>{POLITICAS.es.confirmacion}</strong> {POLITICAS.es.excepcion}
       </p>
 
       <h2>Anticipación mínima</h2>
       <p>
-        Los traslados se reservan con un mínimo de <strong>3 horas de
-        anticipación</strong>; con menos de 6 horas se cobra un cargo de
-        urgencia del 20%. El cotizador no permite seleccionar un horario
+        Los traslados se reservan con un mínimo de <strong>{MIN_ADVANCE_HOURS} horas de
+        anticipación</strong>; con menos de {URGENTE_HORAS} horas se cobra un cargo de
+        urgencia del {RECARGO_URGENTE_PCT}%. El cotizador no permite seleccionar un horario
         más cercano. Para algo más inmediato, escríbenos por WhatsApp al{" "}
         <a href={LEGAL.whatsappUrl}>{LEGAL.whatsapp}</a> y te decimos si hay
         unidad disponible.
@@ -76,7 +86,7 @@ export default function TerminosPage() {
         <strong>estacionamiento y tiempo de espera por retraso de vuelo</strong>.
         Monitoreamos el vuelo y el chofer espera sin costo adicional todo lo
         que el vuelo se retrase. Para que funcione, danos tu número de vuelo al
-        confirmar. Una vez que aterrizas empiezan a correr los 60 minutos de
+        reservar. Una vez que aterrizas empiezan a correr los {ESPERA_AEROPUERTO_MIN} minutos de
         cortesía descritos abajo.
       </p>
 
@@ -96,15 +106,15 @@ export default function TerminosPage() {
         indicando el folio de tu reserva.
       </p>
       <p>
-        <strong>Cancelaciones:</strong> con más de 24 horas de anticipación te
-        reembolsamos lo pagado <strong>menos un 15%</strong>; con menos de 24
-        horas, o si el pasajero no se presenta, <strong>no hay reembolso</strong>. Las reservas confirmadas con menos de 24 horas de
+        <strong>Cancelaciones:</strong> con más de {CANCELACION_HORAS} horas de anticipación te
+        reembolsamos lo pagado <strong>menos un {CANCELACION_RETENCION_PCT}%</strong>; con menos de {CANCELACION_HORAS}
+        horas, o si el pasajero no se presenta, <strong>no hay reembolso</strong>. Las reservas confirmadas con menos de {CANCELACION_HORAS} horas de
         anticipación quedan sujetas a estas condiciones desde el momento de la
         confirmación.
       </p>
       <p>
-        <strong>No presentarse</strong> significa, en el aeropuerto, 60 minutos
-        después de la hora real de aterrizaje; en cualquier otro punto, 30
+        <strong>No presentarse</strong> significa, en el aeropuerto, {ESPERA_AEROPUERTO_MIN} minutos
+        después de la hora real de aterrizaje; en cualquier otro punto, {ESPERA_OTROS_MIN}{" "}
         minutos después de la hora de recogida acordada. Antes de dar un servicio por no presentado intentamos comunicarnos
         contigo por los
         medios que nos dejaste al reservar —teléfono, WhatsApp y correo—. Si

@@ -18,6 +18,9 @@ import WelcomeEn from "./WelcomeEn";
 import LangToggle from "./LangToggle";
 import PhoneInput, { isValidPhoneNumber } from "react-phone-number-input";
 import "react-phone-number-input/style.css";
+// Nombres de país en el idioma de la página: sin `labels`, la lista sale en
+// inglés también en /es ("Congo, Democratic Republic of the").
+import phoneLabelsEs from "react-phone-number-input/locale/es.json";
 import { CAPACIDAD,
   detectZone,
   isAirportAddress,
@@ -45,6 +48,7 @@ import {
 } from "@/lib/booking-form";
 import { identidadGa, track } from "@/lib/analytics";
 import { DESPUES_DE_PAGAR } from "@/lib/booking-status";
+import { POLITICAS } from "@/lib/politicas";
 import {
   CENTRO_CDMX,
   dentroDeZonaPorHoras,
@@ -62,7 +66,7 @@ import {
   ESCALADE_PRIMA,
 } from "@/lib/service-limits";
 
-const WHATSAPP_NUMBER = "525543582919";
+const WHATSAPP_NUMBER = LEGAL.whatsappDigitos;
 const GOOGLE_MAPS_KEY =
   process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "";
 
@@ -220,7 +224,7 @@ const TX = {
     toursWa: "Plan my tour on WhatsApp",
     toursWaText: "Hi, I'd like a quote for a tour with a chauffeur at my disposal.",
     navServices: "Services", navRoutes: "Routes", navFleet: "Fleet", navCompanies: "Companies", navAbout: "About",
-    navCall: "Call +52 55 4358 2919", navQuote: "Get a quote", navMenu: "Menu",
+    navCall: `Call ${LEGAL.telefono}`, navQuote: "Get a quote", navMenu: "Menu",
     stripAria: "Why travel with Elite Route",
     strip: ["Insured vehicles", "Professional chauffeurs", "Flight tracking", "Fixed prices, VAT included", "Personal attention"],
     catPax: "passengers", catBags: "bags", catSelect: "Select", catSelected: "Selected",
@@ -256,6 +260,7 @@ const TX = {
     kilometers: "Kilometers", includedKm: "Included km", estimatedMin: "Estimated min.",
     airportNote: "✈️ Airport pickup — parking & flight-delay waiting time included",
     vatIncluded: "VAT included",
+    calcFare: "Calculate your fare",
     fixedTitle: "Fixed price per vehicle, not per person",
     fixedRoute: ["VAT included", "Tolls included", "Fuel included", "Travel time doesn't change the fare"],
     fixedHourly: ["VAT included", "Same fare day or night"],
@@ -352,10 +357,10 @@ const TX = {
     trustDirect: "Direct attention",
     trustDirectSub: "WhatsApp messages and chauffeur details before the service",
     condTitle: "Before you pay",
-    condWait: "Waiting included: 60 min at the airport from actual landing; 30 min anywhere else.",
+    condWait: POLITICAS.en.espera,
     condRoute: "One-way fare: tolls, fuel and parking included.",
     condHourly: (h: number) => `Hourly: within Mexico City only · ${KM_POR_HORA} km per hour (${kmIncluidos(h)} km in total) · ${HORAS_MIN}-hour minimum (SUV Lux, 5).`,
-    condCancel: "Cancellation: more than 24 h ahead, we refund what you paid minus 15%; within 24 h or in case of no-show, no refund.",
+    condCancel: POLITICAS.en.cancelacion,
     condExtras: "Extra stops, route changes, extra hours or extra waiting time requested on the day are agreed and charged separately — we tell you before charging.",
     condTerms: "Full terms",
     legal2: "Elite Route CDMX · eliteroute.mx",
@@ -416,7 +421,7 @@ const TX = {
     toursWa: "Armar mi tour por WhatsApp",
     toursWaText: "Hola, quiero cotizar un tour con chofer a disposición.",
     navServices: "Servicios", navRoutes: "Rutas", navFleet: "Flota", navCompanies: "Empresas", navAbout: "Nosotros",
-    navCall: "Llamar al +52 55 4358 2919", navQuote: "Cotizar", navMenu: "Menú",
+    navCall: `Llamar al ${LEGAL.telefono}`, navQuote: "Cotizar", navMenu: "Menú",
     stripAria: "Por qué viajar con Elite Route",
     strip: ["Vehículos asegurados", "Conductores profesionales", "Seguimiento de vuelos", "Precios fijos con IVA incluido", "Atención personalizada"],
     catPax: "pasajeros", catBags: "maletas", catSelect: "Seleccionar", catSelected: "Seleccionado",
@@ -452,6 +457,7 @@ const TX = {
     kilometers: "Kilómetros", includedKm: "Km incluidos", estimatedMin: "Min. estimados",
     airportNote: "✈️ Salida desde aeropuerto — estacionamiento y espera por retraso de vuelo incluidos",
     vatIncluded: "IVA incluido",
+    calcFare: "Calcula tu tarifa",
     fixedTitle: "Precio fijo por vehículo, no por persona",
     fixedRoute: ["IVA incluido", "Casetas incluidas", "Gasolina incluida", "El tiempo de trayecto no cambia la tarifa"],
     fixedHourly: ["IVA incluido", "Misma tarifa de día o de noche"],
@@ -544,10 +550,10 @@ const TX = {
     trustDirect: "Atención directa",
     trustDirectSub: "Mensajes por WhatsApp y datos del conductor antes del servicio",
     condTitle: "Antes de pagar",
-    condWait: "Espera incluida: 60 min en aeropuerto desde el aterrizaje real; 30 min en cualquier otro punto.",
+    condWait: POLITICAS.es.espera,
     condRoute: "Tarifa por trayecto sencillo: casetas, gasolina y estacionamiento incluidos.",
     condHourly: (h: number) => `Por horas: sólo dentro de la CDMX · ${KM_POR_HORA} km por hora (${kmIncluidos(h)} km en total) · mínimo ${HORAS_MIN} horas (SUV Lux, 5).`,
-    condCancel: "Cancelación: con más de 24 h te reembolsamos lo pagado menos 15%; con menos de 24 h o si no te presentas, no hay reembolso.",
+    condCancel: POLITICAS.es.cancelacion,
     condExtras: "Paradas extra, cambios de ruta, horas extra o esperas adicionales pedidas en el momento se acuerdan y cobran aparte; te avisamos antes de cobrar.",
     condTerms: "Términos completos",
     legal2: "Elite Route CDMX · eliteroute.mx",
@@ -1485,7 +1491,7 @@ export default function HomeClient({
         [t.stDestination, serviceType === "route" ? (destination || "—") : t.stOpenItinerary],
         [t.stVehicle, escaladeActivo ? t.escVehicle : vehicles[category].name],
         serviceType === "route"
-          ? [t.stDistance, `${km} km · ${minutes} min`]
+          ? [t.stDistance, km > 0 ? `${km} km · ${minutes} min` : "—"]
           : [t.stDuration, serviceTypeLabelEs(serviceType, rentalHours)],
         ...(urgente ? [[t.stUrgent, t.stUrgentValue] as [string, string]] : []),
       ]
@@ -1497,7 +1503,7 @@ export default function HomeClient({
         [t.stDestination, serviceType === "route" ? (destination || "—") : t.stOpenItinerary],
         [t.stVehicle, escaladeActivo ? t.escVehicle : vehicles[category].name],
         serviceType === "route"
-          ? [t.stDistance, `${km} km · ${minutes} min`]
+          ? [t.stDistance, km > 0 ? `${km} km · ${minutes} min` : "—"]
           : [t.stDuration, serviceTypeLabel(serviceType, rentalHours)],
         ...(urgente ? [[t.stUrgent, t.stUrgentValue] as [string, string]] : []),
       ];
@@ -2204,10 +2210,18 @@ export default function HomeClient({
                       <div className="er-vehicle-cap">{capFor(cat)}</div>
                       {noteFor(cat) && <div className="er-vehicle-cap">{noteFor(cat)}</div>}
                       {bloqueada && <div className="er-vehicle-cap">{t.notAvailable}</div>}
-                      <div className="er-vehicle-price">
-                        ${p.toLocaleString("es-MX")} <span style={{fontSize:"14px",color:"#b8b8b8"}}>MXN</span>
-                      </div>
-                      <div className="er-vehicle-price-label">{t.vatIncluded}</div>
+                      {/* Sin cálculo válido no se enseña "$0 MXN": el HTML
+                          inicial lo leía Google como una oferta de cero. */}
+                      {p > 0 ? (
+                        <>
+                          <div className="er-vehicle-price">
+                            ${p.toLocaleString("es-MX")} <span style={{fontSize:"14px",color:"#b8b8b8"}}>MXN</span>
+                          </div>
+                          <div className="er-vehicle-price-label">{t.vatIncluded}</div>
+                        </>
+                      ) : (
+                        <div className="er-vehicle-price-label">{t.calcFare}</div>
+                      )}
                     </div>
                     <div className="er-vehicle-check">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth="3">
@@ -2273,6 +2287,7 @@ export default function HomeClient({
                     purecatamphetamine.github.io, un tercero del que no
                     queremos depender en cada carga. */}
                 <PhoneInput international defaultCountry="MX"
+                  labels={lang === "es" ? phoneLabelsEs : undefined}
                   numberInputProps={{ id: "phone-input" }}
                   flagUrl="/flags/{XX}.svg"
                   value={phone} onChange={setPhone} placeholder={lang === "es" ? "Tu número a 10 dígitos" : "Your phone number"}/>
@@ -2426,7 +2441,7 @@ export default function HomeClient({
               ))}
               <div className="er-summary-row">
                 <span className="er-summary-key" style={{ color:"#b8b8b8", fontWeight:600 }}>{t.totalVat}</span>
-                <span className="er-summary-val er-summary-total">${price.toLocaleString("es-MX")} MXN</span>
+                <span className="er-summary-val er-summary-total">{price > 0 ? `$${price.toLocaleString("es-MX")} MXN` : t.calcFare}</span>
               </div>
             </div>
 
@@ -2501,7 +2516,7 @@ export default function HomeClient({
             >
               <div className="er-paybar-total">
                 <span className="er-paybar-label">{t.payBarLabel}</span>
-                <span className="er-paybar-amount">${price.toLocaleString("es-MX")} MXN</span>
+                <span className="er-paybar-amount">{price > 0 ? `$${price.toLocaleString("es-MX")} MXN` : t.calcFare}</span>
               </div>
               <button
                 className="er-btn-primary"
@@ -2818,11 +2833,11 @@ export default function HomeClient({
                   </a>
                   <div className="er-contact-copy">{t.b2bCopy}</div>
                   <div className="er-contact-actions">
-                    <a className="er-contact-link" href="mailto:business@eliteroute.mx">
-                      business@eliteroute.mx
+                    <a className="er-contact-link" href={`mailto:${LEGAL.correoComercial}`}>
+                      {LEGAL.correoComercial}
                     </a>
                     <a href={path(lang, "quote")} style={{ fontSize:"11px", letterSpacing:"0.1em", textTransform:"uppercase", color:"#C8A46B", textDecoration:"none", borderBottom:"1px solid rgba(200,164,107,0.35)", paddingBottom:"2px" }}>
-                      Cotizar servicios corporativos →
+                      {lang === "es" ? "Cotizar servicios corporativos →" : "Request a corporate quote →"}
                     </a>
                   </div>
                 </div>

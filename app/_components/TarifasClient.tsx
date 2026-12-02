@@ -22,6 +22,7 @@ import {
   REDONDO_HORAS_CORTESIA,
   REDONDO_HORAS_MAX,
 } from "@/lib/service-limits";
+import { LEGAL } from "@/lib/legal";
 
 /**
  * Tarifas, en los dos idiomas del sitio.
@@ -543,7 +544,7 @@ export default function TarifasClient({
 
 
       <a
-        href="https://wa.me/525543582919?text=Hola%2C+quisiera+cotizar+un+traslado."
+        href={`${LEGAL.whatsappUrl}?text=Hola%2C+quisiera+cotizar+un+traslado.`}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="WhatsApp"

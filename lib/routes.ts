@@ -631,9 +631,9 @@ export const ROUTES: Record<RouteKey, Route> = {
       airport: "Aeropuerto de Toluca",
       zone: "Ciudad de México",
       title: "Traslado del Aeropuerto de Toluca a la CDMX",
-      metaTitle: "Traslado Aeropuerto de Toluca a CDMX | Precio Fijo",
+      metaTitle: "Transporte Aeropuerto de Toluca a CDMX | Precio Fijo",
       metaDescription:
-        "Traslado privado del Aeropuerto Internacional de Toluca (TLC) a la Ciudad de México. Unos 85 minutos. Precio fijo con IVA y espera incluida.",
+        "Transporte privado del Aeropuerto de Toluca (TLC) a la Ciudad de México. Unos 85 minutos. Precio fijo con IVA y espera incluida.",
       keywords:
         "traslado Toluca CDMX, transporte aeropuerto Toluca, chofer privado aeropuerto Toluca, TLC a Ciudad de México, traslado Toluca precio, Suburban con chofer aeropuerto Toluca, Escalade con chofer Toluca",
       intro:
@@ -641,6 +641,10 @@ export const ROUTES: Record<RouteKey, Route> = {
       about:
         "El Aeropuerto Internacional de Toluca recibe sobre todo vuelos privados y de bajo costo, y está fuera de la ciudad: se llega por la carretera México-Toluca, cruzando la sierra. No es un trayecto que convenga improvisar de noche ni con equipaje. El precio se fija antes y no cambia por el tráfico de la salida a Constituyentes, que es donde suele perderse el tiempo.",
       faqs: [
+        [
+          "¿Hay transporte privado del aeropuerto de Toluca a la CDMX?",
+          "Sí. Un chofer te recoge en el aeropuerto y te lleva directo a tu dirección, en un auto sólo para ti. El precio se fija antes de reservar, por vehículo y no por persona.",
+        ],
         [
           "¿Cuánto tarda el traslado del Aeropuerto de Toluca a la CDMX?",
           "Alrededor de 85 minutos hasta el poniente de la ciudad. Hacia el centro o el sur, más. La tarifa se calcula por la distancia real de tu dirección.",

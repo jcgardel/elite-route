@@ -68,6 +68,8 @@ const styles = `
 
   .gd-table-wrap { overflow-x:auto; margin:0 0 18px; border:1px solid #1e1e1e; border-radius:3px; }
   .gd-table { width:100%; border-collapse:collapse; font-size:14.5px; min-width:520px; }
+  /* Dos columnas caben en el teléfono: sin ancho mínimo no se corta la respuesta. */
+  .gd-table:not(:has(th:nth-child(3))) { min-width:0; }
   .gd-table th { text-align:left; padding:13px 15px; background:rgba(255,255,255,0.03); color:#C8A46B; font-weight:600; font-size:11px; letter-spacing:0.12em; text-transform:uppercase; border-bottom:1px solid #1e1e1e; white-space:nowrap; }
   .gd-table td { padding:13px 15px; border-bottom:1px solid #161616; color:#BFC3C8; line-height:1.55; vertical-align:top; }
   .gd-table tr:last-child td { border-bottom:none; }
@@ -155,6 +157,9 @@ function Bloques({ bloques }: { bloques: Bloque[] }) {
   );
 }
 
+/** La única guía que es sólo del AICM: su botón trae ese aeropuerto puesto. */
+const GUIA_AICM: GuideKey = "terminals";
+
 export default function GuidePage({ lang, guideKey }: { lang: Lang; guideKey: GuideKey }) {
   const t = guia(guideKey, lang);
   const home = path(lang, "home");
@@ -224,7 +229,7 @@ export default function GuidePage({ lang, guideKey }: { lang: Lang; guideKey: Gu
         <section className="gd-cta">
           <h2 className="gd-cta-title">{t.cta.titulo}</h2>
           <p className="gd-cta-copy">{t.cta.copy}</p>
-          <Link className="gd-cta-btn" href={quote}>{t.cta.boton}</Link>
+          <Link className="gd-cta-btn" href={guideKey === GUIA_AICM ? `${home}?desde=MEX#quote` : quote}>{t.cta.boton}</Link>
         </section>
 
         <section className="gd-rel">

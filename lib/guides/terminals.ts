@@ -47,6 +47,16 @@ export const GUIA_TERMINALES: Guia = {
           h2: "Which terminal is mine?",
           bloques: [
             {
+              tipo: "tabla",
+              encabezados: ["Airline", "Terminal"],
+              filas: [
+                ["Aeroméxico", "Terminal 2"],
+                ["Delta", "Terminal 2"],
+                ["United", "Terminal 1"],
+                ["American", "Terminal 1"],
+              ],
+            },
+            {
               tipo: "p",
               texto:
                 "The split follows airline alliances more than anything else. Terminal 2 is the SkyTeam building: Aeroméxico and Delta. Terminal 1 has American, United and most other international carriers, along with a long list of domestic and low-cost airlines.",
@@ -157,6 +167,18 @@ export const GUIA_TERMINALES: Guia = {
           "Yes, it is free. The only requirement is a valid same-day boarding pass, printed or digital, which is checked before you board.",
         ],
         [
+          "What terminal is Delta in Mexico City?",
+          "Terminal 2. Check your boarding pass, since airlines do occasionally move.",
+        ],
+        [
+          "What terminal is United in Mexico City?",
+          "Terminal 1. Check your boarding pass, since airlines do occasionally move.",
+        ],
+        [
+          "How many terminals does Mexico City airport have?",
+          "Two: Terminal 1 and Terminal 2. They are in separate buildings.",
+        ],
+        [
           "Which terminal does Aeroméxico use?",
           "Terminal 2, along with Delta. American and United are in Terminal 1, as are most other international airlines. Confirm on your boarding pass, since airlines do occasionally move.",
         ],
@@ -203,6 +225,16 @@ export const GUIA_TERMINALES: Guia = {
           id: "which-terminal",
           h2: "¿Cuál es mi terminal?",
           bloques: [
+            {
+              tipo: "tabla",
+              encabezados: ["Aerolínea", "Terminal"],
+              filas: [
+                ["Aeroméxico", "Terminal 2"],
+                ["Delta", "Terminal 2"],
+                ["United", "Terminal 1"],
+                ["American", "Terminal 1"],
+              ],
+            },
             {
               tipo: "p",
               texto:

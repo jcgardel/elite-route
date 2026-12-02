@@ -4,7 +4,7 @@ import { GA_ID, analyticsEnabled } from "@/lib/analytics";
 /**
  * Carga GA4, y sólo si hay un identificador configurado.
  *
- * `strategy="afterInteractive"` es deliberado: la etiqueta se pide DESPUÉS de
+ * La inicialización va en `afterInteractive` y la librería en `lazyOnload`: la etiqueta se pide DESPUÉS de
  * que la página sea usable, no antes. Medir no puede retrasar el momento en
  * que alguien puede empezar a cotizar.
  *
@@ -31,9 +31,16 @@ export default function Analytics() {
 
   return (
     <>
+      {/* gtag.js (≈196 KB) en `lazyOnload` desde el 1 dic 2026: con
+          `afterInteractive` Lighthouse lo veía pedirse con prioridad alta a
+          la par de la foto de portada y las fuentes, compitiendo por el LCP
+          en móvil. No se pierde nada: el bloque de abajo sigue siendo
+          `afterInteractive` y define `gtag()` sobre `dataLayer`, así que los
+          eventos que ocurran antes se encolan y la librería los envía al
+          llegar. */}
       <Script
         src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
-        strategy="afterInteractive"
+        strategy="lazyOnload"
       />
       <Script id="ga4-init" strategy="afterInteractive">
         {`

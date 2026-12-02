@@ -266,6 +266,10 @@ const TX = {
         `A transfer within the city starts at ${mxn(desde("sedan"))} including VAT in a Sedan Lite; hourly service at ${mxn(porHora("sedan"))} an hour with a three-hour minimum, and a ten-hour full day at ${mxn(porDia("sedan"))}. The exact price depends on the category and the route, and the quote form shows it on screen before asking for any payment details.`,
       ],
       [
+        "Can a private driver take me outside Mexico City?",
+        "Yes. We drive to Puebla, Querétaro, Cuernavaca, Valle de Bravo, San Miguel de Allende, Tepoztlán and other destinations. The quote form gives the exact price for your address.",
+      ],
+      [
         "Is it the same chauffeur for the whole service?",
         "Yes. One driver is assigned to the service and stays for the whole of it: they wait between stops, so there is no new car to order each time.",
       ],

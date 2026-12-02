@@ -921,6 +921,14 @@ export const ROUTES: Record<RouteKey, Route> = {
           "¿El precio incluye casetas?",
           "Sí. El precio que ves es final: incluye IVA, casetas y combustible. No hay nada que liquidar al llegar.",
         ],
+        [
+          "¿También hacen el regreso de Puebla a la CDMX?",
+          "Sí, en los dos sentidos. Escribe tu hotel o dirección de Puebla como lugar de recogida y el cotizador te da el precio exacto.",
+        ],
+        [
+          "¿Van a Val'Quirico?",
+          "Sí. Escríbelo como destino en el cotizador: el precio depende de la distancia real, así que puede ser distinto al de Puebla.",
+        ],
         ANTICIPACION_ES,
       ],
     },
@@ -946,6 +954,18 @@ export const ROUTES: Record<RouteKey, Route> = {
         [
           "Are tolls included in the price?",
           "Yes. The price you see is final: VAT, tolls and fuel included. There is nothing to settle on arrival.",
+        ],
+        [
+          "Do you also run Puebla to Mexico City?",
+          "Yes, both directions. Enter your Puebla hotel or address as the pickup in the quote form and you get the exact price.",
+        ],
+        [
+          "Can you pick me up and drop me off at my hotel?",
+          "Yes. It is door to door: from the address you give us to the address you are going to, hotels included.",
+        ],
+        [
+          "Do you go to Val'Quirico?",
+          "Yes. Enter Val'Quirico as the destination in the quote form: the price depends on the real distance, so it can differ from the Puebla fare shown here.",
         ],
         SHUTTLE_PRIVADO_EN,
         REDONDO_EN,

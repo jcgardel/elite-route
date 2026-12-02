@@ -77,6 +77,12 @@ const TX = {
     paquetePax: (n: number) => `1 a ${n} personas`,
     paqueteDesde: "desde",
     paqueteNota: `Cotización de ${PAQUETE_HORAS} horas con gastos foráneos agregados. IVA incluido.`,
+    // 1 dic 2026: la puerta a SUV Lux para quien va en grupo o quiere más
+    // espacio. Enlaza la página de SUV Lux (y ella enlaza de vuelta aquí).
+    suvTitle: "En familia o con invitados: Suburban o Escalade",
+    suvCopy:
+      "Si van hasta 6 personas o prefieren más espacio, el día a Teotihuacán también se hace en SUV Lux: Chevrolet Suburban High Country o Cadillac Escalade 2027, con el chofer esperando mientras recorren la zona. Se cotiza por WhatsApp con precio cerrado.",
+    suvCta: "Ver SUV Lux",
 
     quesTitle: "Qué es, y qué no",
     esTitle: "Lo que sí incluye",
@@ -174,6 +180,10 @@ const TX = {
     paquetePax: (n: number) => `1 to ${n} passengers`,
     paqueteDesde: "from",
     paqueteNota: `Based on a ${PAQUETE_HORAS}-hour quote with out-of-town expenses added. VAT included.`,
+    suvTitle: "With family or guests: Suburban or Escalade",
+    suvCopy:
+      "Travelling as a group of up to 6, or simply want more room? The Teotihuacán day also runs in SUV Lux: a Chevrolet Suburban High Country or a Cadillac Escalade 2027 with a bilingual chauffeur who waits while you explore. Quoted on WhatsApp at a closed price.",
+    suvCta: "See SUV Lux",
 
     quesTitle: "What it is, and what it is not",
     esTitle: "What is included",
@@ -392,6 +402,14 @@ export default function TeotihuacanPage({ lang }: { lang: Lang }) {
             ))}
           </div>
           <p className="tt-fact-label" style={{ marginTop: 10 }}>{t.paqueteNota}</p>
+        </section>
+
+        <section className="tt-paq">
+          <div className="tt-paq-card">
+            <div className="tt-paq-name">{t.suvTitle}</div>
+            <p className="tt-paq-pax" style={{ lineHeight: 1.65, margin: "8px 0 16px" }}>{t.suvCopy}</p>
+            <Link href={path(lang, "suvLux")} className="tt-btn tt-btn--ghost">{t.suvCta}</Link>
+          </div>
         </section>
 
         <section className="tt-section">

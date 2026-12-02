@@ -120,6 +120,7 @@ const TX = {
       "Familias o grupos de hasta 4 con equipaje completo, o hasta 6 con equipaje ligero.",
       "Bodas, eventos, conciertos y cenas: el chofer espera y la camioneta se queda contigo con el servicio por horas.",
       "Viajes a Valle de Bravo, Querétaro, San Miguel o Puebla con más espacio y comodidad.",
+      "Un día en Teotihuacán y la Basílica en familia o con invitados, con el chofer esperando mientras recorren la zona.",
     ],
 
     faqTitle: "Preguntas frecuentes",
@@ -165,6 +166,7 @@ const TX = {
     alsoHourly: "Chofer por horas",
     alsoAirport: "Traslados de aeropuerto",
     alsoChauffeur: "Chofer privado",
+    alsoTeotihuacan: "Día en Teotihuacán",
     alsoRates: "Todas las tarifas",
 
     footPay: "Pago seguro con",
@@ -221,6 +223,7 @@ const TX = {
       "Families or groups of up to 4 with full luggage, or up to 6 travelling light.",
       "Weddings, events, concerts and dinners: with hourly service the chauffeur waits and the SUV stays with you.",
       "Trips to Valle de Bravo, Querétaro, San Miguel or Puebla with more room and comfort.",
+      "A day at Teotihuacán and the Basilica with family or guests, the chauffeur waiting while you explore.",
     ],
 
     faqTitle: "Frequently asked",
@@ -266,6 +269,7 @@ const TX = {
     alsoHourly: "Hourly chauffeur",
     alsoAirport: "Airport transfers",
     alsoChauffeur: "Private chauffeur",
+    alsoTeotihuacan: "Teotihuacán day trip",
     alsoRates: "All rates",
 
     footPay: "Secure payment with",
@@ -461,6 +465,7 @@ export default function SuvLuxPage({ lang }: { lang: Lang }) {
             <Link href={path(lang, "hourly")}>{t.alsoHourly}</Link>
             <Link href={path(lang, "airport")}>{t.alsoAirport}</Link>
             <Link href={path(lang, "chauffeur")}>{t.alsoChauffeur}</Link>
+            <Link href={path(lang, "teotihuacan")}>{t.alsoTeotihuacan}</Link>
             <Link href={rates}>{t.alsoRates}</Link>
           </div>
         </section>

@@ -166,6 +166,30 @@ const ANTICIPACION_EN: readonly [string, string] = [
   "Three hours minimum; under six hours a 20% urgent-service fee applies. The quote form will not let you pick a closer time. For anything more immediate, message us on WhatsApp and we will tell you whether a vehicle is free.",
 ];
 
+/**
+ * LAS FORÁNEAS EN INGLÉS DICEN "SHUTTLE", como Toluca (1 dic 2026).
+ *
+ * Search Console, 28 días a noviembre de 2026: las páginas en inglés de
+ * Puebla, Querétaro, San Miguel y Valle de Bravo salían en posiciones 25 a 60
+ * para "private shuttle service from mexico city to …", "door to door
+ * shuttle …", "round trip shuttle …", "hotel transfer …", "van service …",
+ * más de 2,000 impresiones y cero clics. La de Toluca, que ya usaba esas
+ * palabras, está en posición 1.7. Mismo matiz que allá: "shuttle" nunca va
+ * sola, siempre "private", y una pregunta aclara que no es compartido.
+ */
+const SHUTTLE_PRIVADO_EN: readonly [string, string] = [
+  "Is this a shared shuttle?",
+  "No. The vehicle is yours alone: no other passengers, no stops to pick anyone else up, no waiting for a van to fill. The chauffeur collects you at your hotel, home or office and drives you straight to your address. That is why the price is per vehicle, not per seat.",
+];
+const REDONDO_EN: readonly [string, string] = [
+  "Can I book a round trip?",
+  "Yes, online. Tick \u201cround trip\u201d in the quote form: the chauffeur drives you there, waits and brings you back the same day. It usually costs less than two separate transfers and includes two hours of waiting, with more available when you book. For a return on another day, book each leg separately.",
+];
+const VAN_EN: readonly [string, string] = [
+  "Do you have vans for groups?",
+  "Yes. SUV Urban and SUV Lux (Chevrolet Suburban or Cadillac Escalade) carry up to 6 passengers. For larger groups we send more than one vehicle, travelling together: message us on WhatsApp with the number of people and bags.",
+];
+
 export const ROUTES: Record<RouteKey, Route> = {
   polanco: {
     es: {
@@ -900,14 +924,14 @@ export const ROUTES: Record<RouteKey, Route> = {
       slug: "mexico-city-puebla",
       airport: "Mexico City",
       zone: "Puebla",
-      title: "Private transfer from Mexico City to Puebla",
-      metaTitle: "Mexico City to Puebla Private Transfer | Fixed Price",
+      title: "Private shuttle from Mexico City to Puebla",
+      metaTitle: "Private Shuttle Mexico City to Puebla | Door to Door",
       metaDescription:
-        "Private chauffeured transfer from Mexico City to Puebla. About two hours by motorway. Fixed price including VAT and tolls.",
+        "Private door-to-door shuttle from Mexico City to Puebla, never shared. About two hours. Round trips and vans for groups. Fixed price with VAT and tolls.",
       keywords:
-        "Mexico City to Puebla transfer, private driver Puebla, executive transport Puebla, chauffeur Mexico City Puebla",
+        "private shuttle Mexico City to Puebla, door to door shuttle Mexico City Puebla, round trip shuttle Mexico City Puebla, hotel transfer Mexico City to Puebla, van service Mexico City to Puebla, Mexico City to Puebla transfer, private driver Puebla",
       intro:
-        "About two hours on the road along the México-Puebla motorway, at a closed price including VAT, with no airport surcharge — this route does not start at a terminal.",
+        "About two hours along the México-Puebla motorway, door to door. A private car or van with your name on it, not a shared shuttle, at a closed price including VAT and tolls.",
       about:
         "Puebla is close enough for a same-day return and far enough that driving yourself ruins the working day. It is the intercity route companies ask for most, usually a morning meeting with an afternoon return. The chauffeur waits through the stay when the service is booked by the day.",
       faqs: [
@@ -919,6 +943,9 @@ export const ROUTES: Record<RouteKey, Route> = {
           "Are tolls included in the price?",
           "Yes. The price you see is final: VAT, tolls and fuel included. There is nothing to settle on arrival.",
         ],
+        SHUTTLE_PRIVADO_EN,
+        REDONDO_EN,
+        VAN_EN,
         ANTICIPACION_EN,
       ],
     },
@@ -956,14 +983,14 @@ export const ROUTES: Record<RouteKey, Route> = {
       slug: "mexico-city-queretaro",
       airport: "Mexico City",
       zone: "Querétaro",
-      title: "Private transfer from Mexico City to Querétaro",
-      metaTitle: "Mexico City to Queretaro Private Transfer | Fixed Price",
+      title: "Private shuttle from Mexico City to Querétaro",
+      metaTitle: "Private Shuttle Mexico City to Queretaro | Door to Door",
       metaDescription:
-        "Private chauffeured transfer from Mexico City to Querétaro. About three hours. Fixed price including VAT and tolls.",
+        "Private door-to-door shuttle from Mexico City to Querétaro, never shared. About three hours. Round trips and vans for groups. Fixed price with VAT and tolls.",
       keywords:
-        "Mexico City to Queretaro transfer, private driver Queretaro, executive transport Queretaro, Bajio chauffeur",
+        "private shuttle Mexico City to Queretaro, door to door shuttle Mexico City Queretaro, round trip shuttle Mexico City Queretaro, hotel transfer Mexico City to Queretaro, van service Mexico City to Queretaro, Mexico City to Queretaro transfer, private driver Queretaro",
       intro:
-        "Close to three hours on the road along the México-Querétaro motorway, at a closed price with VAT and tolls included.",
+        "Close to three hours along the México-Querétaro motorway, door to door. A private car or van, not a shared shuttle, at a closed price with VAT and tolls included.",
       about:
         "The Bajío industrial corridor generates a very specific kind of trip: directors visiting a plant for the day and returning at night. Three hours each way is too much to drive before a meeting, and flying does not always pay once airport time is counted.",
       faqs: [
@@ -975,6 +1002,9 @@ export const ROUTES: Record<RouteKey, Route> = {
           "Is the full-day service worth it?",
           "For a meeting with a same-day return, usually yes: the day service keeps the chauffeur available throughout the stay instead of charging two separate trips.",
         ],
+        SHUTTLE_PRIVADO_EN,
+        REDONDO_EN,
+        VAN_EN,
         ANTICIPACION_EN,
       ],
     },
@@ -1068,14 +1098,14 @@ export const ROUTES: Record<RouteKey, Route> = {
       slug: "mexico-city-san-miguel-de-allende",
       airport: "Mexico City",
       zone: "San Miguel de Allende",
-      title: "Private transfer from Mexico City to San Miguel de Allende",
-      metaTitle: "Mexico City to San Miguel de Allende Transfer | Fixed Price",
+      title: "Private shuttle from Mexico City to San Miguel de Allende",
+      metaTitle: "Private Shuttle Mexico City to San Miguel de Allende",
       metaDescription:
-        "Private chauffeured transfer from Mexico City to San Miguel de Allende. About four hours. Fixed price including VAT and tolls.",
+        "Private door-to-door shuttle from Mexico City or its airport to San Miguel de Allende, never shared. About four hours. Vans for groups. Fixed price with VAT and tolls.",
       keywords:
-        "Mexico City to San Miguel de Allende transfer, private driver San Miguel, airport transfer San Miguel de Allende, chauffeur Bajio",
+        "private shuttle Mexico City to San Miguel de Allende, door to door shuttle Mexico City San Miguel de Allende, Mexico City airport to San Miguel de Allende, hotel transfer Mexico City to San Miguel de Allende, van service Mexico City to San Miguel de Allende, private driver San Miguel",
       intro:
-        "Close to four hours on the road. A closed price, VAT and tolls included, with no airport surcharge.",
+        "Close to four hours on the road, door to door from your hotel or the airport. A private car or van, not a shared shuttle. A closed price, VAT and tolls included.",
       about:
         "San Miguel de Allende mostly receives travellers who land in Mexico City and want neither a second flight nor four hours on a coach. It is the longest route we publish, and the one that rewards an early start: the final stretch through the Bajío is better seen in daylight.",
       faqs: [
@@ -1087,6 +1117,8 @@ export const ROUTES: Record<RouteKey, Route> = {
           "Do you pick up directly at the airport?",
           "Yes, and it is the most common arrangement on this route. Give us the flight number when booking so we can track the arrival.",
         ],
+        SHUTTLE_PRIVADO_EN,
+        VAN_EN,
         ANTICIPACION_EN,
       ],
     },
@@ -1132,14 +1164,14 @@ export const ROUTES: Record<RouteKey, Route> = {
       slug: "mexico-city-valle-de-bravo",
       airport: "Mexico City",
       zone: "Valle de Bravo",
-      title: "Private transfer from Mexico City to Valle de Bravo",
-      metaTitle: "Mexico City to Valle de Bravo Private Transfer | Fixed Price",
+      title: "Private shuttle from Mexico City to Valle de Bravo",
+      metaTitle: "Private Shuttle Mexico City to Valle de Bravo | Door to Door",
       metaDescription:
-        "Private chauffeured transfer from Mexico City to Valle de Bravo. Close to two and a half hours. Fixed price including VAT and tolls.",
+        "Private door-to-door shuttle between Mexico City and Valle de Bravo, never shared. Close to two and a half hours. Round trips and vans for groups. Fixed price with VAT and tolls.",
       keywords:
-        "Mexico City to Valle de Bravo transfer, private driver Valle de Bravo, Valle de Bravo airport transfer, chauffeur Valle de Bravo, transport to Valle de Bravo",
+        "private shuttle Mexico City to Valle de Bravo, door to door shuttle Valle de Bravo, round trip shuttle Mexico City Valle de Bravo, pickup service Valle de Bravo to Mexico City, hotel transfer Mexico City to Valle de Bravo, van service Valle de Bravo, Mexico City to Valle de Bravo transfer",
       intro:
-        "Close to two and a half hours along the Toluca motorway and down towards the lake. A closed price, with VAT, tolls and fuel included.",
+        "Close to two and a half hours along the Toluca motorway and down towards the lake, door to door and in both directions. A private car or van, not a shared shuttle. A closed price, with VAT, tolls and fuel included.",
       about:
         "Valle de Bravo is a weekend destination, a wedding venue and a place for meetings held away from the office, and the final stretch is a winding mountain road: not a drive anyone wants after dark or after an event. Getting out of the city on a Friday afternoon is slow, and so is the Sunday return, so it pays to book with that in mind rather than with the motorway clock.",
       faqs: [
@@ -1159,6 +1191,8 @@ export const ROUTES: Record<RouteKey, Route> = {
           "Do you do the round trip in one day?",
           "Yes, and you can book it online. Tick \u201cround trip\u201d in the quote form: the chauffeur drives you there, waits and brings you back the same day. It usually costs less than two separate transfers and includes two hours of waiting, with more available when you book.",
         ],
+        SHUTTLE_PRIVADO_EN,
+        VAN_EN,
         ANTICIPACION_EN,
       ],
     },

@@ -126,6 +126,12 @@ type Copy = {
   /** Por qué esta ruta y no otra: lo que la hace distinta. */
   about: string;
   faqs: ReadonlyArray<readonly [string, string]>;
+  /**
+   * Bloque de SUV Lux debajo de la tabla (1 dic 2026). Sólo en rutas donde
+   * el cliente de camioneta de lujo ya llega solo: hoy, Toluca, que es la
+   * puerta de la aviación privada y ya está en primera página de Google.
+   */
+  suvLux?: { title: string; copy: string; cta: string };
 };
 
 export type Route = {
@@ -593,7 +599,7 @@ export const ROUTES: Record<RouteKey, Route> = {
       metaDescription:
         "Traslado privado del Aeropuerto Internacional de Toluca (TLC) a la Ciudad de México. Unos 85 minutos. Precio fijo con IVA y espera incluida.",
       keywords:
-        "traslado Toluca CDMX, transporte aeropuerto Toluca, chofer privado aeropuerto Toluca, TLC a Ciudad de México, traslado Toluca precio",
+        "traslado Toluca CDMX, transporte aeropuerto Toluca, chofer privado aeropuerto Toluca, TLC a Ciudad de México, traslado Toluca precio, Suburban con chofer aeropuerto Toluca, Escalade con chofer Toluca",
       intro:
         "Alrededor de hora y media por carretera. Es el traslado más largo del catálogo y el que más agradece llevarse resuelto desde antes de despegar.",
       about:
@@ -610,6 +616,12 @@ export const ROUTES: Record<RouteKey, Route> = {
         ],
         ANTICIPACION_ES,
       ],
+      suvLux: {
+        title: "¿Llegas en vuelo privado? Suburban o Escalade",
+        copy:
+          "La mayoría de los vuelos que aterrizan en Toluca son privados. Para ellos está SUV Lux: Chevrolet Suburban High Country o Cadillac Escalade 2027, hasta 6 pasajeros, con precio cerrado e IVA incluido. Te esperamos en el FBO o en la terminal, con el vuelo monitoreado.",
+        cta: "Ver SUV Lux",
+      },
     },
     en: {
       slug: "toluca-airport-mexico-city",
@@ -638,7 +650,7 @@ export const ROUTES: Record<RouteKey, Route> = {
       metaDescription:
         "Private door-to-door shuttle from Toluca airport (TLC) to Mexico City. Your own vehicle, never shared. Round trips available. Fixed price, VAT included.",
       keywords:
-        "Toluca airport shuttle to Mexico City, private shuttle service from Toluca to Mexico City, door to door shuttle Toluca, round trip shuttle Toluca Mexico City, TLC airport transfer, Toluca private driver",
+        "Toluca airport shuttle to Mexico City, private shuttle service from Toluca to Mexico City, door to door shuttle Toluca, round trip shuttle Toluca Mexico City, TLC airport transfer, Toluca private driver, luxury SUV Toluca airport, private jet ground transportation Toluca",
       intro:
         "Around an hour and a half of highway, door to door. A private car with your name on it, not a shared van waiting to fill up. The longest run we make, and the one that most rewards arranging before you take off.",
       about:
@@ -665,6 +677,12 @@ export const ROUTES: Record<RouteKey, Route> = {
         ],
         ANTICIPACION_EN,
       ],
+      suvLux: {
+        title: "Flying private? Suburban or Escalade",
+        copy:
+          "Most flights landing at Toluca are private. For them there is SUV Lux: a Chevrolet Suburban High Country or a Cadillac Escalade 2027, up to 6 passengers, bilingual chauffeur, fixed fare with VAT included. We meet you at the FBO or the terminal, with your flight tracked.",
+        cta: "See SUV Lux",
+      },
     },
   },
   interlomas: {

@@ -401,6 +401,17 @@ export default function RoutePage({ lang, routeKey }: { lang: Lang; routeKey: Ro
               </Link>
             </div>
           )}
+
+          {/* SUV Lux, sólo donde la ruta lo trae (hoy Toluca, aviación privada). */}
+          {c.suvLux && (
+            <div className="rt-dia">
+              <h3 className="rt-dia-title">{c.suvLux.title}</h3>
+              <p className="rt-dia-copy">{c.suvLux.copy}</p>
+              <Link className="rt-dia-btn" href={path(lang, "suvLux")}>
+                {c.suvLux.cta}
+              </Link>
+            </div>
+          )}
         </section>
 
         {/* Reseñas reales de la ficha de Google, las cifras del dueño y

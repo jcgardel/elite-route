@@ -160,7 +160,7 @@ const TX = {
       ],
       [
         "¿Qué pasa si no llego a la hora acordada?",
-        "En aeropuerto tienes 60 minutos de cortesía desde que aterriza el vuelo, y hasta 30 más si nos avisas que sigues dentro. En cualquier otro punto son 30 minutos desde la hora acordada. Antes de marcar un servicio como no presentado intentamos localizarte por teléfono, WhatsApp y correo.",
+        "En aeropuerto tienes 60 minutos de cortesía desde que aterriza el vuelo. En cualquier otro punto son 30 minutos desde la hora acordada. Antes de marcar un servicio como no presentado intentamos localizarte por teléfono, WhatsApp y correo.",
       ],
       [
         "¿Cómo se paga y se factura?",
@@ -282,7 +282,7 @@ const TX = {
       ],
       [
         "What happens if I am late?",
-        "At the airport you have 60 courtesy minutes from the moment the flight lands, and up to 30 more if you tell us you are still inside. Anywhere else it is 30 minutes from the agreed time. Before marking a service as a no-show we try to reach you by phone, WhatsApp and email.",
+        "At the airport you have 60 courtesy minutes from the moment the flight lands. Anywhere else it is 30 minutes from the agreed time. Before marking a service as a no-show we try to reach you by phone, WhatsApp and email.",
       ],
       [
         "How do payment and invoicing work?",

@@ -112,7 +112,6 @@ export function airportPriceRange() {
 
 /** La cortesía tras el aterrizaje, en minutos. Está en los términos. */
 const CORTESIA = 60;
-const EXTENSION = 30;
 
 const TX = {
   es: {
@@ -152,7 +151,6 @@ const TX = {
     wait: [
       `El retraso del vuelo lo absorbemos entero y sin costo: el reloj de la espera empieza cuando tu avión ATERRIZA, no a la hora que estaba programado.`,
       `Desde ese aterrizaje tienes ${CORTESIA} minutos de cortesía para encontrarte con el chofer. Es tiempo de sobra para migración, aduana y equipaje en un vuelo normal.`,
-      `Si sigues dentro del aeropuerto y nos avisas, la espera se extiende ${EXTENSION} minutos más sin costo. Quien avisa llega a ${CORTESIA + EXTENSION} minutos.`,
       `Si pasan los ${CORTESIA} minutos sin contacto, intentamos localizarte por teléfono, WhatsApp y correo. Sólo si no hay respuesta se marca como no presentado y el chofer se retira.`,
       "Fuera del aeropuerto la cortesía es de 30 minutos desde la hora acordada, con el mismo intento de contacto.",
     ],
@@ -194,7 +192,7 @@ const TX = {
       ],
       [
         "¿Cuánto tiempo me espera el chofer?",
-        `${CORTESIA} minutos desde que aterriza tu vuelo, y ${EXTENSION} más si nos avisas que sigues dentro del aeropuerto: hasta ${CORTESIA + EXTENSION} minutos en total. Si se cumple el plazo sin contacto, te buscamos por teléfono, WhatsApp y correo antes de marcarlo como no presentado.`,
+        `${CORTESIA} minutos desde que aterriza tu vuelo. Si se cumple el plazo sin contacto, te buscamos por teléfono, WhatsApp y correo antes de marcarlo como no presentado.`,
       ],
       [
         "¿Puedo reservar también el regreso al aeropuerto?",
@@ -276,7 +274,6 @@ const TX = {
     wait: [
       "We absorb the whole flight delay at no cost: the waiting clock starts when your plane LANDS, not at the time it was scheduled to.",
       `From that landing you have ${CORTESIA} courtesy minutes to meet your chauffeur. On an ordinary flight that is ample time for immigration, customs and baggage.`,
-      `If you are still inside the airport and let us know, the wait extends by ${EXTENSION} minutes at no cost. Telling us gets you to ${CORTESIA + EXTENSION} minutes.`,
       `If the ${CORTESIA} minutes pass with no contact, we try to reach you by phone, WhatsApp and email. Only if there is no answer is it marked as a no-show and the chauffeur leaves.`,
       "Away from the airport the courtesy is 30 minutes from the agreed time, with the same attempt to reach you.",
     ],
@@ -318,7 +315,7 @@ const TX = {
       ],
       [
         "How long will the chauffeur wait?",
-        `${CORTESIA} minutes from the moment your flight lands, and ${EXTENSION} more if you tell us you are still inside the airport: up to ${CORTESIA + EXTENSION} minutes in all. If the time runs out with no contact, we look for you by phone, WhatsApp and email before marking it as a no-show.`,
+        `${CORTESIA} minutes from the moment your flight lands. If the time runs out with no contact, we look for you by phone, WhatsApp and email before marking it as a no-show.`,
       ],
       [
         "Can I book the return to the airport too?",

@@ -134,12 +134,10 @@ const TX = {
 
     capTitle: "Cuántos caben de verdad",
     capCopy:
-      "El máximo de pasajeros y el de maletas no siempre caben a la vez. Esta es la lectura honesta de cada categoría.",
+      "Este es el máximo de pasajeros y de maletas de cada categoría.",
     colVehicle: "Vehículo",
     colPax: "Pasajeros",
     colBags: "Maletas",
-    colReal: "Con equipaje completo",
-    realFull: "sin restricción",
 
     assignTitle: "Cómo se asigna la unidad",
     assign: [
@@ -237,12 +235,10 @@ const TX = {
 
     capTitle: "How many really fit",
     capCopy:
-      "The maximum number of passengers and the maximum number of suitcases do not always fit at the same time. This is the honest reading of each category.",
+      "This is the maximum number of passengers and suitcases for each category.",
     colVehicle: "Vehicle",
     colPax: "Passengers",
     colBags: "Suitcases",
-    colReal: "With full luggage",
-    realFull: "no restriction",
 
     assignTitle: "How the vehicle is assigned",
     assign: [
@@ -522,7 +518,6 @@ export default function FleetPage({ lang }: { lang: Lang }) {
                   <th>{t.colVehicle}</th>
                   <th>{t.colPax}</th>
                   <th>{t.colBags}</th>
-                  <th>{t.colReal}</th>
                 </tr>
               </thead>
               <tbody>
@@ -532,13 +527,11 @@ export default function FleetPage({ lang }: { lang: Lang }) {
                   // se parte para poder enseñar pasajeros y maletas en
                   // columnas propias sin volver a escribir el dato.
                   const [pax, bags] = (es ? v.capEs : v.cap).split("·").map((x) => x.trim());
-                  const nota = es ? v.noteEs : v.note;
                   return (
                     <tr key={k}>
                       <td>{v.name}</td>
                       <td>{pax}</td>
                       <td>{bags}</td>
-                      <td>{nota ? nota : t.realFull}</td>
                     </tr>
                   );
                 })}

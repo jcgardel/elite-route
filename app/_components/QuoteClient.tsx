@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { useState, useRef } from "react";
 import Link from "next/link";
 import { Autocomplete, useJsApiLoader } from "@react-google-maps/api";
@@ -471,6 +472,7 @@ export default function QuoteClient({
   function handleSend() {
     const subject = `Cotizacion corporativa - ${empresa.nombre || "Empresa"}`;
     window.open(`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(buildBody())}`, "_blank");
+    track("solicitud_corporativa", { servicios: services.length });
     setSent(true);
   }
 

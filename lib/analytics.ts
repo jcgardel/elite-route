@@ -64,7 +64,9 @@ export type EventoEmbudo =
    * La agenda cerró SUV Lux a ese horario y solo le dejó WhatsApp (1 dic
    * 2026). Sin esto no se sabe cuántas ventas se pierden por el bloqueo.
    */
-  | "suv_lux_bloqueado";
+  | "suv_lux_bloqueado"
+  /** Abrió el correo con la solicitud corporativa ya armada. */
+  | "solicitud_corporativa";
 
 type Gtag = (comando: string, ...resto: unknown[]) => void;
 

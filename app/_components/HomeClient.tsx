@@ -25,7 +25,7 @@ const PhoneField = dynamic(() => import("./PhoneField"), {
   ssr: false,
   loading: () => <div className="PhoneInput" aria-hidden="true" />,
 });
-import { CAPACIDAD,
+import { type AirportCode, CAPACIDAD,
   detectZone,
   isAirportAddress,
   isAirportPlace,
@@ -1102,6 +1102,13 @@ const STRIP_ICONS = [
 ];
 
 /** Fotos de fondo de las tarjetas de tours, en el orden de t.tours. */
+/** Texto que el servidor reconoce como cada aeropuerto (isAirportAddress). */
+const AEROPUERTO_TEXTO: Record<AirportCode, string> = {
+  MEX: "Aeropuerto Internacional de la Ciudad de México (AICM)",
+  NLU: "Aeropuerto Internacional Felipe Ángeles (AIFA)",
+  TLC: "Aeropuerto Internacional de Toluca",
+};
+
 const TOUR_IMAGES = ["/tours/teotihuacan.webp", "/tours/xochimilco.webp", "/tours/valle-de-bravo.webp", "/tours/tepoztlan.webp"];
 /** ALT de las imágenes de tours (auditoría SEO, 1 dic 2026: iban con alt=""). */
 const TOUR_ALTS = {
@@ -1265,7 +1272,14 @@ export default function HomeClient({
   // ?cat=suv (dic 2026): la página de SUV Lux y sus anuncios mandan aquí con
   // la categoría ya elegida. Sólo se aceptan las cuatro categorías reales.
   useEffect(() => {
-    const cat = new URLSearchParams(window.location.search).get("cat");
+    const q = new URLSearchParams(window.location.search);
+    // ?desde=MEX|NLU|TLC (dic 2026): las páginas de ruta traen el aeropuerto.
+    // No pisa lo que ya se haya escrito.
+    const desde = q.get("desde");
+    if (desde && Object.hasOwn(AEROPUERTO_TEXTO, desde)) {
+      setOrigin((o) => o || AEROPUERTO_TEXTO[desde as AirportCode]);
+    }
+    const cat = q.get("cat");
     if (cat && (QUOTE_ORDER as readonly string[]).includes(cat)) {
       setCategory(cat as Category);
       // Mismo ajuste que al elegirla a mano: SUV Lux tiene 5 h de mínimo.

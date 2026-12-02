@@ -20,6 +20,13 @@ export const TITLE_MAX = 60;
 export function recortarDescripcion(texto: string, max = DESC_MAX): string {
   const limpio = texto.replace(/\s+/g, " ").trim();
   if (limpio.length <= max) return limpio;
+  // Antes de perder el final —que es donde va lo que distingue el servicio—
+  // se quitan frases intermedias, nunca las dos primeras (precio y destino).
+  const partes = limpio.match(/[^.!?]+[.!?]+(\s|$)/g)?.map((x) => x.trim()) ?? [];
+  for (let i = partes.length - 2; i > 1; i--) {
+    const sin = partes.filter((_, j) => j !== i).join(" ");
+    if (sin.length <= max && sin.length >= DESC_MIN) return sin;
+  }
   // Frases: termina en . ! ? seguido de espacio. "$1,151" o "p. ej." no
   // aparecen en estas descripciones con punto y espacio a media frase.
   const frases = limpio.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [limpio];

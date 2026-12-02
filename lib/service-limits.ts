@@ -187,8 +187,9 @@ export function categoriaBloqueada(cat: Category, fecha: string) {
  *   recurre a terceros, así que la agenda no cierra la venta.
  * - Por horas, mínimo HORAS_MIN_ESPECIAL_SUV horas, para que valga la pena
  *   si hay que pagarle a un tercero.
- * - Traslados sencillos +25 % sobre la tarifa normal, en toda la ciudad. El
- *   por horas no lleva recargo (ya lleva el mínimo) ni el viaje redondo.
+ * - Traslados +25 % sobre la tarifa normal, en toda la ciudad: sencillos y,
+ *   desde el 1 dic 2026 también, viaje redondo. El por horas no lleva
+ *   recargo (ya lleva el mínimo).
  *
  * Cuenta también la madrugada del día siguiente (recogida antes de las
  * 05:00), que es cuando sale la gente de un concierto.
@@ -211,11 +212,11 @@ export function esFechaEspecialSuv(fecha: string, hora?: string) {
 }
 
 /**
- * El +25 % de SUV Lux en fecha especial. Sólo traslado sencillo (`sencillo`:
- * ruta punto a punto, sin redondo). Se aplica en el cotizador y en el cobro.
+ * El +25 % de SUV Lux en fecha especial. Sólo traslados (`traslado`: sencillo
+ * o redondo; no por horas ni por día). Se aplica en el cotizador y en el cobro.
  */
-export function precioEspecialSuv(precio: number, cat: Category, fecha: string, sencillo: boolean, hora?: string) {
-  if (cat !== "suv" || !sencillo || !esFechaEspecialSuv(fecha, hora)) return precio;
+export function precioEspecialSuv(precio: number, cat: Category, fecha: string, traslado: boolean, hora?: string) {
+  if (cat !== "suv" || !traslado || !esFechaEspecialSuv(fecha, hora)) return precio;
   return Math.round(precio * (1 + RECARGO_ESPECIAL_SUV));
 }
 

@@ -19,6 +19,13 @@ export const barlow = Barlow({
   weight: ["300", "400", "600", "700"],
   variable: "--font-barlow",
   display: "swap",
+  // SIN PRECARGA desde el 2 dic 2026. Sus cuatro pesos (≈85 KB) se pedían en
+  // el <head> con prioridad alta y, por HTTP/2, compartían ancho de banda con
+  // la foto de portada, que es el LCP en el teléfono: con 4G lenta real la
+  // foto terminaba a los 5.4 s. Sin precarga, el texto pinta primero con la
+  // fuente de respaldo que Next ajusta a las métricas de Barlow (sin saltos) y
+  // cambia al llegar la fuente.
+  preload: false,
 });
 
 // Sin preload: es la fuente de etiquetas pequeñas, no de lo primero que se

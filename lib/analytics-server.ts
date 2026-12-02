@@ -78,8 +78,9 @@ export async function enviarConversionGa4(session: Stripe.Checkout.Session) {
     vehiculo: meta.vehicle || meta.categoria || "",
     servicio: meta.serviceLabel || meta.serviceType || "",
     idioma: meta.lang || "",
-    // Los enlaces de pago (ventas por WhatsApp) entran por este mismo webhook.
-    canal: session.payment_link ? "enlace_de_pago" : "web",
+    // Por este webhook entran todos los cobros. El bot de WhatsApp marca
+    // `canal`; `serviceLabelEn` sólo lo pone crearPago (cotizador o bot).
+    canal: meta.canal || (session.payment_link ? "enlace_de_pago" : meta.serviceLabelEn ? "web" : "otro"),
     // Sin `session_id` GA4 abre una sesión nueva y la venta se queda sin
     // fuente. Con él, se pega al recorrido que de verdad trajo a la persona.
     ...(meta.gaSessionId ? { session_id: meta.gaSessionId } : {}),

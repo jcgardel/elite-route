@@ -139,9 +139,9 @@ const COPY: Partial<Record<Page, Record<Lang, Copy>>> = {
   },
   chauffeur: {
     en: {
-      title: "Luxury Private Chauffeur in Mexico City | Fixed Price",
+      title: "Private Driver & Chauffeur in Mexico City | Fixed Prices",
       description:
-        "Luxury chauffeur service in Mexico City: the same driver throughout, an insured, GPS-monitored vehicle and a fixed price with VAT. By the trip, hour or day.",
+        "Private driver and luxury chauffeur service in Mexico City: prices by the trip, hour or day. Same driver throughout, insured vehicle, fixed price with VAT.",
       keywords:
         "private chauffeur Mexico City, private driver Mexico City, hire a chauffeur CDMX, personal driver Mexico City, chauffeur service Mexico City, car with driver Mexico City",
     },

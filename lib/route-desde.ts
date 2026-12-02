@@ -36,6 +36,6 @@ export function tituloConDesde(lang: "es" | "en", key: RouteKey): string {
 
 export function descripcionConDesde(lang: "es" | "en", key: RouteKey): string {
   const p = mxn(precioDesdeLite(key));
-  const pre = lang === "es" ? `Desde ${p} en Sedan Lite, IVA incluido. ` : `From ${p} MXN in Sedan Lite, VAT included. `;
-  return recortarDescripcion(pre + ROUTES[key][lang].metaDescription);
+  const pre = lang === "es" ? `Sedan Lite desde ${p} con IVA. ` : `Sedan Lite from ${p} MXN with VAT. `;
+  return recortarDescripcion(pre + ROUTES[key][lang].metaDescription.replace("Precio fijo con IVA incluido", "Precio fijo").replace("Precio fijo con IVA y", "Precio fijo con").replace("Precio fijo con IVA", "Precio fijo").replace("Fixed price, VAT included", "Fixed price").replace("Fixed price with VAT and tolls", "Fixed price with tolls"));
 }

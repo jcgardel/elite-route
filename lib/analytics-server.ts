@@ -1,6 +1,27 @@
 import "server-only";
 import type Stripe from "stripe";
+import { Redis } from "@upstash/redis";
 import { GA_ID } from "./analytics";
+
+/**
+ * Stripe reintenta el webhook si falla el aviso, y cada reintento volvía a
+ * contar la venta. Devuelve true sólo la primera vez por sesión. Sin Redis, o
+ * si falla, se envía igual: perder una venta es peor que repetirla.
+ */
+async function primeraVez(redis: Redis | null, clave: string): Promise<boolean> {
+  if (!redis) return true;
+  try {
+    return (await redis.set(clave, 1, { nx: true, ex: 60 * 60 * 24 * 30 })) !== null;
+  } catch {
+    return true;
+  }
+}
+
+function getRedis(): Redis | null {
+  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  return url && token ? new Redis({ url, token }) : null;
+}
 
 /**
  * LA CONVERSIÓN SE MANDA DESDE EL SERVIDOR, NO DESDE LA PÁGINA DE GRACIAS.
@@ -37,6 +58,13 @@ export async function enviarConversionGa4(session: Stripe.Checkout.Session) {
   // el sitio funciona igual, simplemente no se mide.
   if (!apiSecret || !GA_ID) return { sent: false, reason: "sin configurar" };
 
+  const redis = getRedis();
+  const clave = `ga4:reserva:${session.id}`;
+  if (!(await primeraVez(redis, clave))) return { sent: false, reason: "ya enviada" };
+  const liberar = async () => {
+    try { await redis?.del(clave); } catch { /* medir nunca tumba una reserva */ }
+  };
+
   // El identificador del navegador viaja en la metadata desde el checkout.
   // Si no lo hay —bloqueador, cookies rechazadas— se manda igual con uno
   // sintético: la venta se cuenta, aunque sin origen. Perder el importe es
@@ -50,6 +78,8 @@ export async function enviarConversionGa4(session: Stripe.Checkout.Session) {
     vehiculo: meta.vehicle || meta.categoria || "",
     servicio: meta.serviceLabel || meta.serviceType || "",
     idioma: meta.lang || "",
+    // Los enlaces de pago (ventas por WhatsApp) entran por este mismo webhook.
+    canal: session.payment_link ? "enlace_de_pago" : "web",
     // Sin `session_id` GA4 abre una sesión nueva y la venta se queda sin
     // fuente. Con él, se pega al recorrido que de verdad trajo a la persona.
     ...(meta.gaSessionId ? { session_id: meta.gaSessionId } : {}),
@@ -71,8 +101,10 @@ export async function enviarConversionGa4(session: Stripe.Checkout.Session) {
     );
     // El endpoint contesta 204 sin cuerpo aunque el evento esté mal formado:
     // para depurar de verdad hay que usar /debug/mp/collect a mano.
+    if (!res.ok) await liberar();
     return { sent: res.ok, status: res.status };
   } catch (error) {
+    await liberar();
     console.error("Elite Route GA4 conversion error:", error);
     return { sent: false, reason: "error de red" };
   }

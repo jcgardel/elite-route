@@ -5,6 +5,7 @@ import { vehicles, CATEGORIES, DISPLAY_ORDER, type Category } from "@/lib/vehicl
 import { GOOGLE_PLACE_URL, GOOGLE_RATING, GOOGLE_REVIEW_COUNT, REVIEWS } from "@/lib/social-proof";
 import { LEGAL } from "@/lib/legal";
 import { DESPUES_DE_PAGAR } from "@/lib/booking-status";
+import { track } from "@/lib/analytics";
 import { POLITICAS } from "@/lib/politicas";
 import { B2B_HORAS, B2B_SECTIONS, type TablasB2b } from "@/lib/rate-tables";
 import { HORAS_MIN_CATEGORIA, NOTA_TEMPORADA } from "@/lib/service-limits";
@@ -439,7 +440,7 @@ export default function B2bClient({
             <Link href={home} className="b-nav-link">{t.home}</Link>
             <Link href={path(lang, "rates")} className="b-nav-link">{t.rates}</Link>
             <Link href={path(lang, "corporate")} className="b-nav-link b-nav-link-active">{t.corporate}</Link>
-            <a href={WHATSAPP_B2B} target="_blank" rel="noopener noreferrer" className="b-nav-cta">{t.contact}</a>
+            <a href={WHATSAPP_B2B} onClick={() => track("clic_whatsapp", { origen: "corporativo" })} target="_blank" rel="noopener noreferrer" className="b-nav-cta">{t.contact}</a>
           </div>
           <div className="b-nav-side">
             <LangToggle lang={lang} page="corporate" />
@@ -453,7 +454,7 @@ export default function B2bClient({
           <Link href={path(lang, "rates")} className="b-mobile-link">{t.rates}</Link>
           <Link href={path(lang, "corporate")} className="b-mobile-link" style={{color:"#C8A46B"}}>{t.corporate}</Link>
           <Link href={quote} className="b-mobile-link">{t.quoteServices}</Link>
-          <a href={WHATSAPP_B2B} target="_blank" rel="noopener noreferrer" className="b-mobile-link b-mobile-link-cta">{t.contact}</a>
+          <a href={WHATSAPP_B2B} onClick={() => track("clic_whatsapp", { origen: "corporativo" })} target="_blank" rel="noopener noreferrer" className="b-mobile-link b-mobile-link-cta">{t.contact}</a>
         </div>
 
         <section className="b-hero">
@@ -465,7 +466,7 @@ export default function B2bClient({
           <p className="b-hero-copy">{t.heroCopy}</p>
           <div className="b-hero-btns">
             <Link href={quote} className="b-btn-primary">{t.heroBtn1}</Link>
-            <a href={WHATSAPP_B2B} target="_blank" rel="noopener noreferrer" className="b-btn-ghost">{t.heroBtn2}</a>
+            <a href={WHATSAPP_B2B} onClick={() => track("clic_whatsapp", { origen: "corporativo" })} target="_blank" rel="noopener noreferrer" className="b-btn-ghost">{t.heroBtn2}</a>
           </div>
         </section>
 
@@ -709,7 +710,7 @@ export default function B2bClient({
           <p className="b-cta-copy">{t.ctaCopy}</p>
           <div style={{display:"flex",gap:"14px",justifyContent:"center",flexWrap:"wrap"}}>
             <Link href={quote} className="b-btn-primary">{t.heroBtn1}</Link>
-            <a href={WHATSAPP_B2B} target="_blank" rel="noopener noreferrer" className="b-btn-ghost">{t.ctaBtn2}</a>
+            <a href={WHATSAPP_B2B} onClick={() => track("clic_whatsapp", { origen: "corporativo" })} target="_blank" rel="noopener noreferrer" className="b-btn-ghost">{t.ctaBtn2}</a>
           </div>
         </section>
 
@@ -727,7 +728,7 @@ export default function B2bClient({
       `}} />
 
       <a
-        href={WHATSAPP_B2B}
+        href={WHATSAPP_B2B} onClick={() => track("clic_whatsapp", { origen: "corporativo" })}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="WhatsApp"

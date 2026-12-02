@@ -1,4 +1,5 @@
 import Link from "next/link";
+import WhatsAppLink from "./WhatsAppLink";
 import { SiteFooter, SiteHeader } from "./SiteChrome";
 import { calculatePrice } from "@/lib/booking";
 import { vehicles, type Category } from "@/lib/vehicles";
@@ -218,6 +219,8 @@ const styles = `
 
   .rt-cta { margin-top:64px; border:1px solid rgba(200,164,107,0.4); padding:36px 32px; text-align:center; }
   .rt-cta-btn { display:inline-block; margin-top:20px; background:#C8A46B; color:#0A0A0A; text-decoration:none; font-weight:700; font-size:12px; letter-spacing:0.14em; text-transform:uppercase; padding:15px 30px; }
+  .rt-cta-wa { margin:16px 0 0; font-size:14px; }
+  .rt-cta-wa a { color:#ECEAE6; display:inline-block; padding:8px 12px; }
   .rt-cta-btn:hover { background:#d9b67e; }
 
   .rt-others { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
@@ -289,7 +292,9 @@ export default function RoutePage({ lang, routeKey }: { lang: Lang; routeKey: Ro
   const c = route[lang];
   const t = TX[lang];
   const home = path(lang, "home");
-  const quote = `${home}#quote`;
+  // Las de aeropuerto abren el cotizador con la terminal ya puesta como
+  // recogida. El otro extremo no: es una zona, y hace falta la dirección.
+  const quote = ROUTES[routeKey].precioUnico === true ? `${home}#quote` : `${home}?desde=${aeropuertoDeLeg(routeKey)}#quote`;
 
   // El mismo cálculo que /tarifas: el trayecto de salida lleva el recargo de
   // aeropuerto —estacionamiento y espera—, el de vuelta no.
@@ -492,6 +497,7 @@ export default function RoutePage({ lang, routeKey }: { lang: Lang; routeKey: Ro
           <h2 className="rt-h2" style={{ marginBottom: 12 }}>{t.ctaTitle}</h2>
           <p className="rt-p" style={{ margin: "0 auto", maxWidth: "52ch" }}>{t.ctaCopy}</p>
           <Link href={quote} className="rt-cta-btn">{t.ctaBtn}</Link>
+          <p className="rt-cta-wa"><WhatsAppLink lang={lang} origen="ruta">WhatsApp</WhatsAppLink></p>
         </div>
 
         <section className="rt-section">

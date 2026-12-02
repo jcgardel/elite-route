@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import BrandMark from "./BrandMark";
 import LangToggle from "./LangToggle";
+import WhatsAppLink from "./WhatsAppLink";
 import { path, type Lang, type Page } from "@/lib/i18n";
 import { LEGAL } from "@/lib/legal";
 
@@ -26,7 +27,7 @@ const TX = {
     call: `Llamar al ${LEGAL.telefono}`,
     pay: "Pagos procesados por", billing: "Facturación CFDI", rights: "Elite Route MX · Ciudad de México",
     rates: "Tarifas", hourly: "Chofer por horas", airport: "Traslados de aeropuerto",
-    chauffeur: "Chofer privado", executive: "Transporte ejecutivo", terms: "Términos", privacy: "Aviso de privacidad",
+    chauffeur: "Chofer privado", executive: "Transporte ejecutivo", dayTrips: "Excursiones de un día", terms: "Términos", privacy: "Aviso de privacidad",
   },
   en: {
     services: "Services", routes: "Routes", fleet: "Fleet", companies: "Companies",
@@ -34,7 +35,7 @@ const TX = {
     call: `Call ${LEGAL.telefono}`,
     pay: "Payments processed by", billing: "CFDI invoicing", rights: "Elite Route MX · Mexico City",
     rates: "Rates", hourly: "Hourly chauffeur", airport: "Airport transfers",
-    chauffeur: "Private chauffeur", executive: "Executive transportation", terms: "Terms", privacy: "Privacy",
+    chauffeur: "Private chauffeur", executive: "Executive transportation", dayTrips: "Day trips", terms: "Terms", privacy: "Privacy",
   },
 } as const;
 
@@ -159,6 +160,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
         <span className="sc-foot-name">{LEGAL.responsable}</span>
         <span className="sc-foot-contact">
           <a href={`tel:${TEL}`}>{LEGAL.telefono}</a>
+          <WhatsAppLink lang={lang} origen="pie">WhatsApp</WhatsAppLink>
           <a href={`mailto:${LEGAL.correoComercial}`}>{LEGAL.correoComercial}</a>
         </span>
       </address>
@@ -171,6 +173,9 @@ export function SiteFooter({ lang }: { lang: Lang }) {
           <Link href={path(lang, "chauffeur")}>{t.chauffeur}</Link>
           <Link href={path(lang, "executive")}>{t.executive}</Link>
           <Link href={path(lang, "fleet")}>{t.fleet}</Link>
+          <Link href={path(lang, "suvLux")}>SUV Lux</Link>
+          <Link href={path(lang, "teotihuacan")}>Teotihuacán</Link>
+          <Link href={path(lang, "guideDayTrips")}>{t.dayTrips}</Link>
           <Link href={path(lang, "about")}>{t.about}</Link>
           <Link href={path(lang, "corporate")}>{t.companies}</Link>
           <Link href={path(lang, "terms")}>{t.terms}</Link>

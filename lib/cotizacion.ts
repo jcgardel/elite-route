@@ -259,7 +259,7 @@ export async function cotizar(body: Record<string, unknown>): Promise<Cotizacion
     serviceType === "day" ? 10 : serviceType === "hour" ? rentalHours : undefined,
     origin,
     serviceTime,
-  ), category, serviceDate, serviceType === "route" && !quiereRedondo, serviceTime), category, escalade), hoursUntilService);
+  ), category, serviceDate, serviceType === "route", serviceTime), category, escalade), hoursUntilService);
   if (price <= 0) return fallo(400, "No se pudo calcular el total");
 
   // Si el cuerpo no trae idioma —una petición vieja o manipulada— cae al de

@@ -1445,7 +1445,7 @@ export default function HomeClient({
     return conRecargoUrgente(
       precioConEscalade(precioEspecialSuv(
         precioConEvento(precioBase(cat), cat, serviceDate, horas, origin, serviceTime),
-        cat, serviceDate, serviceType === "route" && !redondoActivo, serviceTime,
+        cat, serviceDate, serviceType === "route", serviceTime,
       ), cat, escalade),
       horasAntes,
     );

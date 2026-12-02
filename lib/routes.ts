@@ -151,11 +151,11 @@ export type Route = {
 /** Lo que se repite en todas las fichas y no vale la pena escribir seis veces. */
 const ESPERA_ES: readonly [string, string] = [
   "¿El chofer me espera si mi vuelo se retrasa?",
-  "Sí, y sin costo. La tarifa de salida desde aeropuerto ya incluye el estacionamiento y el tiempo de espera, por largo que sea el retraso. Danos tu número de vuelo al confirmar y lo monitoreamos. Desde que aterrizas tienes 60 minutos de cortesía para encontrarte con el chofer, y hasta 30 más si nos avisas que sigues dentro del aeropuerto.",
+  "Sí, y sin costo. La tarifa de salida desde aeropuerto ya incluye el estacionamiento y el tiempo de espera, por largo que sea el retraso. Danos tu número de vuelo al confirmar y lo monitoreamos. Desde que aterrizas tienes 60 minutos de cortesía para encontrarte con el chofer.",
 ];
 const ESPERA_EN: readonly [string, string] = [
   "Will the chauffeur wait if my flight is delayed?",
-  "Yes, at no extra cost. The airport pickup fare already covers parking and waiting time, however long the delay. Give us your flight number when you confirm and we track it. Once you land you have 60 courtesy minutes to meet your chauffeur, and up to 30 more if you let us know you are still inside the airport.",
+  "Yes, at no extra cost. The airport pickup fare already covers parking and waiting time, however long the delay. Give us your flight number when you confirm and we track it. Once you land you have 60 courtesy minutes to meet your chauffeur.",
 ];
 const ANTICIPACION_ES: readonly [string, string] = [
   "¿Con cuánta anticipación tengo que reservar?",
@@ -181,7 +181,7 @@ export const ROUTES: Record<RouteKey, Route> = {
       intro:
         "Unos treinta minutos sin tráfico entre las terminales del AICM y Polanco. El precio es fijo y con IVA incluido: no cambia si el tráfico se pone pesado ni si tu vuelo llega tarde.",
       about:
-        "Polanco y Lomas de Chapultepec concentran buena parte de los hoteles de negocios y las oficinas corporativas de la ciudad, así que es la ruta que más piden los viajeros que aterrizan en el AICM por trabajo. El tráfico decide el tiempo: a media mañana o a la salida de oficinas los treinta minutos se pueden convertir en cincuenta, y la tarifa no se mueve por eso.",
+        "Polanco y Lomas de Chapultepec concentran buena parte de los hoteles de negocios y las oficinas corporativas de la ciudad, así que es la ruta que más piden los viajeros que aterrizan en el AICM por trabajo. Llegamos a cualquier punto de la zona: Masaryk, Campos Elíseos, Antara, Granada y Nuevo Polanco. El tráfico decide el tiempo: a media mañana o a la salida de oficinas los treinta minutos se pueden convertir en cincuenta, y la tarifa no se mueve por eso.",
       faqs: [
         [
           "¿Cuánto tarda el traslado del AICM a Polanco?",
@@ -193,6 +193,10 @@ export const ROUTES: Record<RouteKey, Route> = {
           "En las dos. Al confirmar la reserva nos dices la terminal y coordinamos el punto de encuentro por WhatsApp.",
         ],
         ANTICIPACION_ES,
+        [
+          "¿Cómo se paga y qué pasa si cancelo?",
+          "Se paga completo al reservar, con tarjeta por Stripe y sin comisión. Si cancelas con más de 24 horas de anticipación te reembolsamos lo pagado menos 15%; con menos de 24 horas no hay reembolso.",
+        ],
       ],
     },
     en: {
@@ -208,7 +212,7 @@ export const ROUTES: Record<RouteKey, Route> = {
       intro:
         "About thirty minutes without traffic between the AICM terminals and Polanco. The price is fixed and includes VAT: it does not change if traffic turns heavy or if your flight lands late.",
       about:
-        "Polanco and Lomas de Chapultepec hold much of the city's business hotels and corporate offices, which makes this the route most often requested by travellers landing at AICM for work. Traffic decides the time: mid-morning or at the end of the working day the thirty minutes can stretch to fifty, and the fare does not move for it.",
+        "Polanco and Lomas de Chapultepec hold much of the city's business hotels and corporate offices, which makes this the route most often requested by travellers landing at AICM for work. We drop off anywhere in the area: Masaryk, Campos Elíseos, Antara, Granada and Nuevo Polanco. Traffic decides the time: mid-morning or at the end of the working day the thirty minutes can stretch to fifty, and the fare does not move for it.",
       faqs: [
         [
           "How long does the airport to Polanco transfer take?",
@@ -220,6 +224,14 @@ export const ROUTES: Record<RouteKey, Route> = {
           "Both. When you confirm the booking you tell us the terminal, and we agree the meeting point over WhatsApp.",
         ],
         ANTICIPACION_EN,
+        [
+          "Does the chauffeur speak English?",
+          "Executive and SUV Lux come with a bilingual chauffeur. Sedan Lite and SUV Urban chauffeurs speak basic English; if you need a fluent English speaker, choose Executive.",
+        ],
+        [
+          "How do I pay, and what if I cancel?",
+          "You pay in full when you book, by card through Stripe, with no card fee. Cancel more than 24 hours ahead and we refund what you paid minus 15%; within 24 hours there is no refund.",
+        ],
       ],
     },
   },

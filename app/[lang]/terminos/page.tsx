@@ -1,3 +1,4 @@
+import { REGLA_KM } from "@/lib/service-limits";
 import LegalPage from "../../_components/LegalPage";
 import { pageMetadata } from "@/lib/seo";
 import { path } from "@/lib/i18n";
@@ -77,7 +78,7 @@ export default function TerminosPage() {
         <li>El pago es <strong>completo, en un solo pago</strong> con tarjeta a través de Stripe, sin comisión para ti. No se aparta con anticipo.</li>
         <li>No hay cargos por tráfico, ni por horario nocturno, ni por casetas dentro de la ruta cotizada.</li>
         <li>Los cambios de ruta durante el servicio, las esperas adicionales solicitadas en el momento y las paradas no cotizadas se acuerdan y cobran aparte.</li>
-        <li>En los servicios por hora y por día, el kilometraje incluido se muestra en el cotizador antes de pagar.</li>
+        <li>En los servicios por hora y por día, el kilometraje incluido se muestra en el cotizador antes de pagar. {REGLA_KM.es}</li>
       </ul>
 
       <h2>Traslados desde aeropuerto</h2>

@@ -90,6 +90,15 @@ export const NOTA_TEMPORADA = {
   en: "Base rates. On high-demand dates (season or events) an adjustment may apply: the quote form shows the final price for your date before you pay.",
 } as const;
 
+/**
+ * PASARSE DE KILÓMETROS (2 dic 2026, el dueño): no hay tarifa por km extra.
+ * Se ajusta la disposición: el cliente amplía las horas contratadas.
+ */
+export const REGLA_KM = {
+  es: `No hay tarifa por kilómetro extra: si tu recorrido necesita más, se amplía la disposición (cada hora adicional incluye ${KM_POR_HORA} km).`,
+  en: `There is no extra-kilometre rate: if your route needs more, the booking is extended (each additional hour includes ${KM_POR_HORA} km).`,
+} as const;
+
 /** La leyenda que la página tiene que hacer notar. */
 export const LEYENDA_POR_HORAS = {
   es: "El servicio por horas aplica sólo dentro de la Ciudad de México. Si necesitas salir de la CDMX (AIFA, Toluca o foráneos), solicita una cotización especial.",

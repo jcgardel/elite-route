@@ -12,7 +12,7 @@ import {
   TRANSFERS_PER_YEAR,
   YEARS_OPERATING,
 } from "@/lib/social-proof";
-import { HORAS_MIN_CATEGORIA, KM_POR_HORA, LEYENDA_POR_HORAS, NOTA_TEMPORADA, ZONA_POR_HORAS } from "@/lib/service-limits";
+import { HORAS_MIN_CATEGORIA, KM_POR_HORA, LEYENDA_POR_HORAS, NOTA_TEMPORADA, REGLA_KM, ZONA_POR_HORAS } from "@/lib/service-limits";
 
 /**
  * El chofer por horas, con su propia dirección.
@@ -103,7 +103,7 @@ const TX = {
       ],
       [
         "¿Cuántos kilómetros incluye?",
-        `${KM_PER_HOUR} kilómetros por cada hora contratada, dentro de ${ZONA_POR_HORAS.es}. Cuatro horas incluyen ${4 * KM_PER_HOUR} km y el día completo, ${FULL_DAY_HOURS * KM_PER_HOUR} km.`,
+        `${KM_PER_HOUR} kilómetros por cada hora contratada, dentro de ${ZONA_POR_HORAS.es}. Cuatro horas incluyen ${4 * KM_PER_HOUR} km y el día completo, ${FULL_DAY_HOURS * KM_PER_HOUR} km. ${REGLA_KM.es}`,
       ],
       [
         "¿El precio cambia por el tráfico o por la hora?",
@@ -204,7 +204,7 @@ const TX = {
       ],
       [
         "How many kilometres are included?",
-        `${KM_PER_HOUR} kilometres for every hour booked, within ${ZONA_POR_HORAS.en}. Four hours cover ${4 * KM_PER_HOUR} km and a full day ${FULL_DAY_HOURS * KM_PER_HOUR} km.`,
+        `${KM_PER_HOUR} kilometres for every hour booked, within ${ZONA_POR_HORAS.en}. Four hours cover ${4 * KM_PER_HOUR} km and a full day ${FULL_DAY_HOURS * KM_PER_HOUR} km. ${REGLA_KM.en}`,
       ],
       [
         "Does the price change with traffic or time of day?",

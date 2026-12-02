@@ -89,8 +89,12 @@ const HORA = 3600_000;
  * por horas— lleva noventa minutos: posicionamiento y regreso.
  */
 // 24 oct 2026: el dueño lo amplió a dos horas y media para todo servicio.
+// 1 dic 2026: lo que no recoge en terminal baja a hora y media. El margen va
+// por los dos lados, así que entre dos servicios quedaban 5 h libres; ahora
+// 3 h. Con 2.5 h la web cerraba SUV Lux casi cada vez que había otro servicio
+// ese día. Recoger en aeropuerto se queda en 2.5 h por los retrasos de vuelo.
 const MARGEN_AEROPUERTO = 2.5 * HORA;
-const MARGEN = 2.5 * HORA;
+const MARGEN = 1.5 * HORA;
 
 /**
  * CUÁNTO TIEMPO DEJA OCUPADA LA UNIDAD UN SERVICIO.
@@ -255,7 +259,7 @@ function bloqueadoAMano(categoria: Category, v: Ventana) {
  * nunca datos del cliente.
  *
  * Duración cuando la fila no la trae: traslado de una hora, día de 10. El
- * margen de 2.5 h por lado se suma igual que a las reservas de la web.
+ * mismo margen por lado se suma igual que a las reservas de la web.
  */
 type Ocupacion = {
   servicio: string; tipo: string | null; horas: number | string | null;

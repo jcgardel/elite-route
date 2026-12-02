@@ -58,6 +58,7 @@ import {
   horasMinimas,
   precioConEvento,
   precioConEscalade,
+  precioEspecialSuv,
   ESCALADE_PRIMA,
 } from "@/lib/service-limits";
 
@@ -1414,8 +1415,15 @@ export default function HomeClient({
   /** La última respuesta, pero sólo mientras siga aplicando. */
   const hueco = huecoAplica ? huecoRespuesta : null;
   const bloqueadoPorAgenda = hueco !== null && !hueco.libre;
+  // Cada horario que la agenda le cierra al cliente se cuenta en GA4 (1 dic
+  // 2026): es la única forma de saber cuántas ventas de SUV Lux se pierden.
+  useEffect(() => {
+    if (bloqueadoPorAgenda) {
+      track("suv_lux_bloqueado", { origen: "cotizador", fecha: serviceDate, hora: serviceTime, tipo_servicio: serviceType });
+    }
+  }, [bloqueadoPorAgenda, serviceDate, serviceTime, serviceType]);
 
-  /** Mínimo por horas según la fecha y la categoría (SUV Lux 5 h; 8 h en fechas de evento). */
+  /** Mínimo por horas según la fecha y la categoría (SUV Lux 5 h; 10 h en sus fechas especiales). */
   const horasMin = horasMinimas(serviceDate, HORAS_MIN, category);
 
   /** Horas a cobrar por categoría: la tarjeta de SUV Lux enseña su mínimo. */
@@ -1435,7 +1443,10 @@ export default function HomeClient({
   function priceFor(cat: Category) {
     const horas = serviceType === "day" ? 10 : serviceType === "hour" ? horasPara(cat) : undefined;
     return conRecargoUrgente(
-      precioConEscalade(precioConEvento(precioBase(cat), cat, serviceDate, horas, origin, serviceTime), cat, escalade),
+      precioConEscalade(precioEspecialSuv(
+        precioConEvento(precioBase(cat), cat, serviceDate, horas, origin, serviceTime),
+        cat, serviceDate, serviceType === "route" && !redondoActivo, serviceTime,
+      ), cat, escalade),
       horasAntes,
     );
   }
@@ -1748,6 +1759,7 @@ export default function HomeClient({
       if (res.status === 409 && data.whatsapp) {
         setSinUnidades(true);
         track("clic_whatsapp", { origen: "sin_unidades", categoria: category });
+        track("suv_lux_bloqueado", { origen: "pago", fecha: serviceDate, hora: serviceTime, tipo_servicio: serviceType });
         return;
       }
       if (!res.ok || !data.url) {

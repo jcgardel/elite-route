@@ -40,6 +40,8 @@ import {
   horasMinimas,
   precioConEvento,
   precioConEscalade,
+  esFechaEspecialSuv,
+  precioEspecialSuv,
 } from "./service-limits";
 
 /**
@@ -226,9 +228,13 @@ export async function cotizar(body: Record<string, unknown>): Promise<Cotizacion
     serviceDate, serviceTime, serviceType, minutes, rentalHours, km,
     redondo: quiereRedondo, horasEspera, airportPickup,
   });
+  // En fecha especial de SUV Lux no se bloquea: si no hay unidad propia se
+  // recurre a terceros (1 dic 2026). La Escalade garantizada sí se comprueba,
+  // porque un tercero no la tiene.
+  const sinBloqueo = category === "suv" && esFechaEspecialSuv(serviceDate, serviceTime);
   if (ventana) {
-    const hueco = await hayHueco(category, ventana);
-    if (!hueco.libre || (escalade && !(await escaladeLibre(ventana)))) {
+    const hueco = sinBloqueo ? null : await hayHueco(category, ventana);
+    if ((hueco && !hueco.libre) || (escalade && !(await escaladeLibre(ventana)))) {
       return { ok: false, status: 409, error: "sin_unidades", whatsapp: true, categoria: category };
     }
   }
@@ -241,7 +247,7 @@ export async function cotizar(body: Record<string, unknown>): Promise<Cotizacion
   // Cargo de urgencia (+20 %) con menos de URGENTE_HORAS: se aplica sobre el
   // total ya con evento y Escalade, igual que en el cotizador.
   const urgente = hoursUntilService < URGENTE_HORAS;
-  const price = conRecargoUrgente(precioConEscalade(precioConEvento(
+  const price = conRecargoUrgente(precioConEscalade(precioEspecialSuv(precioConEvento(
     quiereRedondo
       ? precioRedondo(km, minutes, category, horasEspera, airportPickup)
       : calculatePrice(
@@ -253,7 +259,7 @@ export async function cotizar(body: Record<string, unknown>): Promise<Cotizacion
     serviceType === "day" ? 10 : serviceType === "hour" ? rentalHours : undefined,
     origin,
     serviceTime,
-  ), category, escalade), hoursUntilService);
+  ), category, serviceDate, serviceType === "route" && !quiereRedondo, serviceTime), category, escalade), hoursUntilService);
   if (price <= 0) return fallo(400, "No se pudo calcular el total");
 
   // Si el cuerpo no trae idioma —una petición vieja o manipulada— cae al de

@@ -16,11 +16,15 @@ import {
 import InstallHint from "./InstallHint";
 import WelcomeEn from "./WelcomeEn";
 import LangToggle from "./LangToggle";
-import PhoneInput, { isValidPhoneNumber } from "react-phone-number-input";
-import "react-phone-number-input/style.css";
-// Nombres de país en el idioma de la página: sin `labels`, la lista sale en
-// inglés también en /es ("Congo, Democratic Republic of the").
-import phoneLabelsEs from "react-phone-number-input/locale/es.json";
+import dynamic from "next/dynamic";
+// El teléfono va en su propio chunk (ver PhoneField.tsx): la librería y los
+// metadatos de todos los países pesaban ~60 KB en el JS de la portada y
+// competían con la foto principal (LCP móvil). Sólo se usa en el paso 3.
+// Mientras carga se pinta un campo del mismo alto para que nada se mueva.
+const PhoneField = dynamic(() => import("./PhoneField"), {
+  ssr: false,
+  loading: () => <div className="PhoneInput" aria-hidden="true" />,
+});
 import { CAPACIDAD,
   detectZone,
   isAirportAddress,
@@ -1337,6 +1341,8 @@ export default function HomeClient({
   /** Solicitudes extra del cliente. Opcional: la reserva es válida sin ellas. */
   const [notes, setNotes] = useState("");
   const [phone, setPhone] = useState<string | undefined>(undefined);
+  /** Lo calcula PhoneField con libphonenumber; ver ese archivo. */
+  const [phoneValido, setPhoneValido] = useState(false);
   const [loading, setLoading] = useState(false);
   const [paymentLoading, setPaymentLoading] = useState(false);
   const [alert1, setAlert1] = useState("");
@@ -1692,7 +1698,7 @@ export default function HomeClient({
     e.preventDefault();
     if (!fullName.trim()) { setAlert3(t.alertName); return; }
     if (!phone) { setAlert3(t.alertPhone); return; }
-    if (!isValidPhoneNumber(phone)) { setAlert3(t.alertPhoneInvalid); return; }
+    if (!phoneValido) { setAlert3(t.alertPhoneInvalid); return; }
     if (airportPickup && !esVueloValido(flightNumber)) { setAlert3(t.alertFlight); return; }
     if (airportTrip) { const m = avisoCapacidad(); if (m) { setAlert3(m); return; } }
     if (price === 0) { setAlert3(t.alertPriceErr); return; }
@@ -1731,7 +1737,7 @@ export default function HomeClient({
   async function handleCheckout(origen: "boton" | "barra_movil" = "boton") {
     if (!fullName.trim()) { setAlert3(t.alertName); return; }
     if (!phone) { setAlert3(t.alertPhone); return; }
-    if (!isValidPhoneNumber(phone)) { setAlert3(t.alertPhoneInvalid); return; }
+    if (!phoneValido) { setAlert3(t.alertPhoneInvalid); return; }
     if (airportPickup && !esVueloValido(flightNumber)) { setAlert3(t.alertFlight); return; }
     if (airportTrip) { const m = avisoCapacidad(); if (m) { setAlert3(m); return; } }
     if (price === 0) { setAlert3(t.alertPriceErr); return; }
@@ -2298,14 +2304,7 @@ export default function HomeClient({
               </div>
               <div className="er-field">
                 <label className="er-label" htmlFor="phone-input">{t.phone}</label>
-                {/* flagUrl local: por defecto el componente pide las banderas a
-                    purecatamphetamine.github.io, un tercero del que no
-                    queremos depender en cada carga. */}
-                <PhoneInput international defaultCountry="MX"
-                  labels={lang === "es" ? phoneLabelsEs : undefined}
-                  numberInputProps={{ id: "phone-input" }}
-                  flagUrl="/flags/{XX}.svg"
-                  value={phone} onChange={setPhone} placeholder={lang === "es" ? "Tu número a 10 dígitos" : "Your phone number"}/>
+                <PhoneField lang={lang} value={phone} onChange={setPhone} onValidChange={setPhoneValido} />
               </div>
             </div>
 
@@ -2615,6 +2614,11 @@ export default function HomeClient({
                     >
                       <img
                         src={`/flota/${k === "suv" ? "high-suv" : k}.webp`}
+                        // 600 y 900 px (2 dic 2026): la tarjeta mide ~340 px en
+                        // el teléfono y bajaba la foto de 1400 px (≈70 KB) junto
+                        // a la de portada; con 600 px son ≈24 KB.
+                        srcSet={`/flota/${k === "suv" ? "high-suv" : k}-600.webp 600w, /flota/${k === "suv" ? "high-suv" : k}-900.webp 900w, /flota/${k === "suv" ? "high-suv" : k}.webp 1400w`}
+                        sizes="(max-width: 700px) 82vw, (max-width: 1024px) 45vw, 300px"
                         alt={t.fleetAlt(vehicles[k].name)}
                         width={1400}
                         height={788}

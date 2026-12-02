@@ -1099,6 +1099,21 @@ const STRIP_ICONS = [
 
 /** Fotos de fondo de las tarjetas de tours, en el orden de t.tours. */
 const TOUR_IMAGES = ["/tours/teotihuacan.webp", "/tours/xochimilco.webp", "/tours/valle-de-bravo.webp", "/tours/tepoztlan.webp"];
+/** ALT de las imágenes de tours (auditoría SEO, 1 dic 2026: iban con alt=""). */
+const TOUR_ALTS = {
+  es: [
+    "Pirámide del Sol y Calzada de los Muertos en Teotihuacán al atardecer",
+    "Trajineras de colores en un canal de Xochimilco bajo jacarandas",
+    "Lago de Valle de Bravo con un velero al atardecer",
+    "Cerro del Tepozteco sobre las calles de Tepoztlán",
+  ],
+  en: [
+    "Pyramid of the Sun and Avenue of the Dead at Teotihuacan at sunset",
+    "Colourful trajinera boats on a Xochimilco canal under jacaranda trees",
+    "Valle de Bravo lake with a sailboat at sunset",
+    "Tepozteco hill above the streets of Tepoztlán",
+  ],
+} as const;
 
 /** Orden del catálogo de la portada (especificación de diseño, nov 2026). */
 const CATALOG_ORDER: readonly Category[] = ["suv", "executive", "minivan", "sedan"];
@@ -2667,7 +2682,7 @@ export default function HomeClient({
                       <img
                         className="er-tour-img"
                         src={TOUR_IMAGES[i]}
-                        alt=""
+                        alt={TOUR_ALTS[lang][i]}
                         width={720}
                         height={460}
                         loading="lazy"

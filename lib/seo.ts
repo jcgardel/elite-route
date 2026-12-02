@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { alternates, url, type Lang, type Page } from "./i18n";
+import { recortarDescripcion } from "./meta-text";
 import { KM_POR_HORA } from "./service-limits";
 
 /**
@@ -86,14 +87,14 @@ const COPY: Partial<Record<Page, Record<Lang, Copy>>> = {
     en: {
       title: "Mexico City Airport Shuttle Prices from {desde} MXN | Private Car",
       description:
-        "How much a private airport shuttle costs in Mexico City: from {desde} MXN to the airport and from {desdeAeropuerto} MXN from the airport, VAT included. Fixed prices for AICM, AIFA and Toluca, per vehicle, not per seat.",
+        "Mexico City airport shuttle prices: from {desde} MXN to the airport, {desdeAeropuerto} MXN from it. VAT included, per vehicle. AICM, AIFA and Toluca.",
       keywords:
         "how much is a shuttle from Mexico City airport, Mexico City airport transfer price, private airport shuttle cost Mexico City, AICM to Polanco rate, private driver cost Mexico City",
     },
     es: {
       title: "Tarifas de chofer y transporte ejecutivo en CDMX desde {desde}",
       description:
-        "Precios publicados con IVA: desde {desde} hacia el aeropuerto y desde {desdeAeropuerto} saliendo del aeropuerto. AICM, AIFA, Toluca y chofer por horas. Por auto, no por persona.",
+        "Precios con IVA: desde {desde} hacia el aeropuerto y {desdeAeropuerto} saliendo de él. AICM, AIFA, Toluca y chofer por horas. Por auto, no por persona.",
       keywords:
         "tarifa traslado aeropuerto CDMX, precio chofer ejecutivo Ciudad de México, tarifa AICM Polanco, costo traslado AIFA CDMX, transporte ejecutivo precio, tarifa chofer privado CDMX",
     },
@@ -325,6 +326,9 @@ export function metadataFrom(
   page: Page,
   copy: { title: string; description: string; keywords?: string },
 ): Metadata {
+  // Red de seguridad: ninguna descripción sale más larga de lo que Google
+  // enseña (lib/meta-text.ts). Las que ya caben no cambian.
+  copy = { ...copy, description: recortarDescripcion(copy.description) };
   return {
     title: copy.title,
     description: copy.description,

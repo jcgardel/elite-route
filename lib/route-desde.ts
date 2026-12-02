@@ -3,6 +3,7 @@ import "server-only";
 import { calculatePrice } from "./booking";
 import { LEGS, aeropuertoDeLeg } from "./distances";
 import { ROUTES, type RouteKey } from "./routes";
+import { recortarDescripcion, tituloSinSufijoSiSobra } from "./meta-text";
 
 /**
  * El "desde" que se anuncia por ruta en títulos de Google y en la portada:
@@ -29,11 +30,12 @@ export function mxn(n: number) {
 export function tituloConDesde(lang: "es" | "en", key: RouteKey): string {
   const base = ROUTES[key][lang].metaTitle.split(" | ")[0];
   const p = mxn(precioDesdeLite(key));
-  return lang === "es" ? `${base} desde ${p} | IVA incluido` : `${base} from ${p} MXN`;
+  // " | IVA incluido" se cae cuando no cabe (5 rutas pasaban de 64 caracteres).
+  return lang === "es" ? tituloSinSufijoSiSobra(`${base} desde ${p}`, " | IVA incluido") : `${base} from ${p} MXN`;
 }
 
 export function descripcionConDesde(lang: "es" | "en", key: RouteKey): string {
   const p = mxn(precioDesdeLite(key));
   const pre = lang === "es" ? `Desde ${p} en Sedan Lite, IVA incluido. ` : `From ${p} MXN in Sedan Lite, VAT included. `;
-  return pre + ROUTES[key][lang].metaDescription;
+  return recortarDescripcion(pre + ROUTES[key][lang].metaDescription);
 }

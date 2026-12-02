@@ -1,4 +1,4 @@
-import { MIN_ADVANCE_HOURS, URGENTE_HORAS, RECARGO_URGENTE_PCT } from "@/lib/politicas";
+import { MIN_ADVANCE_HOURS, URGENTE_HORAS, RECARGO_URGENTE_PCT, ESPERA_AEROPUERTO_MIN } from "@/lib/politicas";
 import Link from "next/link";
 import BrandMark from "./BrandMark";
 import LangToggle from "./LangToggle";
@@ -109,7 +109,7 @@ const TX = {
       "IVA incluido",
       "Casetas y gasolina en trayectos",
       "El tiempo de trayecto no cambia la tarifa",
-      "Monitoreo de vuelo y 60 min de espera en aeropuerto",
+      `Monitoreo de vuelo y ${ESPERA_AEROPUERTO_MIN} min de espera en aeropuerto`,
       "Agua de cortesía",
       "Cargadores para celular",
       "Aire acondicionado",
@@ -212,7 +212,7 @@ const TX = {
       "VAT included",
       "Tolls and fuel on transfers",
       "Travel time doesn't change the fare",
-      "Flight tracking and 60 min waiting at the airport",
+      `Flight tracking and ${ESPERA_AEROPUERTO_MIN} min waiting at the airport`,
       "Complimentary water",
       "Phone chargers",
       "Air conditioning",

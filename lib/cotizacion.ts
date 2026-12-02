@@ -1,3 +1,4 @@
+import { RECARGO_URGENTE_PCT } from "./politicas";
 import "server-only";
 import { isValidPhoneNumber } from "libphonenumber-js/min";
 import { registrarReserva } from "./reservas";
@@ -15,7 +16,7 @@ import {
   type ServiceType,
 } from "./booking";
 import { getStripe } from "./stripe";
-import { CAPACIDAD } from "./vehicles";
+import { CAPACIDAD, cabeEn } from "./vehicles";
 import { escaladeLibre, hayHueco, ventanaDeOcupacion } from "./agenda";
 import { DEFAULT_LANG, isLang, path } from "./i18n";
 import {
@@ -105,7 +106,16 @@ export function contactoValido(fullName: string, phone: string) {
   return Boolean(fullName && phone && isValidPhoneNumber(phone));
 }
 
-export async function cotizar(body: Record<string, unknown>): Promise<Cotizacion | FalloCotizacion> {
+/**
+ * `exigirCapacidad`: obligatorio al COBRAR. Sin él (el agente dando precios
+ * antes de preguntar cuántos son) los datos que falten no se comprueban.
+ */
+const dato = (v: unknown) => (v === undefined || v === null || v === "" ? NaN : Number(v));
+
+export async function cotizar(
+  body: Record<string, unknown>,
+  { exigirCapacidad = false }: { exigirCapacidad?: boolean } = {},
+): Promise<Cotizacion | FalloCotizacion> {
   const category = body.category as Category;
   const serviceType = body.serviceType as ServiceType;
   const rentalHours = Number(body.rentalHours);
@@ -153,14 +163,15 @@ export async function cotizar(body: Record<string, unknown>): Promise<Cotizacion
   // PASAJEROS Y MALETAS, comprobados contra la capacidad real. El coste de
   // equivocarse lo paga el chofer en la puerta: una reserva de cinco
   // personas en un Sedan Lite no se puede servir. Desde el 2 dic 2026 en
-  // TODOS los servicios, no sólo en los de aeropuerto. Pasajeros y maletas se
-  // validan por separado.
-  const pasajeros = Number(body.pasajeros);
-  const maletas = Number(body.maletas);
+  // TODOS los servicios, no sólo en los de aeropuerto. Los dos máximos de
+  // cada categoría caben a la vez (dueño, 2 dic 2026).
+  const pasajeros = dato(body.pasajeros);
+  const maletas = dato(body.maletas);
   const cabe = CAPACIDAD[category];
-  const paxOk = !Number.isFinite(pasajeros) || (pasajeros >= 1 && pasajeros <= cabe.pax);
-  const malOk = !Number.isFinite(maletas) || (maletas >= 0 && maletas <= cabe.maletas);
-  if (!paxOk || !malOk) {
+  if (exigirCapacidad && (Number.isNaN(pasajeros) || Number.isNaN(maletas))) {
+    return fallo(400, "Indica cuántos pasajeros y cuántas maletas viajan");
+  }
+  if (!cabeEn(category, Number.isNaN(pasajeros) ? 1 : pasajeros, Number.isNaN(maletas) ? 0 : maletas)) {
     return fallo(400, `La categoría elegida admite ${cabe.pax} pasajeros y ${cabe.maletas} maletas`);
   }
 
@@ -337,7 +348,7 @@ export async function crearPago(
     : cot.notes;
   // El equipo tiene que ver de un vistazo que es urgente: va al frente.
   const notasConEscalade = cot.urgente
-    ? `URGENTE (+20 %)${notasEscalade ? ` · ${notasEscalade}` : ""}`
+    ? `URGENTE (+${RECARGO_URGENTE_PCT} %)${notasEscalade ? ` · ${notasEscalade}` : ""}`
     : notasEscalade;
 
   /** Todo lo que hace falta para operar el servicio, en un solo sitio. */

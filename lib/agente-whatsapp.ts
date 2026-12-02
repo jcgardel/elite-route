@@ -1,5 +1,5 @@
 import "server-only";
-import { MIN_ADVANCE_HOURS, URGENTE_HORAS, RECARGO_URGENTE_PCT } from "./politicas";
+import { MIN_ADVANCE_HOURS, URGENTE_HORAS, RECARGO_URGENTE_PCT, POLITICAS, ESPERA_ADICIONAL } from "./politicas";
 import Anthropic from "@anthropic-ai/sdk";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./reservas";
 import { CATEGORIES, vehicles, type Category } from "./booking";
@@ -96,7 +96,7 @@ const propiedadesServicio = {
   rentalHours: { type: "integer", description: `Horas contratadas para hour (${HORAS_MIN}-${HORAS_MAX}). En route usa ${HORAS_MIN}.` },
   pasajeros: { type: "integer", description: "Número de pasajeros, si se sabe." },
   maletas: { type: "integer", description: "Número de maletas, si se sabe." },
-  flightNumber: { type: "string", description: "Número de vuelo (ej. AM 123). Obligatorio si recoge o deja en aeropuerto." },
+  flightNumber: { type: "string", description: "Número de vuelo (ej. AM 123). Obligatorio si recoge en aeropuerto; si deja en aeropuerto es opcional." },
   redondo: { type: "boolean", description: "Viaje redondo foráneo con espera (sólo traslados largos fuera de CDMX)." },
   horasEspera: { type: "integer", description: `Horas de espera en el redondo (${REDONDO_HORAS_CORTESIA}-${REDONDO_HORAS_MAX}).` },
   escalade: { type: "boolean", description: "Garantizar Cadillac Escalade 2027 (+20 %, sólo SUV Lux)." },
@@ -132,7 +132,7 @@ const herramientas: Anthropic.Tool[] = [
         category: { type: "string", enum: [...CATEGORIES] },
         fullName: { type: "string", description: "Nombre completo del pasajero principal." },
       },
-      required: ["serviceType", "origin", "serviceDate", "serviceTime", "category", "fullName"],
+      required: ["serviceType", "origin", "serviceDate", "serviceTime", "category", "pasajeros", "maletas", "fullName"],
     },
   },
   {
@@ -183,7 +183,7 @@ async function ejecutar(nombre: string, input: Record<string, unknown>, ctx: Con
     const fullName = String(input.fullName || "").trim();
     const phone = `+${ctx.telefono}`;
     if (!contactoValido(fullName, phone)) return { error: "Falta el nombre completo del pasajero." };
-    const cot = await cotizar({ ...input, lang: "es" });
+    const cot = await cotizar({ ...input, lang: "es" }, { exigirCapacidad: true });
     if (!cot.ok) return { error: cot.error };
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://www.eliteroute.mx";
     const session = await crearPago(cot, { fullName, phone }, appUrl, { canal: "whatsapp" }, (p) => ctx.pendientes.push(p));
@@ -219,7 +219,7 @@ const SISTEMA = `Eres el asistente de Elite Route, una empresa de transporte eje
 
 Tu trabajo:
 1. Entender qué servicio necesitan: traslado de A a B, chofer por horas o día completo.
-2. Juntar los datos que faltan: origen, destino, fecha, hora, pasajeros y maletas, y número de vuelo si es aeropuerto. Pide lo que falte de forma natural, pocas cosas a la vez.
+2. Juntar los datos que faltan: origen, destino, fecha, hora, pasajeros y maletas, y número de vuelo si se recoge en aeropuerto. Pide lo que falte de forma natural, pocas cosas a la vez.
 3. Cotizar con la herramienta "cotizar" y presentar las opciones con su precio en pesos (MXN). Recomienda la categoría según pasajeros y maletas.
 4. Cuando el cliente elija y confirme, pedir su nombre completo y mandar el link de pago con "crear_link_pago". Explica que al pagar la reserva queda confirmada y le llega la confirmación.
 
@@ -231,6 +231,7 @@ Reglas:
 - Nunca des un precio que no salga de la herramienta "cotizar". Si cambia algún dato, vuelve a cotizar.
 - Los servicios se reservan con al menos ${MIN_ADVANCE_HOURS} horas de anticipación. Si es para antes, pasa a humano.
 - Con menos de ${URGENTE_HORAS} horas de anticipación es servicio urgente: el precio de "cotizar" ya incluye un cargo de urgencia del ${RECARGO_URGENTE_PCT} % (cargo_urgencia_incluido). Díselo al cliente al dar el precio.
+- ${POLITICAS.es.espera} ${ESPERA_ADICIONAL.es}
 - El chofer por horas es de ${HORAS_MIN} a ${HORAS_MAX} horas y sólo dentro de la CDMX. Incluye ${KM_POR_HORA} km por hora. ${REGLA_KM.es}
 - Los precios incluyen chofer, combustible y casetas del trayecto; el pago es con tarjeta por el link.
 - El pago es completo, en un solo pago. No se pide anticipo ni se ofrece apartar con una parte; si el cliente pide pagar una parte, explica que el servicio se confirma con el pago total y, si insiste, pasa a humano.

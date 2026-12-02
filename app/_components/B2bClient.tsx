@@ -6,7 +6,7 @@ import { GOOGLE_PLACE_URL, GOOGLE_RATING, GOOGLE_REVIEW_COUNT, REVIEWS } from "@
 import { LEGAL } from "@/lib/legal";
 import { DESPUES_DE_PAGAR } from "@/lib/booking-status";
 import { track } from "@/lib/analytics";
-import { POLITICAS } from "@/lib/politicas";
+import { ESPERA_AEROPUERTO_TXT, POLITICAS } from "@/lib/politicas";
 import { B2B_HORAS, B2B_SECTIONS, type TablasB2b } from "@/lib/rate-tables";
 import { HORAS_MIN_CATEGORIA, NOTA_TEMPORADA } from "@/lib/service-limits";
 import LangToggle from "./LangToggle";
@@ -21,7 +21,10 @@ import { path, type Lang } from "@/lib/i18n";
  * el servidor en los dos casos: no hay tablas escritas a mano.
  */
 
-const WHATSAPP_B2B = `${LEGAL.whatsappUrl}?text=Hola%2C+me+interesa+una+cuenta+corporativa+para+mi+empresa.`;
+const TEXTO_WHATSAPP = {
+  es: "Hola, me interesa una cuenta corporativa para mi empresa.",
+  en: "Hello, I am interested in a corporate account for my company.",
+} as const;
 
 // Las rutas y sus distancias viven ahora en lib/rate-tables.ts, compartidas
 // con la página de servidor que calcula los precios: si estuvieran aquí,
@@ -90,7 +93,7 @@ const TX = {
       ["Factura electrónica CFDI", "CFDI por cada servicio, a solicitud: tu área administrativa la pide con el folio a contabilidad@eliteroute.mx."],
       ["Confirmación y seguimiento operativo", "Validamos cada servicio y damos seguimiento antes y durante la operación."],
       ["Monitoreo de vuelo en tiempo real", "Seguimos la hora real de aterrizaje para coordinar la recepción y ajustar el servicio si cambia el itinerario."],
-      ["Una hora de espera incluida", "Desde la hora real de aterrizaje, sin costo."],
+      [`${ESPERA_AEROPUERTO_TXT.es} de espera incluida`, "Desde la hora real de aterrizaje, sin costo."],
       ["Conductores profesionales", "Conductores identificados y seleccionados conforme a nuestros estándares de servicio y operación."],
       ["Unidades aseguradas", "Todas las unidades con seguro vigente y monitoreo GPS las 24 horas."],
       ["Recepción personalizada en aeropuerto", "Tu conductor te espera en la zona de llegadas con un letrero o tablet con tu nombre."],
@@ -179,7 +182,7 @@ const TX = {
       ["CFDI electronic invoice", "A CFDI invoice for every service, on request: your finance team asks contabilidad@eliteroute.mx for it with the booking reference."],
       ["Confirmation and operational follow-up", "We validate every service and follow it before and during the operation."],
       ["Real-time flight tracking", "We follow the actual landing time to coordinate the pickup and adjust the service if the itinerary changes."],
-      ["One hour of waiting included", "From the actual landing time, at no charge."],
+      [`${ESPERA_AEROPUERTO_TXT.en} of waiting included`, "From the actual landing time, at no charge."],
       ["Professional chauffeurs", "Chauffeurs identified and selected according to our own service and operating standards."],
       ["Insured vehicles", "Every vehicle insured and GPS-monitored around the clock."],
       ["Meet and greet in arrivals", "Your chauffeur waits in the arrivals hall with a sign or tablet showing your name."],
@@ -265,6 +268,7 @@ export default function B2bClient({
   tablas: TablasB2b;
 }) {
   const t = TX[lang];
+  const WHATSAPP_B2B = `${LEGAL.whatsappUrl}?text=${encodeURIComponent(TEXTO_WHATSAPP[lang])}`;
   const home = path(lang, "home");
   const quote = path(lang, "quote");
 

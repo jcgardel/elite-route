@@ -1,4 +1,4 @@
-import { MIN_ADVANCE_HOURS, URGENTE_HORAS, RECARGO_URGENTE_PCT, CANCELACION_HORAS, CANCELACION_RETENCION_PCT } from "./politicas";
+import { MIN_ADVANCE_HOURS, URGENTE_HORAS, RECARGO_URGENTE_PCT, CANCELACION_HORAS, CANCELACION_RETENCION_PCT, ESPERA_AEROPUERTO_MIN, ESPERA_OTROS_MIN } from "./politicas";
 import type { Lang } from "./i18n";
 import { CAPACIDAD } from "./vehicles";
 
@@ -153,7 +153,7 @@ export type Route = {
 /** Lo que se repite en todas las fichas y no vale la pena escribir seis veces. */
 const ESPERA_ES: readonly [string, string] = [
   "¿El chofer me espera si mi vuelo se retrasa?",
-  "Sí, y sin costo. La tarifa de salida desde aeropuerto ya incluye el estacionamiento y el tiempo de espera, por largo que sea el retraso. Danos tu número de vuelo al confirmar y lo monitoreamos. Desde que aterrizas tienes 60 minutos de cortesía para encontrarte con el chofer.",
+  `Sí, y sin costo. La tarifa de salida desde aeropuerto ya incluye el estacionamiento y el tiempo de espera, por largo que sea el retraso. Danos tu número de vuelo al confirmar y lo monitoreamos. Desde que aterrizas tienes ${ESPERA_AEROPUERTO_MIN} minutos de cortesía para encontrarte con el chofer.`,
 ];
 const ESPERA_EN: readonly [string, string] = [
   "Will the chauffeur wait if my flight is delayed?",
@@ -907,7 +907,7 @@ export const ROUTES: Record<RouteKey, Route> = {
       title: "Traslado de Ciudad de México a Puebla",
       metaTitle: "Traslado privado CDMX a Puebla | Precio Fijo con IVA",
       metaDescription:
-        "Traslado privado de Ciudad de México a Puebla con chofer. Unas dos horas por la autopista. Precio fijo con IVA incluido y 30 minutos de espera sin costo.",
+        `Traslado privado de Ciudad de México a Puebla con chofer. Unas dos horas por la autopista. Precio fijo con IVA incluido y ${ESPERA_OTROS_MIN} minutos de espera sin costo.`,
       keywords:
         "traslado CDMX Puebla, chofer privado a Puebla, transporte ejecutivo Puebla, viaje privado México Puebla precio",
       intro:

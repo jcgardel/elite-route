@@ -25,7 +25,7 @@ const PhoneField = dynamic(() => import("./PhoneField"), {
   ssr: false,
   loading: () => <div className="PhoneInput" aria-hidden="true" />,
 });
-import { type AirportCode, CAPACIDAD,
+import { type AirportCode, CAPACIDAD, cabeEn,
   detectZone,
   isAirportAddress,
   isAirportPlace,
@@ -52,7 +52,7 @@ import {
 } from "@/lib/booking-form";
 import { identidadGa, track } from "@/lib/analytics";
 import { DESPUES_DE_PAGAR } from "@/lib/booking-status";
-import { POLITICAS, RECARGO_URGENTE_PCT } from "@/lib/politicas";
+import { POLITICAS, RECARGO_URGENTE_PCT, ESPERA_AEROPUERTO_TXT } from "@/lib/politicas";
 import {
   CENTRO_CDMX,
   dentroDeZonaPorHoras,
@@ -210,7 +210,7 @@ const TX = {
     heroTitle: "We move your level.",
     heroCopy: "Arrive in Mexico City with confidence. Enjoy professional chauffeurs, flight monitoring, fixed prices, and personalized airport pickup arrangements.",
     heroPromise: "Your journey begins before you land. We coordinate your arrival, monitor your flight, and keep you informed every step of the way.",
-    heroWaitStrong: "1 free hour of waiting at the airport.",
+    heroWaitStrong: `${ESPERA_AEROPUERTO_TXT.en} of free waiting at the airport.`,
     heroWaitRest: "We track your flight and the chauffeur adjusts to the actual landing time.",
     heroBtnReserve: "Get Your Quote",
     heroBtnTalk: "Talk to Our Team",
@@ -408,7 +408,7 @@ const TX = {
     heroTitle: "Movemos tu nivel.",
     heroCopy: "Viaja con tranquilidad. Conductores profesionales, monitoreo de vuelos, tarifas transparentes y atención personalizada desde tu llegada.",
     heroPromise: "Tu viaje empieza antes de aterrizar. Coordinamos tu llegada, monitoreamos tu vuelo y te mantenemos al tanto en cada paso.",
-    heroWaitStrong: "1 hora de espera gratuita en el aeropuerto.",
+    heroWaitStrong: `${ESPERA_AEROPUERTO_TXT.es} de espera gratuita en el aeropuerto.`,
     heroWaitRest: "Monitoreamos tu vuelo y el chofer se ajusta a la hora real de aterrizaje.",
     heroBtnReserve: "Cotizar traslado",
     heroBtnTalk: "Hablar con un asesor",
@@ -1341,9 +1341,9 @@ export default function HomeClient({
    */
   function avisoCapacidad(): string | null {
     const c = CAPACIDAD[category];
-    if (pasajeros <= c.pax && maletas <= c.maletas) return null;
+    if (cabeEn(category, pasajeros, maletas)) return null;
     const caben = (Object.keys(CAPACIDAD) as Category[])
-      .filter((k) => pasajeros <= CAPACIDAD[k].pax && maletas <= CAPACIDAD[k].maletas)
+      .filter((k) => cabeEn(k, pasajeros, maletas))
       .map((k) => vehicles[k].name);
     return t.alertCapacity(
       vehicles[category].name,
@@ -1742,7 +1742,7 @@ export default function HomeClient({
         serviceType, rentalHours, origin, destination, serviceDate, serviceTime, notes,
         km, minutes, zone, category, fullName, phone, price, lang,
         flightNumber: airportTrip ? flightNumber.trim().toUpperCase() : "",
-        pasajeros,
+        pasajeros, maletas,
       }),
     }).catch(() => {});
     window.open(
@@ -3019,7 +3019,7 @@ export default function HomeClient({
 
       {/* WHATSAPP FLOTANTE */}
       <a
-        href={`https://wa.me/${WHATSAPP_NUMBER}?text=Hola%2C+quisiera+cotizar+un+traslado.`}
+        href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lang === "es" ? "Hola, quisiera cotizar un traslado." : "Hello, I would like to get a quote.")}`}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="WhatsApp"

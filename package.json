@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "revisar-distancias": "NODE_OPTIONS=--conditions=react-server npx -y tsx scripts/revisar-distancias.ts",
+    "verificar": "NODE_OPTIONS=--conditions=react-server npx -y tsx scripts/verificar-politicas.ts",
     "indexnow": "npx -y tsx scripts/indexnow.ts"
   },
   "dependencies": {

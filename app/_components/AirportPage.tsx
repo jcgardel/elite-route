@@ -1,4 +1,4 @@
-import { MIN_ADVANCE_HOURS, URGENTE_HORAS, RECARGO_URGENTE_PCT } from "@/lib/politicas";
+import { MIN_ADVANCE_HOURS, URGENTE_HORAS, RECARGO_URGENTE_PCT, ESPERA_AEROPUERTO_MIN, ESPERA_OTROS_MIN, ESPERA_AEROPUERTO_TXT, ESPERA_ADICIONAL } from "@/lib/politicas";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "./SiteChrome";
 import WelcomeEn from "./WelcomeEn";
@@ -112,7 +112,7 @@ export function airportPriceRange() {
 }
 
 /** La cortesía tras el aterrizaje, en minutos. Está en los términos. */
-const CORTESIA = 60;
+const CORTESIA = ESPERA_AEROPUERTO_MIN;
 
 const TX = {
   es: {
@@ -126,7 +126,7 @@ const TX = {
 
     factAirportsValue: "3 aeropuertos",
     factAirportsLabel: "AICM, AIFA y Toluca, en los dos sentidos",
-    factWaitValue: "1 hora de espera",
+    factWaitValue: `${ESPERA_AEROPUERTO_TXT.es} de espera`,
     factWaitLabel: "sin costo desde que aterriza tu vuelo",
     factPriceValue: "Precio fijo",
     factPriceLabel: "IVA incluido; el retraso del vuelo no lo mueve",
@@ -153,7 +153,7 @@ const TX = {
       `El retraso del vuelo lo absorbemos entero y sin costo: el reloj de la espera empieza cuando tu avión ATERRIZA, no a la hora que estaba programado.`,
       `Desde ese aterrizaje tienes ${CORTESIA} minutos de cortesía para encontrarte con el chofer. Es tiempo de sobra para migración, aduana y equipaje en un vuelo normal.`,
       `Si pasan los ${CORTESIA} minutos sin contacto, intentamos localizarte por teléfono, WhatsApp y correo. Sólo si no hay respuesta se marca como no presentado y el chofer se retira.`,
-      "Fuera del aeropuerto la cortesía es de 30 minutos desde la hora acordada, con el mismo intento de contacto.",
+      `Fuera del aeropuerto la cortesía es de ${ESPERA_OTROS_MIN} minutos desde la hora acordada, con el mismo intento de contacto.`,
     ],
 
     bagsTitle: "Cuánto equipaje entra",
@@ -193,7 +193,7 @@ const TX = {
       ],
       [
         "¿Cuánto tiempo me espera el chofer?",
-        `${CORTESIA} minutos desde que aterriza tu vuelo. Si se cumple el plazo sin contacto, te buscamos por teléfono, WhatsApp y correo antes de marcarlo como no presentado.`,
+        `${CORTESIA} minutos desde que aterriza tu vuelo. Si se cumple el plazo sin contacto, te buscamos por teléfono, WhatsApp y correo antes de marcarlo como no presentado. ${ESPERA_ADICIONAL.es}`,
       ],
       [
         "¿Puedo reservar también el regreso al aeropuerto?",
@@ -249,7 +249,7 @@ const TX = {
 
     factAirportsValue: "3 airports",
     factAirportsLabel: "AICM, AIFA and Toluca, in both directions",
-    factWaitValue: "1 hour of waiting",
+    factWaitValue: `${ESPERA_AEROPUERTO_TXT.en} of waiting`,
     factWaitLabel: "free, from the moment your flight lands",
     factPriceValue: "Fixed price",
     factPriceLabel: "VAT included; a delayed flight does not move it",
@@ -276,7 +276,7 @@ const TX = {
       "We absorb the whole flight delay at no cost: the waiting clock starts when your plane LANDS, not at the time it was scheduled to.",
       `From that landing you have ${CORTESIA} courtesy minutes to meet your chauffeur. On an ordinary flight that is ample time for immigration, customs and baggage.`,
       `If the ${CORTESIA} minutes pass with no contact, we try to reach you by phone, WhatsApp and email. Only if there is no answer is it marked as a no-show and the chauffeur leaves.`,
-      "Away from the airport the courtesy is 30 minutes from the agreed time, with the same attempt to reach you.",
+      `Away from the airport the courtesy is ${ESPERA_OTROS_MIN} minutes from the agreed time, with the same attempt to reach you.`,
     ],
 
     bagsTitle: "How much luggage fits",
@@ -316,7 +316,7 @@ const TX = {
       ],
       [
         "How long will the chauffeur wait?",
-        `${CORTESIA} minutes from the moment your flight lands. If the time runs out with no contact, we look for you by phone, WhatsApp and email before marking it as a no-show.`,
+        `${CORTESIA} minutes from the moment your flight lands. If the time runs out with no contact, we look for you by phone, WhatsApp and email before marking it as a no-show. ${ESPERA_ADICIONAL.en}`,
       ],
       [
         "Can I book the return to the airport too?",

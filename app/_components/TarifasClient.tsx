@@ -1,5 +1,6 @@
 "use client";
 
+import { MIN_ADVANCE_HOURS, URGENTE_HORAS, RECARGO_URGENTE_PCT } from "@/lib/politicas";
 import Link from "next/link";
 import { vehicles, CATEGORIES, type Category } from "@/lib/vehicles";
 import {
@@ -67,7 +68,7 @@ const TX = {
     toLabel: "Traslado hacia aeropuerto",
     toTitle: "CDMX → AICM, AIFA y Toluca",
     toCopy:
-      "Precio directo sin espera en aeropuerto. Reserva con al menos 3 horas de anticipación; con menos de 6 horas aplica un cargo de urgencia del 20%.",
+      `Precio directo sin espera en aeropuerto. Reserva con al menos ${MIN_ADVANCE_HOURS} horas de anticipación; con menos de ${URGENTE_HORAS} horas aplica un cargo de urgencia del ${RECARGO_URGENTE_PCT}%.`,
     hourLabel: "Servicio por hora y día completo",
     hourTitle: "Chofer por horas en CDMX",
     hourMore: "Todo sobre el chofer por horas",
@@ -150,7 +151,7 @@ const TX = {
     toLabel: "Transfer to the airport",
     toTitle: "Mexico City → AICM, AIFA and Toluca",
     toCopy:
-      "Direct price with no airport waiting. Book at least 3 hours ahead; under 6 hours a 20% urgent-service fee applies.",
+      `Direct price with no airport waiting. Book at least ${MIN_ADVANCE_HOURS} hours ahead; under ${URGENTE_HORAS} hours a ${RECARGO_URGENTE_PCT}% urgent-service fee applies.`,
     hourLabel: "Hourly and full-day service",
     hourTitle: "Chauffeur by the hour in Mexico City",
     hourMore: "Everything about hourly service",

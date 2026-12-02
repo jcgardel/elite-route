@@ -33,6 +33,14 @@ export async function POST(req: Request) {
       return NextResponse.json(resto, { status });
     }
 
+    // LO QUE SE COBRA ES LO QUE SE VIO. Si el total subió desde que se pintó
+    // (pasó a ser urgente, cambió una tarifa), no se cobra: el cotizador pide
+    // recalcular. Si bajó, se cobra el menor. Sin `precioVisto`, como antes.
+    const visto = Number(body.precioVisto);
+    if (body.precioVisto != null && Number.isFinite(visto) && cot.price > visto) {
+      return NextResponse.json({ error: "precio_cambio", precio: cot.price }, { status: 409 });
+    }
+
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || new URL(req.url).origin;
     // Para que el webhook pueda atribuir la conversión en GA4.
     // Ver lib/analytics-server.ts. Se recortan por si llegan raros.

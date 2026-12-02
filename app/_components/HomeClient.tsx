@@ -52,11 +52,12 @@ import {
 } from "@/lib/booking-form";
 import { identidadGa, track } from "@/lib/analytics";
 import { DESPUES_DE_PAGAR } from "@/lib/booking-status";
-import { POLITICAS } from "@/lib/politicas";
+import { POLITICAS, RECARGO_URGENTE_PCT } from "@/lib/politicas";
 import {
   CENTRO_CDMX,
   dentroDeZonaPorHoras,
   HORAS_DIA_COMPLETO,
+  HORAS_MIN_CATEGORIA,
   KM_POR_HORA,
   kmIncluidos,
   LEYENDA_POR_HORAS,
@@ -276,9 +277,9 @@ const TX = {
     flightHelpTo: "So we can check your flight before setting off and choose the pickup time with it in mind.",
     alertFlight: "The flight number is required for airport pickups.",
     flightOptional: "(optional)",
-    urgentNote: (h: number) => `Less than ${h} hours' notice: prices include a 20% urgent-service fee.`,
+    urgentNote: (h: number) => `Less than ${h} hours' notice: prices include a ${RECARGO_URGENTE_PCT}% urgent-service fee.`,
     stUrgent: "Urgent service",
-    stUrgentValue: "+20% included",
+    stUrgentValue: `+${RECARGO_URGENTE_PCT}% included`,
     currencyNote: "Prices are in Mexican pesos. At checkout the amount is converted to your own currency — dollars, pounds, euros — and you see it before confirming.",
     routesTitle: "Every route, with its price in the open",
     routesAirport: "Airport transfers",
@@ -290,7 +291,7 @@ const TX = {
     airportAskHelp: "Tick it if you wrote the city instead of the terminal. We use it to track your flight and have the chauffeur there at the right time.",
     pax: "Passengers",
     bags: "Bags",
-    paxBagsHelp: "So the chauffeur knows what to expect at arrivals. A bag means a checked suitcase; cabin bags do not count.",
+    paxBagsHelp: "So we confirm everyone fits in the vehicle. A bag means a checked suitcase; cabin bags do not count.",
     sinUnidadesCta: "Assistance on WhatsApp",
     alertCapacity: (cat: string, pax: number, bags: number, cabe: string) =>
       `${cat} takes up to ${pax} passengers and ${bags} bags. For what you entered, choose ${cabe}.`,
@@ -363,7 +364,7 @@ const TX = {
     condTitle: "Before you pay",
     condWait: POLITICAS.en.espera,
     condRoute: "One-way fare: tolls, fuel and parking included.",
-    condHourly: (h: number) => `Hourly: within Mexico City only · ${KM_POR_HORA} km per hour (${kmIncluidos(h)} km in total) · ${HORAS_MIN}-hour minimum (SUV Lux, 5).`,
+    condHourly: (h: number) => `Hourly: within Mexico City only · ${KM_POR_HORA} km per hour (${kmIncluidos(h)} km in total) · ${HORAS_MIN}-hour minimum (${vehicles.suv.name}, ${HORAS_MIN_CATEGORIA.suv}).`,
     condCancel: POLITICAS.en.cancelacion,
     condExtras: "Extra stops, route changes, extra hours or extra waiting time requested on the day are agreed and charged separately — we tell you before charging.",
     condTerms: "Full terms",
@@ -383,6 +384,7 @@ const TX = {
     alertName: "Full name is required.",
     alertPhone: "Phone number is required.",
     alertPhoneInvalid: "Enter a valid phone number with country code.",
+    alertPrecioCambio: "The price for this trip was updated. Get the quote again to see the current total before paying.",
     alertPriceErr: "Error: go back to step 1 and calculate the route.",
     alertCheckoutErr: "We could not start the payment. Please try again.",
     benefit1Title: "Professional Chauffeurs", benefit1Copy: "Licensed and professionally trained.",
@@ -473,9 +475,9 @@ const TX = {
     flightHelpTo: "Para revisar tu vuelo antes de salir y elegir la hora de recogida con eso en la mano.",
     alertFlight: "El número de vuelo es obligatorio al recogerte en el aeropuerto.",
     flightOptional: "(opcional)",
-    urgentNote: (h: number) => `Con menos de ${h} horas de anticipación los precios incluyen un cargo de urgencia del 20%.`,
+    urgentNote: (h: number) => `Con menos de ${h} horas de anticipación los precios incluyen un cargo de urgencia del ${RECARGO_URGENTE_PCT}%.`,
     stUrgent: "Servicio urgente",
-    stUrgentValue: "+20% incluido",
+    stUrgentValue: `+${RECARGO_URGENTE_PCT}% incluido`,
     currencyNote: "Los precios están en pesos mexicanos. Al pagar, el importe se convierte a tu moneda y lo ves antes de confirmar.",
     routesTitle: "Cada ruta, con su precio por delante",
     routesAirport: "Traslados de aeropuerto",
@@ -487,7 +489,7 @@ const TX = {
     airportAskHelp: "Márcalo si escribiste la ciudad en lugar de la terminal. Nos sirve para monitorear tu vuelo y que el chofer esté ahí a la hora correcta.",
     pax: "Pasajeros",
     bags: "Maletas",
-    paxBagsHelp: "Para que el chofer sepa qué esperar en llegadas. Maleta es la documentada; el equipaje de mano no cuenta.",
+    paxBagsHelp: "Para confirmar que todos caben en el vehículo. Maleta es la documentada; el equipaje de mano no cuenta.",
     sinUnidadesCta: "Atención por WhatsApp",
     alertCapacity: (cat: string, pax: number, bags: number, cabe: string) =>
       `En ${cat} caben ${pax} pasajeros y ${bags} maletas. Para lo que indicaste, elige ${cabe}.`,
@@ -556,7 +558,7 @@ const TX = {
     condTitle: "Antes de pagar",
     condWait: POLITICAS.es.espera,
     condRoute: "Tarifa por trayecto sencillo: casetas, gasolina y estacionamiento incluidos.",
-    condHourly: (h: number) => `Por horas: sólo dentro de la CDMX · ${KM_POR_HORA} km por hora (${kmIncluidos(h)} km en total) · mínimo ${HORAS_MIN} horas (SUV Lux, 5).`,
+    condHourly: (h: number) => `Por horas: sólo dentro de la CDMX · ${KM_POR_HORA} km por hora (${kmIncluidos(h)} km en total) · mínimo ${HORAS_MIN} horas (${vehicles.suv.name}, ${HORAS_MIN_CATEGORIA.suv}).`,
     condCancel: POLITICAS.es.cancelacion,
     condExtras: "Paradas extra, cambios de ruta, horas extra o esperas adicionales pedidas en el momento se acuerdan y cobran aparte; te avisamos antes de cobrar.",
     condTerms: "Términos completos",
@@ -576,6 +578,7 @@ const TX = {
     alertName: "El nombre completo es requerido.",
     alertPhone: "El número de teléfono es requerido.",
     alertPhoneInvalid: "Ingresa un número de teléfono válido con código de país.",
+    alertPrecioCambio: "El precio de este servicio se actualizó. Vuelve a cotizar para ver el total vigente antes de pagar.",
     alertPriceErr: "Error: regresa al paso 1 y calcula la ruta.",
     alertCheckoutErr: "No pudimos iniciar el pago. Por favor intenta de nuevo.",
     benefit1Title: "Choferes Profesionales", benefit1Copy: "Licenciados y capacitados profesionalmente.",
@@ -1346,7 +1349,7 @@ export default function HomeClient({
       vehicles[category].name,
       c.pax,
       c.maletas,
-      caben.length ? caben.join(" o ") : "—",
+      caben.length ? caben.join(lang === "es" ? " o " : " or ") : "—",
     );
   }
 
@@ -1695,11 +1698,11 @@ export default function HomeClient({
         : `Duración: ${serviceTypeLabelEs(serviceType, rentalHours)}`,
       airportPickup ? "✈️ Salida desde aeropuerto — cargo por estacionamiento y espera incluido" : null,
       airportTrip && flightNumber.trim() ? `✈️ Vuelo: ${flightNumber.trim().toUpperCase()}` : null,
-      airportTrip ? `👥 ${pasajeros} ${pasajeros === 1 ? "pasajero" : "pasajeros"} · ${maletas} ${maletas === 1 ? "maleta" : "maletas"}` : null,
+      `👥 ${pasajeros} ${pasajeros === 1 ? "pasajero" : "pasajeros"} · ${maletas} ${maletas === 1 ? "maleta" : "maletas"}`,
       // Junto al resto del servicio y no al final: es parte de lo que hay
       // que preparar, no una posdata.
       notes.trim() ? `*Solicitudes del cliente:* ${notes.trim()}` : null,
-      urgente ? "⚡ Servicio urgente: incluye cargo de urgencia del 20%" : null,
+      urgente ? `⚡ Servicio urgente: incluye cargo de urgencia del ${RECARGO_URGENTE_PCT}%` : null,
       "",
       `*💰 Total estimado con IVA: $${price.toLocaleString("es-MX")} MXN*`,
       "",
@@ -1714,7 +1717,7 @@ export default function HomeClient({
     if (!phone) { setAlert3(t.alertPhone); return; }
     if (!phoneValido) { setAlert3(t.alertPhoneInvalid); return; }
     if (airportPickup && !esVueloValido(flightNumber)) { setAlert3(t.alertFlight); return; }
-    if (airportTrip) { const m = avisoCapacidad(); if (m) { setAlert3(m); return; } }
+    { const m = avisoCapacidad(); if (m) { setAlert3(m); return; } }
     if (price === 0) { setAlert3(t.alertPriceErr); return; }
     setAlert3("");
     // Después de las validaciones: un clic que sólo enseñó "falta el nombre"
@@ -1739,7 +1742,7 @@ export default function HomeClient({
         serviceType, rentalHours, origin, destination, serviceDate, serviceTime, notes,
         km, minutes, zone, category, fullName, phone, price, lang,
         flightNumber: airportTrip ? flightNumber.trim().toUpperCase() : "",
-        ...(airportTrip ? { pasajeros } : {}),
+        pasajeros,
       }),
     }).catch(() => {});
     window.open(
@@ -1753,7 +1756,7 @@ export default function HomeClient({
     if (!phone) { setAlert3(t.alertPhone); return; }
     if (!phoneValido) { setAlert3(t.alertPhoneInvalid); return; }
     if (airportPickup && !esVueloValido(flightNumber)) { setAlert3(t.alertFlight); return; }
-    if (airportTrip) { const m = avisoCapacidad(); if (m) { setAlert3(m); return; } }
+    { const m = avisoCapacidad(); if (m) { setAlert3(m); return; } }
     if (price === 0) { setAlert3(t.alertPriceErr); return; }
 
     setAlert3("");
@@ -1783,7 +1786,9 @@ export default function HomeClient({
           // abandonado al cambiar de destino no debe colarse en el aviso
           // del equipo ni en la metadata de la reserva.
           flightNumber: airportTrip ? flightNumber.trim().toUpperCase() : "",
-          ...(airportTrip ? { pasajeros, maletas } : {}),
+          pasajeros,
+          maletas,
+          precioVisto: price,
           // Se manda lo que de verdad está activo, no lo que quedó en el
           // estado: `redondoActivo` ya exige que la ruta lo admita. El
           // servidor lo vuelve a comprobar contra sus propios kilómetros y
@@ -1801,6 +1806,12 @@ export default function HomeClient({
         setSinUnidades(true);
         track("clic_whatsapp", { origen: "sin_unidades", categoria: category });
         track("suv_lux_bloqueado", { origen: "pago", fecha: serviceDate, hora: serviceTime, tipo_servicio: serviceType });
+        return;
+      }
+      // El total subió desde que se pintó: se recalcula antes de cobrar.
+      if (data.error === "precio_cambio") {
+        goBackToStep1();
+        setAlert1(t.alertPrecioCambio);
         return;
       }
       if (!res.ok || !data.url) {
@@ -2371,12 +2382,13 @@ export default function HomeClient({
                 <p id="flight-help" className="er-flight-help">
                   {airportPickup ? t.flightHelpFrom : t.flightHelpTo}
                 </p>
+              </div>
+            )}
 
-                {/* PASAJEROS Y MALETAS. Sólo aquí, en traslados de
-                    aeropuerto: es donde el chofer necesita saberlo antes de
-                    salir, y donde el 88 % del volumen son recogidas en
-                    terminal. En un traslado urbano el dato no cambia nada y
-                    preguntarlo sería fricción sin motivo.
+            <div className="er-field er-flight" style={{ marginBottom: 20 }}>
+                {/* PASAJEROS Y MALETAS. En todos los servicios desde el 2 dic
+                    2026 (antes sólo aeropuerto): así ninguna reserva excede la
+                    capacidad del vehículo.
 
                     SE OFRECEN HASTA 6 EN LAS DOS LISTAS AUNQUE LA CATEGORÍA
                     ELEGIDA NO LOS ADMITA, a propósito. Recortar las opciones
@@ -2412,8 +2424,7 @@ export default function HomeClient({
                   </div>
                 </div>
                 <p className="er-flight-help">{t.paxBagsHelp}</p>
-              </div>
-            )}
+            </div>
 
             {/* Solicitudes extra. Va antes del resumen y del pago porque es
                 parte de lo que se está reservando, no un añadido posterior:

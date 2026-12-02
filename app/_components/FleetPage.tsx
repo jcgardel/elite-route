@@ -92,9 +92,9 @@ const DETALLE: Record<Category, { forEs: string; forEn: string; notEs: string; n
     forEn:
       "This is the group one: six people seated without squeezing, easy access and a good height for getting in and out. It costs less than the Executive because it is more space, not more class.",
     notEs:
-      "Seis pasajeros con equipaje completo no caben a la vez. Si van seis y todos con maleta grande, lo indicado son dos unidades: la SUV Lux lleva hasta seis maletas, pero con equipaje completo se recomienda para cuatro pasajeros. Tampoco lleva chofer bilingüe: para eso es la Executive o la SUV Lux.",
+      "Lleva hasta seis pasajeros con un máximo de cuatro maletas. Si van seis y todos con maleta grande, lo indicado son dos unidades: la SUV Lux lleva hasta seis maletas, pero con equipaje completo se recomienda para cuatro pasajeros. Tampoco lleva chofer bilingüe: para eso es la Executive o la SUV Lux.",
     notEn:
-      "Six passengers with full luggage do not fit at the same time. If there are six of you and everyone has a large case, book two vehicles: the SUV Lux takes up to six cases, but with full luggage it is recommended for four passengers. It does not travel with a bilingual chauffeur either — for that it is the Executive or the SUV Lux.",
+      "It takes up to six passengers with a maximum of four suitcases. If there are six of you and everyone has a large case, book two vehicles: the SUV Lux takes up to six cases, but with full luggage it is recommended for four passengers. It does not travel with a bilingual chauffeur either — for that it is the Executive or the SUV Lux.",
   },
   sedan: {
     forEs:
@@ -166,7 +166,7 @@ const TX = {
       ],
       [
         "¿Cuántas maletas entran de verdad?",
-        "Dos en Sedan Lite, tres en Executive, cuatro en SUV Urban y seis en SUV Lux. En SUV Urban y SUV Lux el máximo de pasajeros y el de maletas no caben a la vez: con equipaje completo recomendamos cuatro pasajeros.",
+        "Dos en Sedan Lite, tres en Executive, cuatro en SUV Urban y seis en SUV Lux. En SUV Urban caben seis pasajeros con cuatro maletas. En SUV Lux, con equipaje completo recomendamos cuatro pasajeros.",
       ],
       [
         "¿Los autos son propios o subcontratados?",
@@ -269,7 +269,7 @@ const TX = {
       ],
       [
         "How many suitcases really fit?",
-        "Two in the Sedan Lite, three in the Executive, four in the SUV Urban and six in the SUV Lux. On the SUV Urban and the SUV Lux the maximum passengers and the maximum cases do not fit at the same time: with full luggage we recommend four passengers.",
+        "Two in the Sedan Lite, three in the Executive, four in the SUV Urban and six in the SUV Lux. The SUV Urban takes six passengers with four cases. On the SUV Lux, with full luggage we recommend four passengers.",
       ],
       [
         "Are the cars your own or subcontracted?",

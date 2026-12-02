@@ -1,3 +1,4 @@
+import { MIN_ADVANCE_HOURS, URGENTE_HORAS, RECARGO_URGENTE_PCT } from "@/lib/politicas";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "./SiteChrome";
 import WelcomeEn from "./WelcomeEn";
@@ -200,11 +201,11 @@ const TX = {
       ],
       [
         "¿Con cuánta anticipación hay que reservar?",
-        "Tres horas como mínimo; con menos de seis aplica un cargo de urgencia del 20%. Para un vuelo de madrugada, varios vehículos o un grupo con mucho equipaje, conviene avisar antes.",
+        `Mínimo ${MIN_ADVANCE_HOURS} horas; con menos de ${URGENTE_HORAS} aplica un cargo de urgencia del ${RECARGO_URGENTE_PCT}%. Para un vuelo de madrugada, varios vehículos o un grupo con mucho equipaje, conviene avisar antes.`,
       ],
       [
         "¿Cabe todo mi equipaje?",
-        "Revisa la tabla de capacidades de arriba. En SUV Urban y SUV Lux el máximo de pasajeros y el de maletas no caben a la vez: con equipaje completo recomendamos cuatro pasajeros. Si dudas, escríbenos y te decimos qué categoría pedir.",
+        "Revisa la tabla de capacidades de arriba. En SUV Urban caben seis pasajeros con un máximo de cuatro maletas; en SUV Lux el máximo son seis maletas y, con equipaje completo, recomendamos cuatro pasajeros. Si dudas, escríbenos y te decimos qué categoría pedir.",
       ],
     ] as ReadonlyArray<readonly [string, string]>,
 
@@ -220,7 +221,7 @@ const TX = {
 
     ctaTitle: "Reserva tu traslado de aeropuerto",
     ctaCopy:
-      "El cotizador calcula el precio exacto con tu dirección real y te deja pagar con tarjeta. Mínimo 3 horas de anticipación; con menos de 6 horas aplica un cargo de urgencia del 20%.",
+      `El cotizador calcula el precio exacto con tu dirección real y te deja pagar con tarjeta. Mínimo ${MIN_ADVANCE_HOURS} horas de anticipación; con menos de ${URGENTE_HORAS} horas aplica un cargo de urgencia del ${RECARGO_URGENTE_PCT}%.`,
     ctaBtn: "Cotizar ahora",
 
     alsoTitle: "También te puede servir",
@@ -323,11 +324,11 @@ const TX = {
       ],
       [
         "How far ahead should I book?",
-        "Three hours minimum; under six hours a 20% urgent-service fee applies. For an early-morning flight, several vehicles or a group with a lot of luggage, earlier is better.",
+        `${MIN_ADVANCE_HOURS} hours minimum; under ${URGENTE_HORAS} hours a ${RECARGO_URGENTE_PCT}% urgent-service fee applies. For an early-morning flight, several vehicles or a group with a lot of luggage, earlier is better.`,
       ],
       [
         "Will all my luggage fit?",
-        "Check the capacity table above. On the SUV Urban and the SUV Lux the maximum passengers and the maximum suitcases do not fit at the same time: with full luggage we recommend four passengers. If you are unsure, write to us and we will tell you which category to ask for.",
+        "Check the capacity table above. The SUV Urban takes six passengers with a maximum of four suitcases; the SUV Lux takes a maximum of six suitcases and, with full luggage, we recommend four passengers. If you are unsure, write to us and we will tell you which category to ask for.",
       ],
       /*
         LAS CUATRO DE ABAJO SON PARA EL VIAJERO EXTRANJERO, y van sólo en
@@ -415,7 +416,7 @@ const TX = {
 
     ctaTitle: "Book your airport transfer",
     ctaCopy:
-      "The quote form works out the exact price from your real address and lets you pay by card. Minimum 3 hours' notice; under 6 hours a 20% urgent-service fee applies.",
+      `The quote form works out the exact price from your real address and lets you pay by card. Minimum ${MIN_ADVANCE_HOURS} hours' notice; under ${URGENTE_HORAS} hours a ${RECARGO_URGENTE_PCT}% urgent-service fee applies.`,
     ctaBtn: "Get a quote",
 
     alsoTitle: "You may also need",

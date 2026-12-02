@@ -64,19 +64,23 @@ export const FEATURED: readonly Category[] = ["executive", "suv"];
  * el cotizador no podía comprobar nada y alguien podía reservar un Sedan
  * Lite para cinco personas. El chofer se enteraba en la puerta.
  *
- * `maxConEquipaje` es el matiz de SUV Urban y SUV Lux: caben seis personas,
+ * `maxConEquipaje` es el matiz de SUV Lux: caben seis personas,
  * pero no seis personas CON todas sus maletas. Es lo que ya decía `noteEs`,
  * ahora en un número que se puede comprobar.
  */
 export const CAPACIDAD: Record<Category, { pax: number; maletas: number; maxConEquipaje?: number }> = {
-  sedan: { pax: 4, maletas: 2 }, // 25 nov 2026: el dueño la subió de 3 a 4.
+  sedan: { pax: 3, maletas: 2 }, // 2 dic 2026: el dueño la regresó a 3 (4 desde el 25 nov).
   executive: { pax: 3, maletas: 3 },
-  minivan: { pax: 6, maletas: 4, maxConEquipaje: 4 },
+  // 2 dic 2026, el dueño: seis pasajeros y cuatro maletas SÍ caben a la vez.
+  minivan: { pax: 6, maletas: 4 },
   suv: { pax: 6, maletas: 6, maxConEquipaje: 4 },
 };
 
 const cap = (c: Category) => `1-${CAPACIDAD[c].pax} passengers · ${CAPACIDAD[c].maletas} bags`;
 const capEs = (c: Category) => `1-${CAPACIDAD[c].pax} pasajeros · ${CAPACIDAD[c].maletas} maletas`;
+
+const nota = (c: Category) => `recommended ${CAPACIDAD[c].maxConEquipaje} passengers with full luggage`;
+const notaEs = (c: Category) => `recomendado ${CAPACIDAD[c].maxConEquipaje} pasajeros con equipaje completo`;
 
 export const vehicles: Record<
   Category,
@@ -111,16 +115,14 @@ export const vehicles: Record<
     name: "SUV Urban",
     cap: cap("minivan"),
     capEs: capEs("minivan"),
-    note: "recommended 4 passengers with full luggage",
-    noteEs: "recomendado 4 pasajeros con equipaje completo",
     tag: "Captiva",
   },
   suv: {
     name: "SUV Lux",
     cap: cap("suv"),
     capEs: capEs("suv"),
-    note: "recommended 4 passengers with full luggage",
-    noteEs: "recomendado 4 pasajeros con equipaje completo",
+    note: nota("suv"),
+    noteEs: notaEs("suv"),
     // 16 nov 2026: dos unidades propias. La Escalade se puede garantizar (+20 %).
     tag: "Suburban High Country · Cadillac Escalade 2027",
   },

@@ -5,7 +5,8 @@ import { useState, useRef } from "react";
 import Link from "next/link";
 import { Autocomplete, useJsApiLoader } from "@react-google-maps/api";
 import { isAirportAddress, isAirportPlace, vehicles, CATEGORIES, type Category } from "@/lib/vehicles";
-import { esVueloValido } from "@/lib/booking-form";
+import { conRecargoUrgente, esVueloValido, horasHastaServicio } from "@/lib/booking-form";
+import { precioConEvento, precioEspecialSuv } from "@/lib/service-limits";
 import type { PrecioPorCategoria, TablasQuote } from "@/lib/rate-tables";
 import LangToggle from "./LangToggle";
 import { path, type Lang } from "@/lib/i18n";
@@ -132,7 +133,7 @@ type Service = {
   vehiculo: Category;
   /** El ORIGEN es aeropuerto. Dispara el recargo: no mezclar con el destino. */
   airport: boolean;   // auto-detectado, no visible al usuario
-  /** El DESTINO es aeropuerto. NO cobra recargo; sólo obliga a dar el vuelo. */
+  /** El DESTINO es aeropuerto: tarifa hacia la terminal y vuelo obligatorio. */
   airportDest: boolean;
   vuelo: string;      // obligatorio cuando el viaje toca un aeropuerto
   notas: string;
@@ -150,9 +151,15 @@ function calcRow(s: Service, tablas: TablasQuote) {
   // Con ruta, el precio es el que devolvió /api/maps; sin ruta, el mínimo de
   // la categoría que trae el servidor. En ninguno de los dos casos se calcula
   // aquí: hacerlo obligaba a bajar el tarifario al navegador.
-  const total = s.km > 0 && s.prices
+  const tarifa = s.km > 0 && s.prices
     ? s.prices[s.vehiculo]
     : (s.airport ? tablas.minimoAeropuerto : tablas.minimo)[s.vehiculo];
+  // Los mismos ajustes por fecha que el cotizador de la portada y el cobro.
+  const ajustada = precioEspecialSuv(
+    precioConEvento(tarifa, s.vehiculo, s.fecha, undefined, s.origen, s.hora),
+    s.vehiculo, s.fecha, true, s.hora,
+  );
+  const total = s.fecha && s.hora ? conRecargoUrgente(ajustada, horasHastaServicio(s.fecha, s.hora)) : ajustada;
   const base = Math.round(total / 1.16);
   const iva  = total - base;
   return { base, iva, total, estimate: !(s.km > 0 && s.prices) };
@@ -203,11 +210,11 @@ function ServiceRow({ service: s, index, showRemove, isLoaded, onUpdate, onRemov
    * todavía no lo refleja. Leerlo de `s` mandaría el de la vez anterior, y
    * con él un precio sin el recargo de aeropuerto.
    */
-  async function fetchRoute(origin: string, destination: string, airport: boolean) {
+  async function fetchRoute(origin: string, destination: string, airport: boolean, airportDest: boolean) {
     setCalculating(true);
     setRouteErr("");
     try {
-      const res  = await fetch("/api/maps", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ origin, destination, airportPickup: airport }) });
+      const res  = await fetch("/api/maps", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ origin, destination, airportPickup: airport, airportDropoff: airportDest }) });
       const data = await res.json();
       if (!res.ok) { setRouteErr(t.routeErr); return; }
       onUpdate(s.id, { km: Number(data.km.toFixed(1)), minutes: Number(data.minutes), prices: data.prices ?? null });
@@ -226,15 +233,15 @@ function ServiceRow({ service: s, index, showRemove, isLoaded, onUpdate, onRemov
     airportPlaceRef.current = airp ? addr : "";
     onUpdate(s.id, { origen: addr, airport: airp, km: 0, minutes: 0, prices: null, vuelo: airp ? s.vuelo : "" });
     setHasOrigen(true);
-    if (s.destino) fetchRoute(addr, s.destino, airp);
+    if (s.destino) fetchRoute(addr, s.destino, airp, s.airportDest);
   }
 
   function onDestinationChanged() {
     const place = destAcRef.current?.getPlace();
     if (!place?.formatted_address) return;
     const addr = place.formatted_address;
-    // Llegar a una terminal NO cambia el precio —el recargo cubre el
-    // estacionamiento y la espera al SALIR—, pero sí obliga a dar el vuelo.
+    // Llegar a una terminal lleva su propia tarifa (12 oct 2026) y obliga a
+    // dar el vuelo. Se manda a /api/maps igual que en el cotizador.
     const airp = isAirportPlace(place, addr);
     destAirportPlaceRef.current = airp ? addr : "";
     onUpdate(s.id, {
@@ -242,7 +249,7 @@ function ServiceRow({ service: s, index, showRemove, isLoaded, onUpdate, onRemov
       vuelo: airp || s.airport ? s.vuelo : "",
     });
     setHasDestino(true);
-    if (s.origen) fetchRoute(s.origen, addr, s.airport);
+    if (s.origen) fetchRoute(s.origen, addr, s.airport, airp);
   }
 
   function clearOrigen() {
@@ -281,7 +288,7 @@ function ServiceRow({ service: s, index, showRemove, isLoaded, onUpdate, onRemov
         <div className="cq-f">
           <label>{t.date}</label>
           <input type="date" min={getMinDate()} value={s.fecha} suppressHydrationWarning
-            onChange={(e) => onUpdate(s.id, { fecha: e.target.value, km: 0, minutes: 0, prices: null })} />
+            onChange={(e) => onUpdate(s.id, { fecha: e.target.value })} />
         </div>
         <div className="cq-f">
           <label>{t.time}</label>

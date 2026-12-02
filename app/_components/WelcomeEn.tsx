@@ -1,6 +1,7 @@
 "use client";
 
 import { track } from "@/lib/analytics";
+import { LEGAL } from "@/lib/legal";
 
 /**
  * BIENVENIDA PARA QUIEN VISITA CDMX POR PRIMERA VEZ. Sólo en inglés (dueño,
@@ -12,7 +13,7 @@ import { track } from "@/lib/analytics";
  * letrero y contacto por WhatsApp (sólo mensajes). El botón abre WhatsApp con
  * el texto escrito y se mide como clic_whatsapp con origen "bienvenida".
  */
-const WHATSAPP_URL = `https://wa.me/525543582919?text=${encodeURIComponent(
+const WHATSAPP_URL = `${LEGAL.whatsappUrl}?text=${encodeURIComponent(
   "Hi, I'm visiting Mexico City and would like help with my airport pickup.",
 )}`;
 

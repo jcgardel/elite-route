@@ -3,6 +3,7 @@ import { SiteFooter, SiteHeader } from "./SiteChrome";
 import { calculatePrice } from "@/lib/booking";
 import { CATEGORIES, vehicles, type Category } from "@/lib/vehicles";
 import { path, type Lang } from "@/lib/i18n";
+import { ESPERA_AEROPUERTO_MIN, ESPERA_OTROS_MIN } from "@/lib/politicas";
 import {
   GOOGLE_PLACE_URL,
   GOOGLE_RATING,
@@ -160,7 +161,7 @@ const TX = {
       ],
       [
         "¿Qué pasa si no llego a la hora acordada?",
-        "En aeropuerto tienes 60 minutos de cortesía desde que aterriza el vuelo. En cualquier otro punto son 30 minutos desde la hora acordada. Antes de marcar un servicio como no presentado intentamos localizarte por teléfono, WhatsApp y correo.",
+        `En aeropuerto tienes ${ESPERA_AEROPUERTO_MIN} minutos de cortesía desde que aterriza el vuelo. En cualquier otro punto son ${ESPERA_OTROS_MIN} minutos desde la hora acordada. Antes de marcar un servicio como no presentado intentamos localizarte por teléfono, WhatsApp y correo.`,
       ],
       [
         "¿Cómo se paga y se factura?",
@@ -282,7 +283,7 @@ const TX = {
       ],
       [
         "What happens if I am late?",
-        "At the airport you have 60 courtesy minutes from the moment the flight lands. Anywhere else it is 30 minutes from the agreed time. Before marking a service as a no-show we try to reach you by phone, WhatsApp and email.",
+        `At the airport you have ${ESPERA_AEROPUERTO_MIN} courtesy minutes from the moment the flight lands. Anywhere else it is ${ESPERA_OTROS_MIN} minutes from the agreed time. Before marking a service as a no-show we try to reach you by phone, WhatsApp and email.`,
       ],
       [
         "How do payment and invoicing work?",

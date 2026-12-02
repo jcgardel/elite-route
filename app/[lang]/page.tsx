@@ -5,6 +5,7 @@ import { paquetesTours, tablasCotizador } from "@/lib/price-book";
 import { isLang, LANGS, path, SITE, url, type Lang } from "@/lib/i18n";
 import { ROUTES, ROUTE_KEYS, routePath } from "@/lib/routes";
 import { mxn, precioDesdeLite } from "@/lib/route-desde";
+import { LEGAL } from "@/lib/legal";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -102,8 +103,8 @@ function fichaDeNegocio(lang: Lang) {
     // La portada de su idioma, no la raíz: la raíz redirige (307) según el
     // idioma del navegador, y Google prefiere una URL que responda 200.
     url: url(lang, "home"),
-    telephone: "+52-55-4358-2919",
-    email: "business@eliteroute.mx",
+    telephone: LEGAL.telefonoSchema,
+    email: LEGAL.correoComercial,
     image: `${SITE}/flota/executive.webp`,
     logo: `${SITE}/icon.svg`,
     priceRange: "$$$",
@@ -122,6 +123,26 @@ function fichaDeNegocio(lang: Lang) {
       { "@type": "City", name: n.city },
       ...n.airports.map((name, i) => ({ "@type": "Airport", name, iataCode: IATA[i] })),
     ],
+  };
+}
+
+/**
+ * `WebSite` (1 dic 2026). Es lo que Google usa para el nombre del sitio en
+ * los resultados ("Elite Route" en lugar de "eliteroute.mx"); sin él lo
+ * deduce, y a veces mal. `publisher` apunta al mismo `@id` de la ficha para
+ * que las dos piezas se lean como una sola entidad. Sin `SearchAction`: el
+ * sitio no tiene buscador interno y declararlo sería inventarlo.
+ */
+function sitioWeb(lang: Lang) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${SITE}/#website`,
+    name: "Elite Route",
+    alternateName: "Elite Route MX",
+    url: url(lang, "home"),
+    inLanguage: lang === "es" ? "es-MX" : "en",
+    publisher: { "@id": `${SITE}/#business` },
   };
 }
 
@@ -199,6 +220,10 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(fichaDeNegocio(lang)) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(sitioWeb(lang)) }}
       />
       {/* La SUV de la portada vive en el CSS (fondo del hero), así que el
           navegador la descubre tarde; es lo primero grande que se pinta. */}

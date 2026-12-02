@@ -65,12 +65,14 @@ export const RUTAS_REDONDO = [
  */
 export const B2B_SECTIONS: ReadonlyArray<{
   airport: string;
+  /** Nombre en inglés, sólo donde difiere (Toluca). */
+  airportEn?: string;
   code: string;
   zones: ReadonlyArray<"polanco" | "santafe" | "centro" | "sur">;
 }> = [
   { airport: "AICM · Benito Juárez", code: "MEX", zones: ["polanco", "santafe", "centro", "sur"] },
   { airport: "AIFA · Felipe Ángeles", code: "NLU", zones: ["polanco", "santafe", "centro"] },
-  { airport: "Aeropuerto Toluca", code: "TLC", zones: ["polanco", "santafe", "centro"] },
+  { airport: "Aeropuerto Toluca", airportEn: "Toluca Airport", code: "TLC", zones: ["polanco", "santafe", "centro"] },
 ];
 
 /**

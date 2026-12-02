@@ -20,6 +20,14 @@
  * Si algún día se llenan, las páginas los pintan solas —el código ya lo
  * contempla— pero es una decisión del dueño, no un olvido.
  */
+/**
+ * EL número oficial y único (decisión del dueño, 1 dic 2026): llamadas y
+ * WhatsApp. Todo lo demás —enlaces wa.me, tel:, JSON-LD, correos— se deriva
+ * de aquí. El +52 55 4130 1651 que aparecía en versiones viejas es el
+ * teléfono personal de una conductora (lib/choferes.ts) y no se publica.
+ */
+const TEL_DIGITOS = "525543582919";
+
 export const LEGAL = {
   /** Nombre comercial con el que se identifica al responsable. */
   responsable: "ELITE ROUTE MX",
@@ -42,16 +50,20 @@ export const LEGAL = {
   correoPrivacidad: "contabilidad@eliteroute.mx",
   correoComercial: "business@eliteroute.mx",
   whatsapp: "+52 55 4358 2919",
-  whatsappUrl: "https://wa.me/525543582919",
+  whatsappUrl: `https://wa.me/${TEL_DIGITOS}`,
+  /** Sólo dígitos, para armar enlaces wa.me con texto. */
+  whatsappDigitos: TEL_DIGITOS,
   /** Teléfono para llamadas: el mismo número que WhatsApp (decisión del dueño,
    *  1 dic 2026: un solo número oficial en todo el sitio). */
   telefono: "+52 55 4358 2919",
-  telefonoTel: "+525543582919",
+  telefonoTel: `+${TEL_DIGITOS}`,
+  /** Formato E.164 con guiones, el que usa schema.org en `telephone`. */
+  telefonoSchema: "+52-55-4358-2919",
 
   /** Fecha de la última revisión de los textos legales. */
-  actualizado: "7 de septiembre de 2026",
+  actualizado: "1 de diciembre de 2026",
   /** La misma fecha para la versión en inglés. */
-  updated: "September 7, 2026",
+  updated: "December 1, 2026",
 
   /**
    * Terceros que tratan datos del cliente. Cada uno está en el código:

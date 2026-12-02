@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import TarifasClient from "../../_components/TarifasClient";
 import { breadcrumbLd, pageMetadata } from "@/lib/seo";
 import { isLang, SITE, url } from "@/lib/i18n";
-import { rangoTarifas, tablasTarifas } from "@/lib/price-book";
+import { desdePorSentido, rangoTarifas, tablasTarifas } from "@/lib/price-book";
 import { RATES_FAQS } from "@/lib/rates-faqs";
 
 /**
@@ -22,7 +22,11 @@ export function generateStaticParams() {
 
 export async function generateMetadata() {
   // El "desde" del título sale de las mismas tablas que pinta la página.
-  return pageMetadata(LANG, "rates", { desde: "$" + rangoTarifas().low.toLocaleString("es-MX") });
+  const s = desdePorSentido();
+  return pageMetadata(LANG, "rates", {
+    desde: "$" + s.haciaAeropuerto.toLocaleString("es-MX"),
+    desdeAeropuerto: "$" + s.desdeAeropuerto.toLocaleString("es-MX"),
+  });
 }
 
 export default async function Page({ params }: { params: Promise<{ lang: string }> }) {

@@ -2,6 +2,16 @@ import LegalPage from "../../_components/LegalPage";
 import { pageMetadata } from "@/lib/seo";
 import { path } from "@/lib/i18n";
 import { LEGAL } from "@/lib/legal";
+import {
+  POLITICAS,
+  MIN_ADVANCE_HOURS,
+  URGENTE_HORAS,
+  RECARGO_URGENTE_PCT,
+  ESPERA_AEROPUERTO_MIN,
+  ESPERA_OTROS_MIN,
+  CANCELACION_HORAS,
+  CANCELACION_RETENCION_PCT,
+} from "@/lib/politicas";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -45,14 +55,12 @@ export default function TermsPage() {
       <p>
         By paying through the quote form you are requesting a private transfer
         with a chauffeur for a given date, time, pickup and destination.{" "}
-        <strong>The booking remains subject to final confirmation of availability</strong>{" "}
-        by {LEGAL.responsable}. We confirm by WhatsApp or email the same day. If
-        no vehicle is available, the full amount is refunded.
+        <strong>{POLITICAS.en.confirmacion}</strong> {POLITICAS.en.excepcion}
       </p>
 
       <h2>Minimum notice</h2>
       <p>
-        Transfers are booked at least <strong>3 hours in advance</strong>; under 6 hours a 20%
+        Transfers are booked at least <strong>{MIN_ADVANCE_HOURS} hours in advance</strong>; under {URGENTE_HORAS} hours a {RECARGO_URGENTE_PCT}%
         urgent-service fee applies. The
         quote form will not let you pick a closer time. For anything more
         immediate, message us on WhatsApp at{" "}
@@ -79,8 +87,8 @@ export default function TermsPage() {
         Pickups from any airport include{" "}
         <strong>parking and waiting time for flight delays</strong>. We track the
         flight and the chauffeur waits out the whole delay at no extra cost. For
-        that to work, give us your flight number when you confirm. Once you have
-        landed, the 60 courtesy minutes described below start running.
+        that to work, give us your flight number when you book. Once you have
+        landed, the {ESPERA_AEROPUERTO_MIN} courtesy minutes described below start running.
       </p>
 
       <h2>Luggage and passengers</h2>
@@ -100,15 +108,15 @@ export default function TermsPage() {
         quoting your booking reference.
       </p>
       <p>
-        <strong>Cancellations:</strong> more than 24 hours before pickup, we
-        refund what you paid <strong>minus 15%</strong>; within 24 hours, or in
+        <strong>Cancellations:</strong> more than {CANCELACION_HORAS} hours before pickup, we
+        refund what you paid <strong>minus {CANCELACION_RETENCION_PCT}%</strong>; within {CANCELACION_HORAS} hours, or in
         case of no-show, <strong>there is no refund</strong>. Bookings
-        confirmed less than 24 hours before pickup are subject to these terms
+        confirmed less than {CANCELACION_HORAS} hours before pickup are subject to these terms
         from the moment of confirmation.
       </p>
       <p>
-        <strong>No-show</strong> means, at the airport, 60 minutes after the
-        actual landing time; elsewhere, 30 minutes after the scheduled pickup
+        <strong>No-show</strong> means, at the airport, {ESPERA_AEROPUERTO_MIN} minutes after the
+        actual landing time; elsewhere, {ESPERA_OTROS_MIN} minutes after the scheduled pickup
         time. Before recording a service as a no-show we try to
         reach you through the channels you gave us when booking — phone,
         WhatsApp and

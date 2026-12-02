@@ -5,6 +5,7 @@ import { vehicles, CATEGORIES, DISPLAY_ORDER, type Category } from "@/lib/vehicl
 import { GOOGLE_PLACE_URL, GOOGLE_RATING, GOOGLE_REVIEW_COUNT, REVIEWS } from "@/lib/social-proof";
 import { LEGAL } from "@/lib/legal";
 import { DESPUES_DE_PAGAR } from "@/lib/booking-status";
+import { POLITICAS } from "@/lib/politicas";
 import { B2B_HORAS, B2B_SECTIONS, type TablasB2b } from "@/lib/rate-tables";
 import { HORAS_MIN_CATEGORIA, NOTA_TEMPORADA } from "@/lib/service-limits";
 import LangToggle from "./LangToggle";
@@ -19,7 +20,7 @@ import { path, type Lang } from "@/lib/i18n";
  * el servidor en los dos casos: no hay tablas escritas a mano.
  */
 
-const WHATSAPP_B2B = "https://wa.me/525543582919?text=Hola%2C+me+interesa+una+cuenta+corporativa+para+mi+empresa.";
+const WHATSAPP_B2B = `${LEGAL.whatsappUrl}?text=Hola%2C+me+interesa+una+cuenta+corporativa+para+mi+empresa.`;
 
 // Las rutas y sus distancias viven ahora en lib/rate-tables.ts, compartidas
 // con la página de servidor que calcula los precios: si estuvieran aquí,
@@ -115,7 +116,7 @@ const TX = {
     hourNote: "Mínimo 3 horas (SUV Lux, 5). Chofer a disposición durante las horas contratadas. IVA incluido.",
     hourRate: "Tarifa / hora c/IVA", h2: "3 horas", h4: "4 horas", h8: "8 horas",
     ratesFoot: "Todos los precios incluyen IVA · Recargo aeropuerto incluido (ingreso a zona de llegadas, espera y estacionamiento) · Distancias y tiempos estimados sujetos a tráfico",
-    cancelNote: "Cancelaciones: con más de 24 horas de anticipación se reembolsa lo pagado menos 15%; con menos de 24 horas o si el pasajero no se presenta, no hay reembolso. Se considera no presentado 60 minutos después del aterrizaje real en aeropuerto y 30 minutos en cualquier otro punto, tras intentar contactar al pasajero.",
+    cancelNote: `${POLITICAS.es.cancelacion} ${POLITICAS.es.noShow} Antes, intentamos contactar al pasajero.`,
     fleetNote: "Conoce las unidades que forman parte de nuestra operación. La reservación se realiza por categoría; marca, modelo y color se asignan según disponibilidad y requerimientos del servicio.",
     orEquivalent: "o equivalente",
     fleetMore: "Cuál elegir, y cuándo no",
@@ -204,7 +205,7 @@ const TX = {
     hourNote: "Three-hour minimum (five in the SUV Lux). The chauffeur stays at your disposal for the hours booked. VAT included.",
     hourRate: "Rate / hour incl. VAT", h2: "3 hours", h4: "4 hours", h8: "8 hours",
     ratesFoot: "All prices include VAT · Airport surcharge included (arrivals-hall pickup, waiting time and parking) · Distances and times are estimates subject to traffic",
-    cancelNote: "Cancellations: more than 24 hours before pickup, we refund what was paid minus 15%; within 24 hours or in case of no-show, no refund. A no-show is 60 minutes after the actual landing time at airports and 30 minutes anywhere else, after attempting to contact the passenger.",
+    cancelNote: `${POLITICAS.en.cancelacion} ${POLITICAS.en.noShow} Before that, we try to reach the passenger.`,
     fleetNote: "These are the vehicles in our operation. Bookings are made by category; make, model and colour are assigned according to availability and the requirements of the service.",
     orEquivalent: "or equivalent",
     fleetMore: "Which one to choose, and when not to",
@@ -525,7 +526,7 @@ export default function B2bClient({
           {AIRPORT_TABLES.map((section,si)=>(
             <div key={si} style={{marginBottom: si < 2 ? "48px" : 0}}>
               <div style={{display:"flex",alignItems:"baseline",gap:"12px",marginBottom:"6px"}}>
-                <span style={{color:"#fff",fontWeight:600,fontSize:"16px"}}>{section.airport}</span>
+                <span style={{color:"#fff",fontWeight:600,fontSize:"16px"}}>{lang === "en" ? section.airportEn ?? section.airport : section.airport}</span>
                 <span style={{color:"#C8A46B",fontSize:"11px",letterSpacing:"0.14em"}}>{section.code}</span>
               </div>
               <p style={{color:"#B4B4AF",fontSize:"12px",marginBottom:"16px"}}>{t.airportNotes[si]}</p>

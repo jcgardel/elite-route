@@ -6,7 +6,8 @@
  * de checkout la vuelven a pedir aquí antes de cobrar.
  */
 
-export type RouteDistance = { km: number; minutes: number };
+/** `origen` y `destino`: la dirección que resolvió Google, no la que escribió el cliente. */
+export type RouteDistance = { km: number; minutes: number; origen: string; destino: string };
 
 export class RouteLookupError extends Error {
   readonly status: string;
@@ -69,5 +70,7 @@ export async function lookupRouteDistance(
     // total cobrado coincida con el que se le mostró.
     km: Number((element.distance.value / 1000).toFixed(1)),
     minutes: Math.ceil(element.duration.value / 60),
+    origen: String(data.origin_addresses?.[0] ?? ""),
+    destino: String(data.destination_addresses?.[0] ?? ""),
   };
 }

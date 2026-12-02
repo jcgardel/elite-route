@@ -28,6 +28,7 @@ import {
   horasHastaServicio,
 } from "./booking-form";
 import { lookupRouteDistance } from "./distance";
+import { precioTraslado } from "./zona-centro";
 import { HORAS_MAX, HORAS_MIN } from "./rate-tables";
 import {
   CENTRO_CDMX,
@@ -192,10 +193,11 @@ export async function cotizar(body: Record<string, unknown>): Promise<Cotizacion
   // que aceptarlos del cliente permitiría cobrarse la tarifa mínima.
   // Por horas y por día no hay destino: se mide la recogida contra el
   // centro de la ciudad, porque el servicio sólo aplica dentro de la CDMX.
-  const { km, minutes } = await lookupRouteDistance(
+  const medida = await lookupRouteDistance(
     origin,
     serviceType === "route" ? destination : CENTRO_CDMX,
   );
+  const { km, minutes } = medida;
 
   if (serviceType !== "route" && !dentroDeZonaPorHoras(km)) {
     return fallo(
@@ -250,10 +252,9 @@ export async function cotizar(body: Record<string, unknown>): Promise<Cotizacion
   const price = conRecargoUrgente(precioConEscalade(precioEspecialSuv(precioConEvento(
     quiereRedondo
       ? precioRedondo(km, minutes, category, horasEspera, airportPickup)
-      : calculatePrice(
-          km, minutes, category, serviceType, rentalHours, airportPickup, haciaAeropuerto,
-          airportCodeOf(airportPickup ? origin : destination),
-        ),
+      : serviceType === "route"
+        ? precioTraslado(medida, category, airportPickup, haciaAeropuerto, airportCodeOf(airportPickup ? origin : destination))
+        : calculatePrice(km, minutes, category, serviceType, rentalHours, airportPickup),
     category,
     serviceDate,
     serviceType === "day" ? 10 : serviceType === "hour" ? rentalHours : undefined,

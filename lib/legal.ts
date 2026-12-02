@@ -61,9 +61,9 @@ export const LEGAL = {
   telefonoSchema: "+52-55-4358-2919",
 
   /** Fecha de la última revisión de los textos legales. */
-  actualizado: "1 de diciembre de 2026",
+  actualizado: "2 de diciembre de 2026",
   /** La misma fecha para la versión en inglés. */
-  updated: "December 1, 2026",
+  updated: "December 2, 2026",
 
   /**
    * Terceros que tratan datos del cliente. Cada uno está en el código:

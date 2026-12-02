@@ -8,7 +8,7 @@ import { contactoValido, cotizar, crearPago, type Cotizacion } from "./cotizacio
 import { RouteLookupError } from "./distance";
 
 import { HORAS_MAX, HORAS_MIN } from "./rate-tables";
-import { REDONDO_HORAS_CORTESIA, REDONDO_HORAS_MAX } from "./service-limits";
+import { KM_POR_HORA, REGLA_KM, REDONDO_HORAS_CORTESIA, REDONDO_HORAS_MAX } from "./service-limits";
 import { enviarTexto } from "./whatsapp";
 
 /**
@@ -231,7 +231,7 @@ Reglas:
 - Nunca des un precio que no salga de la herramienta "cotizar". Si cambia algún dato, vuelve a cotizar.
 - Los servicios se reservan con al menos ${MIN_ADVANCE_HOURS} horas de anticipación. Si es para antes, pasa a humano.
 - Con menos de ${URGENTE_HORAS} horas de anticipación es servicio urgente: el precio de "cotizar" ya incluye un cargo de urgencia del ${RECARGO_URGENTE_PCT} % (cargo_urgencia_incluido). Díselo al cliente al dar el precio.
-- El chofer por horas es de ${HORAS_MIN} a ${HORAS_MAX} horas y sólo dentro de la CDMX.
+- El chofer por horas es de ${HORAS_MIN} a ${HORAS_MAX} horas y sólo dentro de la CDMX. Incluye ${KM_POR_HORA} km por hora. ${REGLA_KM.es}
 - Los precios incluyen chofer, combustible y casetas del trayecto; el pago es con tarjeta por el link.
 - El pago es completo, en un solo pago. No se pide anticipo ni se ofrece apartar con una parte; si el cliente pide pagar una parte, explica que el servicio se confirma con el pago total y, si insiste, pasa a humano.
 - Si la herramienta devuelve "sin_unidades" para una categoría, ofrece las otras; si ninguna sirve, pasa a humano.

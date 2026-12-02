@@ -205,7 +205,7 @@ const TX = {
       ],
       [
         "¿Cabe todo mi equipaje?",
-        "Revisa la tabla de capacidades de arriba. En SUV Urban caben seis pasajeros con un máximo de cuatro maletas; en SUV Lux el máximo son seis maletas y, con equipaje completo, recomendamos cuatro pasajeros. Si dudas, escríbenos y te decimos qué categoría pedir.",
+        "Revisa la tabla de capacidades de arriba. En SUV Urban caben seis pasajeros con un máximo de cuatro maletas; en SUV Lux, seis pasajeros con un máximo de seis maletas. Si dudas, escríbenos y te decimos qué categoría pedir.",
       ],
     ] as ReadonlyArray<readonly [string, string]>,
 
@@ -328,7 +328,7 @@ const TX = {
       ],
       [
         "Will all my luggage fit?",
-        "Check the capacity table above. The SUV Urban takes six passengers with a maximum of four suitcases; the SUV Lux takes a maximum of six suitcases and, with full luggage, we recommend four passengers. If you are unsure, write to us and we will tell you which category to ask for.",
+        "Check the capacity table above. The SUV Urban takes six passengers with a maximum of four suitcases; the SUV Lux takes six passengers with a maximum of six suitcases. If you are unsure, write to us and we will tell you which category to ask for.",
       ],
       /*
         LAS CUATRO DE ABAJO SON PARA EL VIAJERO EXTRANJERO, y van sólo en

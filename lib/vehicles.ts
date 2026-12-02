@@ -63,24 +63,18 @@ export const FEATURED: readonly Category[] = ["executive", "suv"];
  * capacidad existía sólo como cadena ("1-3 pasajeros · 2 maletas"), así que
  * el cotizador no podía comprobar nada y alguien podía reservar un Sedan
  * Lite para cinco personas. El chofer se enteraba en la puerta.
- *
- * `maxConEquipaje` es el matiz de SUV Lux: caben seis personas,
- * pero no seis personas CON todas sus maletas. Es lo que ya decía `noteEs`,
- * ahora en un número que se puede comprobar.
  */
-export const CAPACIDAD: Record<Category, { pax: number; maletas: number; maxConEquipaje?: number }> = {
+export const CAPACIDAD: Record<Category, { pax: number; maletas: number }> = {
   sedan: { pax: 3, maletas: 2 }, // 2 dic 2026: el dueño la regresó a 3 (4 desde el 25 nov).
   executive: { pax: 3, maletas: 3 },
   // 2 dic 2026, el dueño: seis pasajeros y cuatro maletas SÍ caben a la vez.
   minivan: { pax: 6, maletas: 4 },
-  suv: { pax: 6, maletas: 6, maxConEquipaje: 4 },
+  suv: { pax: 6, maletas: 6 }, // 2 dic 2026, el dueño: los dos máximos caben a la vez.
 };
 
 const cap = (c: Category) => `1-${CAPACIDAD[c].pax} passengers · ${CAPACIDAD[c].maletas} bags`;
 const capEs = (c: Category) => `1-${CAPACIDAD[c].pax} pasajeros · ${CAPACIDAD[c].maletas} maletas`;
 
-const nota = (c: Category) => `recommended ${CAPACIDAD[c].maxConEquipaje} passengers with full luggage`;
-const notaEs = (c: Category) => `recomendado ${CAPACIDAD[c].maxConEquipaje} pasajeros con equipaje completo`;
 
 export const vehicles: Record<
   Category,
@@ -121,8 +115,6 @@ export const vehicles: Record<
     name: "SUV Lux",
     cap: cap("suv"),
     capEs: capEs("suv"),
-    note: nota("suv"),
-    noteEs: notaEs("suv"),
     // 16 nov 2026: dos unidades propias. La Escalade se puede garantizar (+20 %).
     tag: "Suburban High Country · Cadillac Escalade 2027",
   },

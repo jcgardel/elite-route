@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { getMapsLimiter, getIp } from "@/lib/rate-limit";
 import { lookupRouteDistance, RouteLookupError } from "@/lib/distance";
-import { calculatePrice, precioHoraExtraRedondo, precioRedondo } from "@/lib/booking";
+import { precioHoraExtraRedondo, precioRedondo } from "@/lib/booking";
+import { precioTraslado } from "@/lib/zona-centro";
 import { CATEGORIES, airportCodeOf, isAirportAddress } from "@/lib/vehicles";
 import { admiteRedondo, REDONDO_HORAS_CORTESIA } from "@/lib/service-limits";
 import type { PrecioPorCategoria, TablasRedondo } from "@/lib/rate-tables";
@@ -38,7 +39,8 @@ export async function POST(req: Request) {
       );
     }
 
-    const { km, minutes } = await lookupRouteDistance(String(origin), String(destination));
+    const medida = await lookupRouteDistance(String(origin), String(destination));
+    const { km, minutes } = medida;
 
     // La misma regla que /api/checkout, letra por letra. El texto del origen
     // no basta: cuando el cliente elige el AICM en el desplegable de Google,
@@ -61,7 +63,7 @@ export async function POST(req: Request) {
     const aeropuerto = airportCodeOf(String(airport ? origin : destination));
 
     const prices = Object.fromEntries(
-      CATEGORIES.map((c) => [c, calculatePrice(km, minutes, c, "route", 0, airport, hacia, aeropuerto)]),
+      CATEGORIES.map((c) => [c, precioTraslado(medida, c, airport, hacia, aeropuerto)]),
     );
 
     // El viaje redondo sólo existe en las foráneas, y quien lo decide es la

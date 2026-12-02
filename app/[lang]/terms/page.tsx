@@ -1,3 +1,4 @@
+import { REGLA_KM } from "@/lib/service-limits";
 import LegalPage from "../../_components/LegalPage";
 import { pageMetadata } from "@/lib/seo";
 import { path } from "@/lib/i18n";
@@ -79,7 +80,7 @@ export default function TermsPage() {
         <li>Payment is made <strong>in full, in a single payment</strong> by card through Stripe, with no fee to you. Bookings are not held with a deposit.</li>
         <li>There are no surcharges for traffic, for night hours, or for tolls within the quoted route.</li>
         <li>Route changes during the service, extra waiting requested on the spot, and stops that were not quoted are agreed and charged separately.</li>
-        <li>On hourly and daily services, the included mileage is shown in the quote form before you pay.</li>
+        <li>On hourly and daily services, the included mileage is shown in the quote form before you pay. {REGLA_KM.en}</li>
       </ul>
 
       <h2>Airport pickups</h2>

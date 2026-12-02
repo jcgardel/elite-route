@@ -86,7 +86,7 @@ const TX = {
     factModelValue: "Última generación",
     factModelLabel: "Suburban High Country y Cadillac Escalade 2027, unidades propias",
     factCapValue: `Hasta ${CAPACIDAD.suv.pax} pasajeros`,
-    factCapLabel: "6 maletas; con equipaje completo, recomendado para 4",
+    factCapLabel: `y ${CAPACIDAD.suv.maletas} maletas`,
     factPriceValue: "Precio publicado",
     factPriceLabel: "fijo, por vehículo y con IVA, antes de dar tu tarjeta",
 
@@ -119,7 +119,7 @@ const TX = {
     whenTitle: "Cuándo conviene la SUV Lux",
     when: [
       "Llegadas de ejecutivos, clientes o invitados que quieres recibir bien desde la terminal.",
-      "Familias o grupos de hasta 4 con equipaje completo, o hasta 6 con equipaje ligero.",
+      `Familias o grupos de hasta ${CAPACIDAD.suv.pax} personas con hasta ${CAPACIDAD.suv.maletas} maletas.`,
       "Bodas, eventos, conciertos y cenas: el chofer espera y la camioneta se queda contigo con el servicio por horas.",
       "Viajes a Valle de Bravo, Querétaro, San Miguel o Puebla con más espacio y comodidad.",
       "Un día en Teotihuacán y la Basílica en familia o con invitados, con el chofer esperando mientras recorren la zona.",
@@ -141,7 +141,7 @@ const TX = {
       ],
       [
         "¿Cuántas personas y maletas caben?",
-        `Hasta ${CAPACIDAD.suv.pax} pasajeros y ${CAPACIDAD.suv.maletas} maletas. Si todos llevan equipaje completo, recomendamos un máximo de ${CAPACIDAD.suv.maxConEquipaje} pasajeros.`,
+        `Hasta ${CAPACIDAD.suv.pax} pasajeros y ${CAPACIDAD.suv.maletas} maletas.`,
       ],
       [
         "¿El precio cambia por tráfico o por la hora?",
@@ -189,7 +189,7 @@ const TX = {
     factModelValue: "Latest generation",
     factModelLabel: "Suburban High Country and Cadillac Escalade 2027, our own vehicles",
     factCapValue: `Up to ${CAPACIDAD.suv.pax} passengers`,
-    factCapLabel: "6 bags; with full luggage, recommended for 4",
+    factCapLabel: `and ${CAPACIDAD.suv.maletas} bags`,
     factPriceValue: "Published price",
     factPriceLabel: "fixed, per vehicle and VAT included, before you enter your card",
 
@@ -222,7 +222,7 @@ const TX = {
     whenTitle: "When the SUV Lux makes sense",
     when: [
       "Arrivals of executives, clients or guests you want to welcome properly at the terminal.",
-      "Families or groups of up to 4 with full luggage, or up to 6 travelling light.",
+      `Families or groups of up to ${CAPACIDAD.suv.pax} people with up to ${CAPACIDAD.suv.maletas} bags.`,
       "Weddings, events, concerts and dinners: with hourly service the chauffeur waits and the SUV stays with you.",
       "Trips to Valle de Bravo, Querétaro, San Miguel or Puebla with more room and comfort.",
       "A day at Teotihuacán and the Basilica with family or guests, the chauffeur waiting while you explore.",
@@ -244,7 +244,7 @@ const TX = {
       ],
       [
         "How many people and bags fit?",
-        `Up to ${CAPACIDAD.suv.pax} passengers and ${CAPACIDAD.suv.maletas} bags. If everyone has full luggage, we recommend a maximum of ${CAPACIDAD.suv.maxConEquipaje} passengers.`,
+        `Up to ${CAPACIDAD.suv.pax} passengers and ${CAPACIDAD.suv.maletas} bags.`,
       ],
       [
         "Does the price change with traffic or time of day?",

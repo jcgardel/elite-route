@@ -1,6 +1,6 @@
 "use client";
 
-import { MIN_ADVANCE_HOURS, URGENTE_HORAS, RECARGO_URGENTE_PCT } from "@/lib/politicas";
+import { MIN_ADVANCE_HOURS, URGENTE_HORAS, RECARGO_URGENTE_PCT, ESPERA_AEROPUERTO_MIN } from "@/lib/politicas";
 import Link from "next/link";
 import { vehicles, CATEGORIES, type Category } from "@/lib/vehicles";
 import {
@@ -63,7 +63,7 @@ const TX = {
     fromLabel: "Salida desde aeropuerto",
     fromTitle: "Traslado desde AICM, AIFA y Toluca",
     fromCopy:
-      "Incluye monitoreo de vuelo, espera por retrasos y cargo de estacionamiento. Tu chofer espera sin costo adicional todo lo que el vuelo se retrase, y 60 minutos más desde que aterrizas.",
+      `Incluye monitoreo de vuelo, espera por retrasos y cargo de estacionamiento. Tu chofer espera sin costo adicional todo lo que el vuelo se retrase, y ${ESPERA_AEROPUERTO_MIN} minutos más desde que aterrizas.`,
     fromNote: ["✈️ Espera incluida:", " Monitoreamos tu vuelo en tiempo real. Si llega tarde, tu chofer espera sin costo extra."],
     toLabel: "Traslado hacia aeropuerto",
     toTitle: "CDMX → AICM, AIFA y Toluca",
@@ -146,7 +146,7 @@ const TX = {
     fromLabel: "Airport pickup",
     fromTitle: "Transfers from AICM, AIFA and Toluca",
     fromCopy:
-      "Includes flight tracking, waiting time for delays and the parking charge. Your chauffeur waits out the whole delay at no extra cost, plus 60 minutes from the moment you land.",
+      `Includes flight tracking, waiting time for delays and the parking charge. Your chauffeur waits out the whole delay at no extra cost, plus ${ESPERA_AEROPUERTO_MIN} minutes from the moment you land.`,
     fromNote: ["✈️ Waiting included:", " We track your flight in real time. If it lands late, your chauffeur waits at no extra charge."],
     toLabel: "Transfer to the airport",
     toTitle: "Mexico City → AICM, AIFA and Toluca",
@@ -545,7 +545,7 @@ export default function TarifasClient({
 
 
       <a
-        href={`${LEGAL.whatsappUrl}?text=Hola%2C+quisiera+cotizar+un+traslado.`}
+        href={`${LEGAL.whatsappUrl}?text=${encodeURIComponent(lang === "es" ? "Hola, quisiera cotizar un traslado." : "Hello, I would like to get a quote.")}`}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="WhatsApp"

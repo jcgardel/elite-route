@@ -27,6 +27,8 @@
  * teléfono personal de una conductora (lib/choferes.ts) y no se publica.
  */
 const TEL_DIGITOS = "525543582919";
+const [PAIS, LADA, T1, T2] = [TEL_DIGITOS.slice(0, 2), TEL_DIGITOS.slice(2, 4), TEL_DIGITOS.slice(4, 8), TEL_DIGITOS.slice(8)];
+const TEL_VISIBLE = `+${PAIS} ${LADA} ${T1} ${T2}`;
 
 export const LEGAL = {
   /** Nombre comercial con el que se identifica al responsable. */
@@ -49,16 +51,16 @@ export const LEGAL = {
   sitio: "eliteroute.mx",
   correoPrivacidad: "contabilidad@eliteroute.mx",
   correoComercial: "business@eliteroute.mx",
-  whatsapp: "+52 55 4358 2919",
+  whatsapp: TEL_VISIBLE,
   whatsappUrl: `https://wa.me/${TEL_DIGITOS}`,
   /** Sólo dígitos, para armar enlaces wa.me con texto. */
   whatsappDigitos: TEL_DIGITOS,
   /** Teléfono para llamadas: el mismo número que WhatsApp (decisión del dueño,
    *  1 dic 2026: un solo número oficial en todo el sitio). */
-  telefono: "+52 55 4358 2919",
+  telefono: TEL_VISIBLE,
   telefonoTel: `+${TEL_DIGITOS}`,
   /** Formato E.164 con guiones, el que usa schema.org en `telephone`. */
-  telefonoSchema: "+52-55-4358-2919",
+  telefonoSchema: `+${PAIS}-${LADA}-${T1}-${T2}`,
 
   /** Fecha de la última revisión de los textos legales. */
   actualizado: "2 de diciembre de 2026",

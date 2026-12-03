@@ -1,3 +1,4 @@
+import { ESPERA_AEROPUERTO_MIN } from "@/lib/politicas";
 import Link from "next/link";
 import BrandMark from "./BrandMark";
 import LangToggle from "./LangToggle";
@@ -39,7 +40,7 @@ const TX = {
     howTitle: "Cómo trabajamos",
     how: [
       ["Precio fijo antes de reservar", "El cotizador te da el precio final con IVA antes de pedirte cualquier dato de pago. Lo que ves es lo que pagas."],
-      ["Seguimiento de tu vuelo", "Monitoreamos tu llegada y el chofer te espera hasta 60 minutos desde el aterrizaje real, sin costo."],
+      ["Seguimiento de tu vuelo", `Monitoreamos tu llegada y el chofer te espera hasta ${ESPERA_AEROPUERTO_MIN} minutos desde el aterrizaje real, sin costo.`],
       ["Vehículos asegurados con GPS", "Todas las unidades tienen seguro vigente y monitoreo GPS las 24 horas."],
       ["Conductores profesionales", "Choferes capacitados y con trato ejecutivo; en Executive y SUV Lux, chofer bilingüe."],
       ["Atención directa", "Hablas con nosotros por WhatsApp y recibes los datos de tu chofer y tu unidad antes del servicio."],
@@ -74,7 +75,7 @@ const TX = {
     howTitle: "How we work",
     how: [
       ["A fixed price before you book", "The quote form shows the final price, VAT included, before asking for any payment details. What you see is what you pay."],
-      ["Flight tracking", "We track your arrival and the chauffeur waits up to 60 minutes from actual landing, free of charge."],
+      ["Flight tracking", `We track your arrival and the chauffeur waits up to ${ESPERA_AEROPUERTO_MIN} minutes from actual landing, free of charge.`],
       ["Insured, GPS-tracked vehicles", "Every vehicle carries current insurance and 24-hour GPS monitoring."],
       ["Professional chauffeurs", "Trained chauffeurs used to executive travel; bilingual in the Executive and SUV Lux categories."],
       ["Direct attention", "You talk to us on WhatsApp and receive your chauffeur's and vehicle's details before the service."],

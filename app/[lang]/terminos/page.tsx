@@ -3,16 +3,7 @@ import LegalPage from "../../_components/LegalPage";
 import { pageMetadata } from "@/lib/seo";
 import { path } from "@/lib/i18n";
 import { LEGAL } from "@/lib/legal";
-import {
-  POLITICAS,
-  MIN_ADVANCE_HOURS,
-  URGENTE_HORAS,
-  RECARGO_URGENTE_PCT,
-  ESPERA_AEROPUERTO_MIN,
-  ESPERA_OTROS_MIN,
-  CANCELACION_HORAS,
-  CANCELACION_RETENCION_PCT,
-} from "@/lib/politicas";
+import { POLITICAS, MIN_ADVANCE_HOURS, URGENTE_HORAS, RECARGO_URGENTE_PCT, ESPERA_AEROPUERTO_MIN, ESPERA_OTROS_MIN, CANCELACION_HORAS, CANCELACION_RETENCION_PCT, ESPERA_ADICIONAL } from "@/lib/politicas";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -88,7 +79,7 @@ export default function TerminosPage() {
         Monitoreamos el vuelo y el chofer espera sin costo adicional todo lo
         que el vuelo se retrase. Para que funcione, danos tu número de vuelo al
         reservar. Una vez que aterrizas empiezan a correr los {ESPERA_AEROPUERTO_MIN} minutos de
-        cortesía descritos abajo.
+        cortesía descritos abajo. {ESPERA_ADICIONAL.es}
       </p>
 
       <h2>Equipaje y pasajeros</h2>

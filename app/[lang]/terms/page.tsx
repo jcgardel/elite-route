@@ -3,16 +3,7 @@ import LegalPage from "../../_components/LegalPage";
 import { pageMetadata } from "@/lib/seo";
 import { path } from "@/lib/i18n";
 import { LEGAL } from "@/lib/legal";
-import {
-  POLITICAS,
-  MIN_ADVANCE_HOURS,
-  URGENTE_HORAS,
-  RECARGO_URGENTE_PCT,
-  ESPERA_AEROPUERTO_MIN,
-  ESPERA_OTROS_MIN,
-  CANCELACION_HORAS,
-  CANCELACION_RETENCION_PCT,
-} from "@/lib/politicas";
+import { POLITICAS, MIN_ADVANCE_HOURS, URGENTE_HORAS, RECARGO_URGENTE_PCT, ESPERA_AEROPUERTO_MIN, ESPERA_OTROS_MIN, CANCELACION_HORAS, CANCELACION_RETENCION_PCT, ESPERA_ADICIONAL } from "@/lib/politicas";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -89,7 +80,7 @@ export default function TermsPage() {
         <strong>parking and waiting time for flight delays</strong>. We track the
         flight and the chauffeur waits out the whole delay at no extra cost. For
         that to work, give us your flight number when you book. Once you have
-        landed, the {ESPERA_AEROPUERTO_MIN} courtesy minutes described below start running.
+        landed, the {ESPERA_AEROPUERTO_MIN} courtesy minutes described below start running. {ESPERA_ADICIONAL.en}
       </p>
 
       <h2>Luggage and passengers</h2>

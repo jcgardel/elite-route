@@ -3,6 +3,7 @@ import { isValidPhoneNumber } from "libphonenumber-js/min";
 import { registrarSolicitudWhatsapp } from "@/lib/reservas";
 import { getWhatsappLimiter, getIp } from "@/lib/rate-limit";
 import { CATEGORIES, type Category, type ServiceType } from "@/lib/booking";
+import { cabeEn } from "@/lib/vehicles";
 import { NOTAS_MAX, VUELO_MAX } from "@/lib/booking-form";
 
 const serviceTypes: ServiceType[] = ["route", "hour", "day"];
@@ -38,6 +39,12 @@ export async function POST(req: Request) {
   const serviceType = body.serviceType as ServiceType;
   const category = body.category as Category;
   if (!name || !phone || !isValidPhoneNumber(phone) || !serviceTypes.includes(serviceType) || !CATEGORIES.includes(category)) {
+    return new NextResponse(null, { status: 400 });
+  }
+
+  // Lo que no cabe no se guarda. Sin los dos datos (una pestaña abierta desde
+  // antes) sí: es seguimiento, no un cobro.
+  if (num(body.pasajeros) && num(body.maletas) && !cabeEn(category, Number(body.pasajeros), Number(body.maletas))) {
     return new NextResponse(null, { status: 400 });
   }
 

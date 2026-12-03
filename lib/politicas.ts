@@ -35,6 +35,22 @@ export const CANCELACION_HORAS = 24;
 /** Lo que se retiene al cancelar a tiempo, en porcentaje. */
 export const CANCELACION_RETENCION_PCT = 15;
 
+const horasEspera = ESPERA_AEROPUERTO_MIN / 60;
+/** La misma cortesía de aeropuerto dicha en horas, para titulares. */
+export const ESPERA_AEROPUERTO_TXT = {
+  es: horasEspera === 1 ? "1 hora" : `${ESPERA_AEROPUERTO_MIN} minutos`,
+  en: horasEspera === 1 ? "1 hour" : `${ESPERA_AEROPUERTO_MIN} minutes`,
+} as const;
+
+/**
+ * LA ESPERA ADICIONAL, una sola redacción para términos, FAQ, cotizador y
+ * agente. No hay tarifa publicada por minuto: se acuerda antes de cobrar.
+ */
+export const ESPERA_ADICIONAL = {
+  es: "Si pides más espera que la incluida, se acuerda contigo y se cobra aparte; te avisamos antes de cobrar.",
+  en: "If you ask for more waiting than is included, it is agreed with you and charged separately; we tell you before charging.",
+} as const;
+
 export const POLITICAS = {
   es: {
     espera: `Espera incluida: ${ESPERA_AEROPUERTO_MIN} min en aeropuerto desde el aterrizaje real; ${ESPERA_OTROS_MIN} min en cualquier otro punto.`,

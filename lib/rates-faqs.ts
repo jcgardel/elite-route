@@ -22,6 +22,7 @@ import { LEGAL } from "./legal";
 import {
   ESPERA_AEROPUERTO_MIN,
   ESPERA_OTROS_MIN,
+  ESPERA_ADICIONAL,
   MIN_ADVANCE_HOURS,
   URGENTE_HORAS,
   RECARGO_URGENTE_PCT,
@@ -34,7 +35,7 @@ export const RATES_FAQS: Record<Lang, Array<[string, string]>> = {
   es: [
     [`¿Los precios incluyen IVA?`, `Sí. Todos los precios que ves en esta página y en el cotizador incluyen IVA (16%). No hay cargos ocultos ni sorpresas al final del servicio.`],
     [`¿Por qué los traslados desde el aeropuerto cuestan más que hacia el aeropuerto?`, `Los traslados de salida desde cualquier aeropuerto incluyen un cargo por estacionamiento y tiempo de espera por posibles retrasos de vuelo. Monitoreamos tu vuelo en tiempo real y el chofer ajusta su hora de llegada sin cobrar extra.`],
-    [`¿Qué pasa si mi vuelo se retrasa?`, `Nada mientras el vuelo siga en el aire: monitoreamos tu número de vuelo en tiempo real y el chofer ajusta su hora sin cobrar extra, por largo que sea el retraso. El cargo por espera ya está incluido en la tarifa de salida desde aeropuerto. Ya en tierra, tienes ${ESPERA_AEROPUERTO_MIN} minutos de cortesía desde la hora real de aterrizaje para encontrarte con tu chofer.`],
+    [`¿Qué pasa si mi vuelo se retrasa?`, `Nada mientras el vuelo siga en el aire: monitoreamos tu número de vuelo en tiempo real y el chofer ajusta su hora sin cobrar extra, por largo que sea el retraso. El cargo por espera ya está incluido en la tarifa de salida desde aeropuerto. Ya en tierra, tienes ${ESPERA_AEROPUERTO_MIN} minutos de cortesía desde la hora real de aterrizaje para encontrarte con tu chofer. ${ESPERA_ADICIONAL.es}`],
     [`¿Puedo pagar con tarjeta de crédito o débito?`, `Sí. Aceptamos todas las tarjetas de crédito y débito mediante pago seguro con Stripe, en un solo pago completo al reservar. También puedes coordinar tu reserva por WhatsApp.`],
     [`¿Emiten factura?`, `Sí. Emitimos factura CFDI para todos los servicios. Escríbenos a ${LEGAL.correoPrivacidad} con tus datos fiscales.`],
     [`¿Cuánto tiempo de anticipación necesito para reservar?`, `Se requiere un mínimo de ${MIN_ADVANCE_HOURS} horas de anticipación; con menos de ${URGENTE_HORAS} horas aplica un cargo de urgencia del ${RECARGO_URGENTE_PCT}%. Para servicios en horario de madrugada o rutas foráneas, lo ideal es reservar con 24 horas de antelación.`],
@@ -46,7 +47,7 @@ export const RATES_FAQS: Record<Lang, Array<[string, string]>> = {
   en: [
     [`Do the prices include VAT?`, `Yes. Every price on this page and in the quote form includes 16% VAT. There are no hidden charges and no surprises at the end of the ride.`],
     [`Why do transfers from the airport cost more than transfers to it?`, `Pickups at any airport include a parking charge and waiting time for possible flight delays. We track your flight in real time and the chauffeur adjusts their arrival at no extra cost.`],
-    [`What happens if my flight is delayed?`, `Nothing while the flight is in the air: we track your flight number in real time and the chauffeur adjusts their timing at no extra cost, however long the delay. The waiting charge is already included in the airport pickup fare. Once you are on the ground you have ${ESPERA_AEROPUERTO_MIN} courtesy minutes from the actual landing time to meet your chauffeur.`],
+    [`What happens if my flight is delayed?`, `Nothing while the flight is in the air: we track your flight number in real time and the chauffeur adjusts their timing at no extra cost, however long the delay. The waiting charge is already included in the airport pickup fare. Once you are on the ground you have ${ESPERA_AEROPUERTO_MIN} courtesy minutes from the actual landing time to meet your chauffeur. ${ESPERA_ADICIONAL.en}`],
     [`Can I pay by credit or debit card?`, `Yes. We accept every credit and debit card through secure payment with Stripe, in a single full payment when you book. You can also arrange your booking over WhatsApp.`],
     [`Do you issue invoices?`, `Yes. We issue Mexican CFDI invoices for every service. Write to ${LEGAL.correoPrivacidad} with your tax details.`],
     [`How far in advance do I need to book?`, `A minimum of ${MIN_ADVANCE_HOURS} hours' notice is required; under ${URGENTE_HORAS} hours a ${RECARGO_URGENTE_PCT}% urgent-service fee applies. For early-morning services or out-of-town routes, 24 hours ahead is ideal.`],

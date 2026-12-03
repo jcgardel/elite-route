@@ -26,7 +26,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Datos de contacto inválidos" }, { status: 400 });
     }
 
-    const cot = await cotizar(body);
+    const cot = await cotizar(body, { exigirCapacidad: true });
     if (!cot.ok) {
       const { ok: _ok, status, ...resto } = cot;
       void _ok;

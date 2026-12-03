@@ -72,6 +72,14 @@ export const CAPACIDAD: Record<Category, { pax: number; maletas: number }> = {
   suv: { pax: 6, maletas: 6 }, // 2 dic 2026, el dueño: los dos máximos caben a la vez.
 };
 
+/** ¿Caben a la vez? La usan el cotizador, /api/checkout, /api/solicitud-whatsapp y el agente. */
+export function cabeEn(c: Category, pax: number, maletas: number): boolean {
+  return (
+    Number.isInteger(pax) && pax >= 1 && pax <= CAPACIDAD[c].pax &&
+    Number.isInteger(maletas) && maletas >= 0 && maletas <= CAPACIDAD[c].maletas
+  );
+}
+
 const cap = (c: Category) => `1-${CAPACIDAD[c].pax} passengers · ${CAPACIDAD[c].maletas} bags`;
 const capEs = (c: Category) => `1-${CAPACIDAD[c].pax} pasajeros · ${CAPACIDAD[c].maletas} maletas`;
 

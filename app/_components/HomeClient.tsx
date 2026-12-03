@@ -306,7 +306,7 @@ const TX = {
     rtHours: "hours",
     rtIncluded: (h: number) => `${h} hours included`,
     rtExtra: (n: number, money: string) =>
-      `${n} extra ${n === 1 ? "hour" : "hours"} · ${money} each`,
+      `${n} extra ${n === 1 ? "hour" : "hours"} · ${money}${n === 1 ? "" : " total"}`,
     rtMax: (h: number) => `Need more than ${h} hours? Write to us and we quote it for you.`,
     rtDecrease: "Less waiting time",
     rtIncrease: "More waiting time",
@@ -504,7 +504,7 @@ const TX = {
     rtHours: "horas",
     rtIncluded: (h: number) => `${h} horas incluidas`,
     rtExtra: (n: number, money: string) =>
-      `${n} ${n === 1 ? "hora extra" : "horas extra"} · ${money} cada una`,
+      `${n} ${n === 1 ? "hora extra" : "horas extra"} · ${money}${n === 1 ? "" : " en total"}`,
     rtMax: (h: number) => `¿Necesitas más de ${h} horas? Escríbenos y te lo cotizamos.`,
     rtDecrease: "Menos horas de espera",
     rtIncrease: "Más horas de espera",
@@ -1484,11 +1484,11 @@ export default function HomeClient({
   const urgente = horasAntes < URGENTE_HORAS;
 
   /** Precio con la tarifa de evento aplicada según la fecha. */
-  function priceFor(cat: Category) {
+  function priceFor(cat: Category, base = precioBase(cat)) {
     const horas = serviceType === "day" ? 10 : serviceType === "hour" ? horasPara(cat) : undefined;
     return conRecargoUrgente(
       precioConEscalade(precioEspecialSuv(
-        precioConEvento(precioBase(cat), cat, serviceDate, horas, origin, serviceTime),
+        precioConEvento(base, cat, serviceDate, horas, origin, serviceTime),
         cat, serviceDate, serviceType === "route", serviceTime,
       ), cat, escalade),
       horasAntes,
@@ -1505,6 +1505,14 @@ export default function HomeClient({
     return routePrices?.[cat] ?? 0;
   }
   const price = priceFor(category);
+  /**
+   * Lo que suman las horas extra del redondo, YA con los recargos de la fecha
+   * y de urgencia: la resta de los dos totales, no la tarifa suelta. La tarifa
+   * suelta anunciaba menos de lo que se cobraba (2 dic 2026).
+   */
+  const importeHorasExtra = redondoActivo && redondoTabla
+    ? price - priceFor(category, redondoTabla.base[category] ?? 0)
+    : 0;
 
   /**
    * Cómo se llama el servicio en el resumen y en el mensaje de WhatsApp.
@@ -2177,7 +2185,7 @@ export default function HomeClient({
                             ? t.rtIncluded(REDONDO_HORAS_CORTESIA)
                             : t.rtExtra(
                                 horasEspera - REDONDO_HORAS_CORTESIA,
-                                `$${(redondoTabla.horaExtra[category] ?? 0).toLocaleString("es-MX")}`,
+                                `$${importeHorasExtra.toLocaleString("es-MX")}`,
                               )}
                         </div>
                       </div>

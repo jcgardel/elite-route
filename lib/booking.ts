@@ -27,7 +27,7 @@
 import "server-only";
 
 import { type AirportCode, type Category } from "./vehicles";
-import { REDONDO_HORAS_CORTESIA, REDONDO_HORAS_MAX } from "./service-limits";
+import { REDONDO_HORAS_CORTESIA, REDONDO_HORAS_MAX, redondeoComercial } from "./service-limits";
 
 export {
   type AirportCode,
@@ -179,6 +179,9 @@ export const MINIMO_DESDE_AEROPUERTO: Partial<Record<Category, number>> = {
   // destino a menos de unos 13 km—, que es donde la fórmula caía a $1,160
   // por el mínimo de la categoría. El resto de rutas ya está por encima.
   executive: 1300,
+  // Sedan Lite, auditoría tarifaria del 4 dic 2026: recoger en terminal no
+  // baja de $950. Dejaba 17 % de margen a $936 (el afiliado cobra ~55 %).
+  sedan: 950,
 };
 // SUV Lux: $1,950 desde el 29 nov 2026 (antes 2300; 2150 antes del 10 nov), igual al mínimo de traslado.
 export const MINIMO_HACIA_AEROPUERTO: Partial<Record<Category, number>> = { suv: 1950 };
@@ -235,26 +238,45 @@ const SUV_LUX_AEROPUERTO: Record<AirportCode, ReadonlyArray<readonly [number, nu
     // del 16 nov), para que la brecha de cada zona salga de la propia tabla.
     [8.5, 2300, 1950], // Centro / Roma / Condesa (antes 2500 / 2300)
     [17.8, 2650, 2450], // Polanco / Lomas
+    // 4 dic 2026 (auditoría tarifaria): Del Valle e Insurgentes Sur a
+    // $2,750. Sin estos dos puntos la zona "sur" del B2B (20.6 km) salía
+    // en $2,850 y Del Valle (19.1 km) en $2,750.
+    [19.1, 2750, 2550], // Del Valle
+    [20.6, 2750, 2550], // Insurgentes Sur
     [27.1, 3250, 3050], // Satélite / Naucalpan
     [28.2, 3350, 3150], // Santa Fe / Interlomas
   ],
+  // 4 dic 2026 (auditoría tarifaria, a prueba 30 días): toda la ciudad
+  // hasta el Ángel a $4,950 (antes Polanco $5,150 y Ángel $5,250) y Santa
+  // Fe a $5,450 (antes $5,650).
   NLU: [
     [41.8, 4950, 4750], // Centro / Roma / Condesa
-    [51.1, 5150, 4950], // Polanco / Lomas
-    [66.1, 5650, 5450], // Santa Fe / Interlomas
+    [51.1, 4950, 4750], // Polanco / Lomas
+    [53.7, 4950, 4750], // Ángel (la "CDMX" de /tarifas)
+    [66.1, 5450, 5250], // Santa Fe / Interlomas
   ],
+  // 4 dic 2026 (auditoría tarifaria): el Ángel a $4,950 (antes $5,000).
   TLC: [
     [43.1, 4750, 4550], // Santa Fe
     [54.1, 4950, 4750], // Polanco / Lomas
+    [55.6, 4950, 4750], // Ángel (la "CDMX" de /tarifas)
     [63.3, 5250, 5050], // Centro / Roma / Condesa
   ],
 };
 
+/**
+ * Arranque de la tabla de AIFA y Toluca: los mínimos previos al 29 nov 2026.
+ * La baja de mínimos de ese día fue sólo para el AICM y la ciudad. En la
+ * práctica no muerde —el primer punto de esas tablas está a 41.8 km—.
+ */
+const MINIMO_SUV_LUX_AIFA_TOLUCA = { desde: 2500, hacia: 2300 } as const;
+
 function tarifaZonaSuvLux(km: number, aeropuerto: AirportCode, hacia: boolean): number {
   const col = hacia ? 2 : 1;
-  // AIFA y Toluca arrancan en los mínimos previos al 29 nov 2026 (2500 / 2300):
-  // la baja de mínimos de ese día es sólo para el AICM y la ciudad.
-  const cero = aeropuerto === "MEX" ? [MINIMO_DESDE_AEROPUERTO.suv!, MINIMO_HACIA_AEROPUERTO.suv!] : [2500, 2300];
+  const cero =
+    aeropuerto === "MEX"
+      ? [MINIMO_DESDE_AEROPUERTO.suv!, MINIMO_HACIA_AEROPUERTO.suv!]
+      : [MINIMO_SUV_LUX_AIFA_TOLUCA.desde, MINIMO_SUV_LUX_AIFA_TOLUCA.hacia];
   const puntos: ReadonlyArray<readonly [number, number, number]> = [
     [0, cero[0], cero[1]],
     ...SUV_LUX_AEROPUERTO[aeropuerto],
@@ -268,12 +290,30 @@ function tarifaZonaSuvLux(km: number, aeropuerto: AirportCode, hacia: boolean): 
 }
 
 /**
- * PRECIO POR HORA CON IVA, para las categorías que lo tienen fijo. Decisión
- * del dueño: SUV Lux a $1,250 la hora desde el 8 nov 2026 (antes $1,050;
- * mínimo 5 h $6,250 · 10 h $12,500). Sólo mueve el servicio por horas y por día; la fórmula de los
- * traslados y la hora de espera del redondo siguen saliendo de `tariffs`.
+ * ESCALA POR HORAS DE SUV LUX, con IVA. Auditoría tarifaria del 4 dic 2026,
+ * aprobada por el dueño: el mínimo baja de 5 a 3 horas y el precio por hora
+ * baja conforme crece el bloque, para empujar jornadas largas (por hora de
+ * unidad, un bloque de 6–10 h deja más que una recogida corta en el AICM).
+ *
+ * Antes: $1,250 la hora parejo, desde el 8 nov 2026 (5 h $6,250 · 10 h
+ * $12,500). El 3 h va a $3,950 y no a los $3,850 de la primera propuesta:
+ * con $3,850 el margen quedaba en 26.6 % (18 % si se usan los 75 km).
+ *
+ * Más allá de 10 h, cada hora suma `SUV_LUX_HORA_SOBRE_10`, para que el
+ * promedio siga bajando. Sólo mueve por horas y por día; los traslados y la
+ * hora de espera del redondo siguen saliendo de `tariffs`.
  */
-const PRECIO_HORA_CON_IVA: Partial<Record<Category, number>> = { suv: 1250 };
+const ESCALA_HORAS_SUV_LUX: Readonly<Record<number, number>> = {
+  3: 3950, 4: 4950, 5: 6150, 6: 7350, 7: 8450, 8: 9450, 9: 10450, 10: 11450,
+};
+const SUV_LUX_HORA_SOBRE_10 = 1100;
+
+/** Lo que cuesta un bloque de N horas con IVA, para las categorías con escala fija. */
+function bloqueConIva(category: Category, horas: number): number | null {
+  if (category !== "suv") return null;
+  if (horas <= 10) return ESCALA_HORAS_SUV_LUX[Math.max(3, Math.ceil(horas))];
+  return ESCALA_HORAS_SUV_LUX[10] + (Math.ceil(horas) - 10) * SUV_LUX_HORA_SOBRE_10;
+}
 
 /**
  * AJUSTE DE FORÁNEOS, decidido por el dueño el 18 oct 2026 tras compararlos
@@ -306,7 +346,9 @@ const PISO_FORANEO: Partial<Record<Category, (km: number) => number>> = {
  * ya fija la tabla por zona (hacia la terminal: MINIMO_HACIA_AEROPUERTO).
  */
 // 29 nov 2026: baja a $1,950 (antes 2300) para recuperar reservas web.
-const MINIMO_TRASLADO_CON_IVA: Partial<Record<Category, number>> = { suv: 1950 };
+// Sedan Lite a $750 desde el 4 dic 2026 (auditoría tarifaria): a $696 era
+// el servicio con menos margen de todo el tarifario (11.6 %).
+const MINIMO_TRASLADO_CON_IVA: Partial<Record<Category, number>> = { suv: 1950, sedan: 750 };
 
 /**
  * BRECHA MÁXIMA ENTRE RECOGER Y LLEVAR, con IVA. Decisión del dueño, 16 nov
@@ -326,13 +368,14 @@ export function calculatePrice(
   aeropuerto: AirportCode = "MEX",
 ) {
   const tariff = tariffs[category];
-  const horaFija = PRECIO_HORA_CON_IVA[category];
   let base = 0;
 
   if (serviceType === "hour") {
-    base = horaFija ? (rentalHours * horaFija) / 1.16 : Math.max(rentalHours * tariff.hour, tariff.min);
+    const fijo = bloqueConIva(category, rentalHours);
+    base = fijo ? fijo / 1.16 : Math.max(rentalHours * tariff.hour, tariff.min);
   } else if (serviceType === "day") {
-    base = horaFija ? (10 * horaFija) / 1.16 : Math.max(10 * tariff.hour, tariff.min);
+    const fijo = bloqueConIva(category, 10);
+    base = fijo ? fijo / 1.16 : Math.max(10 * tariff.hour, tariff.min);
   } else {
     const hours = Math.ceil((minutes / 60) * 2) / 2;
     base = Math.max(kmCost(km, tariff.km, category), hours * tariff.hour, tariff.min);
@@ -395,12 +438,31 @@ export function calculatePrice(
     return Math.max(desdeFormula(), llevar + prima(llevar));
   };
 
-  if (airport) return desde();
+  // REDONDEO COMERCIAL (auditoría tarifaria, 4 dic 2026): el precio que ve
+  // el cliente termina en $50 o en $10, ver `redondeoComercial`. Redondear
+  // por separado las dos patas podía dejar recoger menos de un 5 % arriba de
+  // llevar (Executive Polanco: $1,400 / $1,350), así que después de redondear
+  // se vuelve a exigir la brecha mínima, hacia arriba. SUV Lux no entra: su
+  // brecha la fija en pesos `BRECHA_MAXIMA_CON_IVA`.
+  const r = redondeoComercial;
 
-  if (haciaAeropuerto && serviceType === "route") return hacia();
+  if (airport) {
+    const d = r(desde());
+    if (serviceType !== "route" || BRECHA_MAXIMA_CON_IVA[category]) return d;
+    return Math.max(d, Math.ceil((r(hacia()) * BRECHA_MINIMA_AEROPUERTO) / 50) * 50);
+  }
 
-  if (serviceType === "route") return Math.max(sinRecargo, MINIMO_TRASLADO_CON_IVA[category] ?? 0);
-  return sinRecargo;
+  if (haciaAeropuerto && serviceType === "route") {
+    const h = r(hacia());
+    const brecha = BRECHA_MAXIMA_CON_IVA[category];
+    // En SUV Lux llevar es recoger menos la brecha en pesos. El redondeo
+    // podía bajar un $3,050 a $2,950 y abrir la brecha a $300: se repone.
+    if (!brecha) return h;
+    return Math.max(h, r(desdeFormula()) - Math.max(brecha, zona(false) - zona(true)));
+  }
+
+  if (serviceType === "route") return r(Math.max(sinRecargo, MINIMO_TRASLADO_CON_IVA[category] ?? 0));
+  return r(sinRecargo);
 }
 
 /**
@@ -420,11 +482,12 @@ const REDONDO_FACTOR = 1.5;
  *
  * Es la mitad de la tarifa por hora de la categoría: el chofer está parado,
  * no conduciendo. Sale de `tariffs` y no de una tabla aparte justamente para
- * que siga a la tarifa por hora si el dueño la mueve. Hoy da $232 en Sedan,
- * $348 en Executive, $336 en Minivan y $522 en High SUV.
+ * que siga a la tarifa por hora si el dueño la mueve. Hoy da $230 en Sedan,
+ * $350 en Executive, $340 en Minivan y $520 en High SUV (a $10).
  */
 export function precioHoraExtraRedondo(category: Category) {
-  return Math.round(tariffs[category].hour * 0.5 * 1.16);
+  // A $10, como el resto del tarifario (4 dic 2026): $232 → $230.
+  return Math.round((tariffs[category].hour * 0.5 * 1.16) / 10) * 10;
 }
 
 /**
@@ -467,5 +530,8 @@ export function precioRedondo(
 
   const horas = Math.min(Math.max(horasEspera, REDONDO_HORAS_CORTESIA), REDONDO_HORAS_MAX);
   const extras = horas - REDONDO_HORAS_CORTESIA;
-  return base + recargo + extras * precioHoraExtraRedondo(category);
+  // Se redondea lo que se publica (el redondo con las horas de cortesía) y
+  // las horas extra se suman enteras: el cotizador del navegador hace
+  // base + extras × hora extra, y tiene que dar lo mismo que el cobro.
+  return redondeoComercial(base + recargo) + extras * precioHoraExtraRedondo(category);
 }

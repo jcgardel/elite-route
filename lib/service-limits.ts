@@ -91,13 +91,59 @@ export const NOTA_TEMPORADA = {
 } as const;
 
 /**
+ * HORA ADICIONAL DEL SERVICIO POR HORAS, con IVA (auditoría tarifaria del
+ * 4 dic 2026, aprobada por el dueño). Es lo que cuesta ampliar la
+ * disposición sobre la marcha —por tiempo o porque el recorrido necesita
+ * más kilómetros, ver `REGLA_KM`— y se cobra con liga de pago al cierre.
+ * Va un poco arriba de la hora del bloque: el bloque se planea, la hora
+ * adicional no.
+ */
+export const HORA_ADICIONAL_CON_IVA: Record<Category, number> = {
+  sedan: 480,
+  executive: 700,
+  minivan: 680,
+  suv: 1250,
+};
+
+const mxn = (n: number) => `$${n.toLocaleString("en-US")}`;
+
+/**
  * PASARSE DE KILÓMETROS (2 dic 2026, el dueño): no hay tarifa por km extra.
  * Se ajusta la disposición: el cliente amplía las horas contratadas.
  */
 export const REGLA_KM = {
-  es: `No hay tarifa por kilómetro extra: si tu recorrido necesita más, se amplía la disposición (cada hora adicional incluye ${KM_POR_HORA} km).`,
-  en: `There is no extra-kilometre rate: if your route needs more, the booking is extended (each additional hour includes ${KM_POR_HORA} km).`,
+  es: `No hay tarifa por kilómetro extra: si tu recorrido necesita más, se amplía la disposición (cada hora adicional incluye ${KM_POR_HORA} km). Hora adicional: Sedan Lite ${mxn(HORA_ADICIONAL_CON_IVA.sedan)}, Executive ${mxn(HORA_ADICIONAL_CON_IVA.executive)}, SUV Urban ${mxn(HORA_ADICIONAL_CON_IVA.minivan)} y SUV Lux ${mxn(HORA_ADICIONAL_CON_IVA.suv)}, IVA incluido.`,
+  en: `There is no extra-kilometre rate: if your route needs more, the booking is extended (each additional hour includes ${KM_POR_HORA} km). Additional hour: Sedan Lite ${mxn(HORA_ADICIONAL_CON_IVA.sedan)}, Executive ${mxn(HORA_ADICIONAL_CON_IVA.executive)}, SUV Urban ${mxn(HORA_ADICIONAL_CON_IVA.minivan)} and SUV Lux ${mxn(HORA_ADICIONAL_CON_IVA.suv)} MXN, VAT included.`,
 } as const;
+
+/**
+ * REDONDEO COMERCIAL del precio que ve el cliente, con IVA (auditoría
+ * tarifaria del 4 dic 2026, aprobada por el dueño).
+ *
+ * - Hasta $100 por encima de un millar, se baja a "…950" si eso cuesta 5 %
+ *   o menos: $2,050 → $1,950, $5,000 → $4,950, $10,050 → $9,950.
+ * - Si no, al múltiplo de $50 más cercano ($2,073 → $2,050); un millar
+ *   exacto baja $50. Debajo de $1,000, a $10 ($936 → $940, $996 → $990).
+ * - Nunca termina en 99, y nunca baja más de 5 %.
+ *
+ * Vive aquí, y no en el tarifario, porque el cotizador del navegador aplica
+ * los mismos recargos (evento, Escalade, urgencia) y tiene que redondear
+ * igual que el cobro. La regla no revela ninguna tarifa.
+ */
+export function redondeoComercial(precio: number): number {
+  if (!(precio > 0)) return precio;
+  // Debajo de $1,000, a $10 con tope en $990: redondear $996 a $1,000 lo
+  // pasaría del umbral, y bajarlo a $950 sería un descuento innecesario.
+  if (precio < 1000) return Math.min(Math.round(precio / 10) * 10, 990);
+  const millar = Math.floor(precio / 1000) * 1000;
+  if (precio > millar && precio <= millar + 100 && (precio - (millar - 50)) / precio <= 0.05) return millar - 50;
+  const r = Math.round(precio / 50) * 50;
+  // Un millar exacto baja a "…950"; el de $1,000 a $990, que es lo que ya
+  // dan los precios de justo debajo (si no, uno más caro cobraría menos).
+  if (r % 1000 !== 0) return r;
+  const bajo = r === 1000 ? 990 : r - 50;
+  return precio - bajo <= precio * 0.05 ? bajo : r;
+}
 
 /** La leyenda que la página tiene que hacer notar. */
 export const LEYENDA_POR_HORAS = {
@@ -226,7 +272,7 @@ export function esFechaEspecialSuv(fecha: string, hora?: string) {
  */
 export function precioEspecialSuv(precio: number, cat: Category, fecha: string, traslado: boolean, hora?: string) {
   if (cat !== "suv" || !traslado || !esFechaEspecialSuv(fecha, hora)) return precio;
-  return Math.round(precio * (1 + RECARGO_ESPECIAL_SUV));
+  return redondeoComercial(precio * (1 + RECARGO_ESPECIAL_SUV));
 }
 
 /**
@@ -344,8 +390,10 @@ export function precioConEvento(
 ) {
   const f = factorEvento(cat, fecha, origen, horaServicio);
   const hora = horas ? precioHoraTemporada(cat, fecha) : null;
-  if (hora && horas) return Math.round(horas * hora * f);
-  return Math.round(precio * f);
+  // Los recargos dejan importes sueltos ($3,312): se redondean como el
+  // resto del tarifario. Sin evento ni temporada el precio pasa intacto.
+  if (hora && horas) return redondeoComercial(horas * hora * f);
+  return f === 1 ? Math.round(precio) : redondeoComercial(precio * f);
 }
 
 /**
@@ -358,14 +406,16 @@ export function precioConEvento(
 export const ESCALADE_PRIMA = 0.2;
 
 export function precioConEscalade(precio: number, cat: Category, escalade: boolean) {
-  return escalade && cat === "suv" ? Math.round(precio * (1 + ESCALADE_PRIMA)) : precio;
+  return escalade && cat === "suv" ? redondeoComercial(precio * (1 + ESCALADE_PRIMA)) : precio;
 }
 
 /**
- * Mínimo del servicio por horas por categoría, decisión del dueño el 8 nov
- * 2026: SUV Lux a 5 horas; las demás se quedan en el mínimo general (3).
+ * Mínimo del servicio por horas por categoría. SUV Lux estuvo en 5 horas
+ * del 8 nov al 4 dic 2026; desde la auditoría tarifaria del 4 dic baja a 3,
+ * igual que las demás, con su escala propia en `ESCALA_HORAS_SUV_LUX`
+ * (lib/booking.ts). Se deja explícito porque SuvLuxPage lo lee.
  */
-export const HORAS_MIN_CATEGORIA: Partial<Record<Category, number>> = { suv: 5 };
+export const HORAS_MIN_CATEGORIA: Partial<Record<Category, number>> = { suv: 3 };
 
 /**
  * Mínimo por horas por categoría en fechas puntuales, en toda la ciudad (sin

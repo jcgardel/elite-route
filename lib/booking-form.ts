@@ -7,6 +7,8 @@
  * cliente escriba de más en lugar de recortarle el texto sin decir nada.
  */
 
+import { redondeoComercial } from "./service-limits";
+
 /**
  * Cuánto puede escribir el cliente en sus solicitudes extra.
  *
@@ -56,7 +58,7 @@ export function horasHastaServicio(serviceDate: string, serviceTime: string, aho
 
 /** El total con el cargo de urgencia, si aplica. */
 export function conRecargoUrgente(precio: number, horas: number): number {
-  return horas < URGENTE_HORAS ? Math.round(precio * RECARGO_URGENTE) : precio;
+  return horas < URGENTE_HORAS ? redondeoComercial(precio * RECARGO_URGENTE) : precio;
 }
 
 /**

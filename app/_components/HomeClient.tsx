@@ -1414,7 +1414,14 @@ export default function HomeClient({
   /** El viaje toca un aeropuerto por cualquiera de los dos extremos. */
   const airportTrip = airportPickup || airportDropoff;
 
-  const serviceHours = serviceType === "day" ? 10 : rentalHours;
+  /**
+   * Las horas que se cobran del vehículo elegido: las que pidió el cliente o
+   * el mínimo de ese vehículo, lo que sea mayor. `rentalHours` guarda sólo lo
+   * que pidió; antes, tocar la tarjeta de SUV Lux (mínimo 5 h) lo subía a 5 y
+   * las demás tarjetas se quedaban en 5 aunque volviera a Sedan (4 dic 2026).
+   */
+  const horasServicio = Math.max(rentalHours, horasMinimas(serviceDate, HORAS_MIN, category));
+  const serviceHours = serviceType === "day" ? 10 : horasServicio;
   const maxAllowedKm = serviceType === "route" ? 0 : kmIncluidos(serviceHours);
   const locale = lang === "es" ? "es-MX" : "en-US";
 
@@ -1442,7 +1449,7 @@ export default function HomeClient({
           headers: { "Content-Type": "application/json" },
           signal: ctrl.signal,
           body: JSON.stringify({
-            category, serviceDate, serviceTime, serviceType, minutes, rentalHours, km,
+            category, serviceDate, serviceTime, serviceType, minutes, rentalHours: horasServicio, km,
             redondo: redondoActivo, horasEspera: redondoActivo ? horasEspera : 0, airportPickup,
             escalade: escaladeActivo,
           }),
@@ -1454,7 +1461,7 @@ export default function HomeClient({
       }
     }, 400);
     return () => { clearTimeout(timer); ctrl.abort(); };
-  }, [huecoAplica, category, serviceDate, serviceTime, serviceType, minutes, rentalHours, km, redondoActivo, horasEspera, airportPickup, escaladeActivo]);
+  }, [huecoAplica, category, serviceDate, serviceTime, serviceType, minutes, horasServicio, km, redondoActivo, horasEspera, airportPickup, escaladeActivo]);
 
   /** La última respuesta, pero sólo mientras siga aplicando. */
   const hueco = huecoAplica ? huecoRespuesta : null;
@@ -1525,8 +1532,8 @@ export default function HomeClient({
   const labelServicio = redondoActivo
     ? t.rtSummary(horasEspera)
     : lang === "es"
-      ? serviceTypeLabelEs(serviceType, rentalHours)
-      : serviceTypeLabel(serviceType, rentalHours);
+      ? serviceTypeLabelEs(serviceType, horasServicio)
+      : serviceTypeLabel(serviceType, horasServicio);
 
   const summaryRows: Array<[string, string]> = lang === "es"
     ? [
@@ -1538,7 +1545,7 @@ export default function HomeClient({
         [t.stVehicle, escaladeActivo ? t.escVehicle : vehicles[category].name],
         serviceType === "route"
           ? [t.stDistance, km > 0 ? `${km} km · ${minutes} min` : "—"]
-          : [t.stDuration, serviceTypeLabelEs(serviceType, rentalHours)],
+          : [t.stDuration, serviceTypeLabelEs(serviceType, horasServicio)],
         ...(urgente ? [[t.stUrgent, t.stUrgentValue] as [string, string]] : []),
       ]
     : [
@@ -1550,7 +1557,7 @@ export default function HomeClient({
         [t.stVehicle, escaladeActivo ? t.escVehicle : vehicles[category].name],
         serviceType === "route"
           ? [t.stDistance, km > 0 ? `${km} km · ${minutes} min` : "—"]
-          : [t.stDuration, serviceTypeLabel(serviceType, rentalHours)],
+          : [t.stDuration, serviceTypeLabel(serviceType, horasServicio)],
         ...(urgente ? [[t.stUrgent, t.stUrgentValue] as [string, string]] : []),
       ];
 
@@ -1693,7 +1700,7 @@ export default function HomeClient({
       `Tel: ${phone}`,
       "",
       "*Servicio*",
-      `Tipo: ${redondoActivo ? `Viaje redondo foráneo · ${horasEspera} h de espera` : serviceTypeLabelEs(serviceType, rentalHours)}`,
+      `Tipo: ${redondoActivo ? `Viaje redondo foráneo · ${horasEspera} h de espera` : serviceTypeLabelEs(serviceType, horasServicio)}`,
       serviceType !== "route" ? `Kilómetros incluidos: ${maxAllowedKm} km` : null,
       `Fecha: ${formatDateTime(serviceDate, serviceTime, "es-MX")}`,
       `Origen: ${origin}`,
@@ -1703,7 +1710,7 @@ export default function HomeClient({
       `Vehículo: ${escaladeActivo ? "SUV Lux · Cadillac Escalade 2027 garantizada" : vehicles[category].name}`,
       serviceType === "route"
         ? `Distancia: ${km} km / ${minutes} min`
-        : `Duración: ${serviceTypeLabelEs(serviceType, rentalHours)}`,
+        : `Duración: ${serviceTypeLabelEs(serviceType, horasServicio)}`,
       airportPickup ? "✈️ Salida desde aeropuerto — cargo por estacionamiento y espera incluido" : null,
       airportTrip && flightNumber.trim() ? `✈️ Vuelo: ${flightNumber.trim().toUpperCase()}` : null,
       `👥 ${pasajeros} ${pasajeros === 1 ? "pasajero" : "pasajeros"} · ${maletas} ${maletas === 1 ? "maleta" : "maletas"}`,
@@ -1747,7 +1754,7 @@ export default function HomeClient({
       headers: { "Content-Type": "application/json" },
       keepalive: true,
       body: JSON.stringify({
-        serviceType, rentalHours, origin, destination, serviceDate, serviceTime, notes,
+        serviceType, rentalHours: horasServicio, origin, destination, serviceDate, serviceTime, notes,
         km, minutes, zone, category, fullName, phone, price, lang,
         flightNumber: airportTrip ? flightNumber.trim().toUpperCase() : "",
         pasajeros, maletas,
@@ -1782,7 +1789,7 @@ export default function HomeClient({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          serviceType, rentalHours, origin, destination, serviceDate, serviceTime, notes,
+          serviceType, rentalHours: horasServicio, origin, destination, serviceDate, serviceTime, notes,
           km, minutes, zone, category, fullName, phone, airportPickup, lang,
           airportDropoff,
           // La identidad que GA4 ya le puso a este navegador. Viaja hasta la
@@ -2251,7 +2258,6 @@ export default function HomeClient({
                     className={`er-vehicle${category===cat?" selected":""}${bloqueada?" blocked":""}`}
                     onClick={() => {
                       setCategory(cat);
-                      setRentalHours((h) => Math.max(h, horasMinimas(serviceDate, HORAS_MIN, cat)));
                       track("vehiculo_seleccionado", { categoria: cat, value: p, currency: "MXN" });
                       setSinUnidades(false);
                     }}>
@@ -2504,7 +2510,7 @@ export default function HomeClient({
                 <li>
                   {serviceType === "route"
                     ? t.condRoute
-                    : t.condHourly(serviceType === "day" ? HORAS_DIA_COMPLETO : rentalHours)}
+                    : t.condHourly(serviceType === "day" ? HORAS_DIA_COMPLETO : horasServicio)}
                 </li>
                 <li>{t.condCancel}</li>
                 <li>{t.condExtras}</li>

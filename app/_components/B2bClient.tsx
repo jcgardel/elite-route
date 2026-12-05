@@ -388,7 +388,10 @@ export default function B2bClient({
         .b-payment-cell { background: #080808; padding: 32px 28px; display: flex; flex-direction: column; gap: 14px; }
         .b-payment-label { font-size: 10px; letter-spacing: 0.14em; color: #9a9a9a; text-transform: uppercase; margin-bottom: 4px; }
         .b-payment-methods { display: flex; flex-direction: column; gap: 10px; }
-        .b-payment-badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid #2e2e2e; width: fit-content; white-space: nowrap; }
+        .b-payment-badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid #2e2e2e; width: fit-content; max-width: 100%; white-space: nowrap; }
+        /* En el celular el texto en español no cabe en una línea y se salía
+           de la pantalla (4 dic 2026): ahí puede pasar a una segunda línea. */
+        @media (max-width: 560px) { .b-payment-badge { white-space: normal; } }
         .b-payment-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
         .b-payment-name { font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
         .b-payment-sub { color: #BFC3C8; font-size: 11px; margin-top: 10px; line-height: 1.5; }

@@ -123,7 +123,7 @@ export const REGLA_KM = {
  * - Hasta $100 por encima de un millar, se baja a "…950" si eso cuesta 5 %
  *   o menos: $2,050 → $1,950, $5,000 → $4,950, $10,050 → $9,950.
  * - Si no, al múltiplo de $50 más cercano ($2,073 → $2,050); un millar
- *   exacto baja $50. Debajo de $1,000, a $10 ($936 → $940).
+ *   exacto baja $50. Debajo de $1,000, a $10 ($936 → $940, $996 → $990).
  * - Nunca termina en 99, y nunca baja más de 5 %.
  *
  * Vive aquí, y no en el tarifario, porque el cotizador del navegador aplica
@@ -132,13 +132,17 @@ export const REGLA_KM = {
  */
 export function redondeoComercial(precio: number): number {
   if (!(precio > 0)) return precio;
-  // $950–999 se queda en $950: redondear a $10 daría $1,000 y luego $950,
-  // y un precio más alto acabaría cobrando menos que uno más bajo.
-  if (precio < 1000) return precio >= 950 ? 950 : Math.round(precio / 10) * 10;
+  // Debajo de $1,000, a $10 con tope en $990: redondear $996 a $1,000 lo
+  // pasaría del umbral, y bajarlo a $950 sería un descuento innecesario.
+  if (precio < 1000) return Math.min(Math.round(precio / 10) * 10, 990);
   const millar = Math.floor(precio / 1000) * 1000;
   if (precio > millar && precio <= millar + 100 && (precio - (millar - 50)) / precio <= 0.05) return millar - 50;
   const r = Math.round(precio / 50) * 50;
-  return r % 1000 === 0 && precio - (r - 50) <= precio * 0.05 ? r - 50 : r;
+  // Un millar exacto baja a "…950"; el de $1,000 a $990, que es lo que ya
+  // dan los precios de justo debajo (si no, uno más caro cobraría menos).
+  if (r % 1000 !== 0) return r;
+  const bajo = r === 1000 ? 990 : r - 50;
+  return precio - bajo <= precio * 0.05 ? bajo : r;
 }
 
 /** La leyenda que la página tiene que hacer notar. */

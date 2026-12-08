@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { escaladeLibre, hayHueco, ventanaDeOcupacion } from "@/lib/agenda";
 import { getMapsLimiter } from "@/lib/rate-limit";
 import { CATEGORIES, type Category } from "@/lib/vehicles";
-import { esFechaEspecialSuv } from "@/lib/service-limits";
 
 /**
  * ¿Queda alguna unidad de esta categoría libre a esa hora?
@@ -40,13 +39,6 @@ export async function POST(req: Request) {
       airportPickup: Boolean(b.airportPickup),
     });
     if (!v) return NextResponse.json({ libre: true });
-
-    // Fecha especial de SUV Lux (1 dic 2026): no se bloquea, se recurre a
-    // terceros. Sólo la Escalade garantizada sigue dependiendo de la agenda.
-    if (category === "suv" && esFechaEspecialSuv(String(b.serviceDate || ""), String(b.serviceTime || ""))) {
-      const libre = !b.escalade || (await escaladeLibre(v));
-      return NextResponse.json({ libre, sujetoAConfirmacion: false });
-    }
 
     const r = await hayHueco(category, v);
     if (r.libre && category === "suv" && b.escalade && !(await escaladeLibre(v))) {

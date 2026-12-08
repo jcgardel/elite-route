@@ -42,7 +42,6 @@ import {
   horasMinimas,
   precioConEvento,
   precioConEscalade,
-  esFechaEspecialSuv,
   precioEspecialSuv,
 } from "./service-limits";
 
@@ -241,13 +240,11 @@ export async function cotizar(
     serviceDate, serviceTime, serviceType, minutes, rentalHours, km,
     redondo: quiereRedondo, horasEspera, airportPickup,
   });
-  // En fecha especial de SUV Lux no se bloquea: si no hay unidad propia se
-  // recurre a terceros (1 dic 2026). La Escalade garantizada sí se comprueba,
-  // porque un tercero no la tiene.
-  const sinBloqueo = category === "suv" && esFechaEspecialSuv(serviceDate, serviceTime);
+  // 7 dic 2026: las fechas especiales de SUV Lux también respetan la agenda.
+  // Sólo hay dos unidades; el 11 dic la web vendió una tercera a la misma hora.
   if (ventana) {
-    const hueco = sinBloqueo ? null : await hayHueco(category, ventana);
-    if ((hueco && !hueco.libre) || (escalade && !(await escaladeLibre(ventana)))) {
+    const hueco = await hayHueco(category, ventana);
+    if (!hueco.libre || (escalade && !(await escaladeLibre(ventana)))) {
       return { ok: false, status: 409, error: "sin_unidades", whatsapp: true, categoria: category };
     }
   }

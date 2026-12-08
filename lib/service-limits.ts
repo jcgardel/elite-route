@@ -238,8 +238,8 @@ export function categoriaBloqueada(cat: Category, fecha: string) {
  * FECHAS ESPECIALES DE SUV LUX, decisión del dueño el 1 dic 2026. Él valida
  * la lista cada mes. En estas fechas, y SÓLO en SUV Lux:
  *
- * - No se bloquean horarios: si las dos unidades propias están ocupadas se
- *   recurre a terceros, así que la agenda no cierra la venta.
+ * - Desde el 7 dic 2026 SÍ se bloquean horarios, como cualquier otro día:
+ *   sólo hay dos unidades y ya no se vende una tercera contando con terceros.
  * - Por horas, mínimo HORAS_MIN_ESPECIAL_SUV horas, para que valga la pena
  *   si hay que pagarle a un tercero.
  * - Traslados +25 % sobre la tarifa normal, en toda la ciudad: sencillos y,

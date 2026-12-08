@@ -345,6 +345,15 @@ const styles = `
     .tt-facts { grid-template-columns:1fr; }
     .tt-two { grid-template-columns:1fr; gap:28px; }
     .tt-wrap { padding:12px 20px 80px; }
+    /* En el celular el encabezado no cabía en un renglón y sacaba de la
+       pantalla "Cotizar por WhatsApp" y el ES/EN (7 dic 2026). Pasa a dos
+       renglones: arriba el logo y el idioma, abajo Tarifas y WhatsApp. */
+    .tt-nav { flex-wrap:wrap; row-gap:0; padding:18px 20px; }
+    .tt-nav-right { display:contents; }
+    .tt-nav-right > :last-child { order:1; }
+    .tt-nav::after { content:""; order:2; flex-basis:100%; }
+    .tt-nav-link { order:3; margin-top:14px; }
+    .tt-nav-cta { order:4; margin-top:14px; }
   }
 `;
 

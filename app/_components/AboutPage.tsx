@@ -8,10 +8,12 @@ import {
   GOOGLE_PLACE_URL,
   GOOGLE_RATING,
   GOOGLE_REVIEW_COUNT,
+  REVIEWS,
   TRANSFERS_PER_YEAR,
   YEARS_OPERATING,
 } from "@/lib/social-proof";
 import { REDONDO_HORAS_CORTESIA } from "@/lib/service-limits";
+import { DISPLAY_ORDER, vehicles } from "@/lib/vehicles";
 
 /**
  * Nosotros / About (nov 2026).
@@ -37,6 +39,11 @@ const TX = {
       [GOOGLE_RATING, `en Google · ${GOOGLE_REVIEW_COUNT} reseñas`],
       ["4", "categorías de vehículo"],
     ],
+    storyTitle: "Por qué existimos",
+    story: [
+      "Contratar un chofer en la Ciudad de México solía significar pedir una cotización, esperar la respuesta y negociar el precio. Elite Route nació para que funcione como en las grandes capitales: eliges la ruta y la categoría, ves el precio final con IVA y pagas con tarjeta en línea en un par de minutos.",
+      "Detrás de esa reserva hay una operación propia: unidades aseguradas y monitoreadas, choferes que conocen los aeropuertos y las rutas foráneas, y atención 24/7 por WhatsApp, también en fines de semana y vuelos de madrugada. Movemos a viajeros que llegan a la ciudad por primera vez, a ejecutivos que no pueden llegar tarde a una junta y a empresas que trasladan a sus equipos e invitados.",
+    ],
     howTitle: "Cómo trabajamos",
     how: [
       ["Precio fijo antes de reservar", "El cotizador te da el precio final con IVA antes de pedirte cualquier dato de pago. Lo que ves es lo que pagas."],
@@ -52,6 +59,10 @@ const TX = {
       ["Rutas foráneas", `Puebla, Cuernavaca, Querétaro, Valle de Bravo y más, con precio publicado; en varias, viaje redondo con ${REDONDO_HORAS_CORTESIA} horas de espera incluidas.`, "rates"],
       ["Empresas", "Cuentas corporativas, eventos, delegaciones y factura electrónica CFDI.", "corporate"],
     ] as ReadonlyArray<readonly [string, string, "airport" | "hourly" | "rates" | "corporate"]>,
+    fleetTitle: "Nuestra flota",
+    fleetLink: "Ver qué categoría te conviene",
+    quotesTitle: "Lo que dicen nuestros clientes",
+    quoteNames: ["Fabiola Escalante Araiza", "Laura García", "Nestor Sotelo Rodriguez"],
     reviews: "Ver reseñas en Google",
     contactTitle: "Hablemos",
     contactCopy: "Cotiza en línea en un minuto o escríbenos y lo resolvemos contigo.",
@@ -72,6 +83,11 @@ const TX = {
       [GOOGLE_RATING, `on Google · ${GOOGLE_REVIEW_COUNT} reviews`],
       ["4", "vehicle categories"],
     ],
+    storyTitle: "Why we exist",
+    story: [
+      "Hiring a chauffeur in Mexico City used to mean asking for a quote, waiting for a reply and haggling over the price. Elite Route was built to work the way it does in other major capitals: you choose the route and the vehicle, see the final price with VAT and pay by card online in a couple of minutes.",
+      "Behind that booking is an operation of our own: insured, monitored vehicles, chauffeurs who know the airports and the out-of-town routes, and 24/7 attention on WhatsApp, weekends and red-eye flights included. We drive travellers arriving in the city for the first time, executives who cannot be late for a meeting and companies moving their teams and guests.",
+    ],
     howTitle: "How we work",
     how: [
       ["A fixed price before you book", "The quote form shows the final price, VAT included, before asking for any payment details. What you see is what you pay."],
@@ -87,6 +103,10 @@ const TX = {
       ["Out-of-town routes", `Puebla, Cuernavaca, Querétaro, Valle de Bravo and more, with published prices; on several, round trips with ${REDONDO_HORAS_CORTESIA} hours of waiting included.`, "rates"],
       ["Companies", "Corporate accounts, events, delegations and CFDI e-invoicing.", "corporate"],
     ] as ReadonlyArray<readonly [string, string, "airport" | "hourly" | "rates" | "corporate"]>,
+    fleetTitle: "Our fleet",
+    fleetLink: "See which category fits you",
+    quotesTitle: "What our clients say",
+    quoteNames: ["Carlos Sosa", "Daniel Maldonado"],
     reviews: "Read the reviews on Google",
     contactTitle: "Let's talk",
     contactCopy: "Get a quote online in a minute, or message us and we will sort it out with you.",
@@ -129,6 +149,18 @@ const styles = `
   .ab-what-t { font-family:var(--serif); font-size:24px; }
   .ab-what-c { color:var(--tx2); font-size:14px; line-height:1.6; flex:1; }
   .ab-what-go { font-size:13.5px; font-weight:600; }
+  .ab-story { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:0 48px; }
+  .ab-story p { color:var(--tx2); font-size:16px; line-height:1.75; margin:0 0 18px; }
+  .ab-fleet { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:16px; }
+  .ab-fleet li { padding:22px; border:1px solid var(--line); border-radius:16px; background:var(--card); }
+  .ab-fleet-t { font-family:var(--serif); font-size:24px; margin:0 0 6px; }
+  .ab-fleet-m { font-size:14px; font-weight:600; margin:0 0 8px; }
+  .ab-fleet-c { color:var(--tx2); font-size:13.5px; margin:0; }
+  .ab-more { display:inline-block; margin-top:22px; color:var(--gold); font-size:14.5px; font-weight:600; text-decoration:none; }
+  .ab-quotes { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:16px; }
+  .ab-quote { margin:0; padding:24px; border:1px solid var(--line); border-radius:16px; background:var(--bg2); }
+  .ab-quote blockquote { margin:0 0 14px; font-size:15.5px; line-height:1.65; }
+  .ab-quote figcaption { color:var(--tx2); font-size:13.5px; }
   .ab-reviews { display:inline-flex; align-items:center; gap:10px; min-height:44px; margin-top:28px; padding:0 16px; border:1px solid var(--line); border-radius:10px; color:var(--tx); text-decoration:none; font-size:14px; }
   .ab-reviews span { color:#F4B400; letter-spacing:2px; }
   .ab-contact { margin-top:96px; border:1px solid var(--line); border-radius:20px; background:linear-gradient(120deg, var(--bg2), var(--card)); padding:48px; display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:32px; align-items:center; }
@@ -146,6 +178,7 @@ const styles = `
     .ab-stats { grid-template-columns:1fr 1fr; row-gap:22px; }
     .ab-stat:nth-child(3) { border-left:none; }
     .ab-what { grid-template-columns:1fr 1fr; }
+    .ab-fleet { grid-template-columns:1fr 1fr; }
     .ab-contact { grid-template-columns:1fr; }
   }
   @media (max-width:640px) {
@@ -161,6 +194,7 @@ const styles = `
     .ab-stat-v { font-size:36px; }
     .ab-how { grid-template-columns:1fr; }
     .ab-what { grid-template-columns:1fr; }
+    .ab-story, .ab-fleet { grid-template-columns:1fr; }
     .ab-sec, .ab-contact { margin-top:72px; }
     .ab-contact { padding:30px 22px; }
   }
@@ -168,6 +202,7 @@ const styles = `
 
 export default function AboutPage({ lang }: { lang: Lang }) {
   const t = TX[lang];
+  const quotes = REVIEWS.filter((r) => (t.quoteNames as readonly string[]).includes(r.name));
   const home = path(lang, "home");
   const whats = `${LEGAL.whatsappUrl}?text=${encodeURIComponent(
     lang === "es" ? "Hola, quiero información sobre sus servicios." : "Hi, I'd like some information about your services.",
@@ -207,6 +242,13 @@ export default function AboutPage({ lang }: { lang: Lang }) {
           ))}
         </ul>
 
+        <section className="ab-sec" aria-labelledby="ab-story">
+          <h2 className="ab-h2" id="ab-story">{t.storyTitle}</h2>
+          <div className="ab-story">
+            {t.story.map((p) => <p key={p.slice(0, 24)}>{p}</p>)}
+          </div>
+        </section>
+
         <section className="ab-sec" aria-labelledby="ab-how">
           <h2 className="ab-h2" id="ab-how">{t.howTitle}</h2>
           <ul className="ab-how">
@@ -233,6 +275,34 @@ export default function AboutPage({ lang }: { lang: Lang }) {
             ))}
           </ul>
         </section>
+
+        <section className="ab-sec" aria-labelledby="ab-fleet">
+          <h2 className="ab-h2" id="ab-fleet">{t.fleetTitle}</h2>
+          <ul className="ab-fleet">
+            {DISPLAY_ORDER.map((c) => (
+              <li key={c}>
+                <h3 className="ab-fleet-t">{vehicles[c].name}</h3>
+                <p className="ab-fleet-m">{vehicles[c].tag}</p>
+                <p className="ab-fleet-c">{lang === "es" ? vehicles[c].capEs : vehicles[c].cap}</p>
+              </li>
+            ))}
+          </ul>
+          <Link href={path(lang, "fleet")} className="ab-more">{t.fleetLink} →</Link>
+        </section>
+
+        {quotes.length > 0 && (
+          <section className="ab-sec" aria-labelledby="ab-quotes">
+            <h2 className="ab-h2" id="ab-quotes">{t.quotesTitle}</h2>
+            <div className="ab-quotes">
+              {quotes.map((r) => (
+                <figure className="ab-quote" key={r.name}>
+                  <blockquote>“{r.quote}”</blockquote>
+                  <figcaption><b>{r.name}</b> · Google</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section className="ab-contact" aria-labelledby="ab-contact">
           <div>

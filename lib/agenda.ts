@@ -237,12 +237,17 @@ export async function listar(categoria: Cajon, desde: string, hasta: string) {
  * comprometida fuera de la web y no hay token de /api/agenda a la mano.
  * Se arman con el mismo `new Date("YYYY-MM-DDTHH:mm")` que las ventanas.
  */
-const BLOQUEOS: { categoria: Category; desde: string; hasta: string }[] = [
+const BLOQUEOS: { categoria: Cajon; desde: string; hasta: string }[] = [
   // 7 nov 2026: SUV Lux comprometida el sáb 14 y dom 15 nov (boda en Puebla).
   { categoria: "suv", desde: "2026-11-14", hasta: "2026-11-15" },
+  // 10 dic 2026: SUV Lux llena el vie 11 y sáb 12 dic (las dos unidades propias
+  // comprometidas por WhatsApp: ER-0614, ER-0556, ER-0573, ER-0587, ER-0556-2, ER-0488).
+  { categoria: "suv", desde: "2026-12-11", hasta: "2026-12-12" },
+  // 10 dic 2026: la Escalade va todo el dom 13 dic con ER-0556-3 (11:00–21:00).
+  { categoria: "escalade", desde: "2026-12-13", hasta: "2026-12-13" },
 ];
 
-function bloqueadoAMano(categoria: Category, v: Ventana) {
+function bloqueadoAMano(categoria: Cajon, v: Ventana) {
   return BLOQUEOS.some((b) => {
     if (b.categoria !== categoria) return false;
     const inicio = new Date(`${b.desde}T00:00`).getTime();
@@ -365,6 +370,7 @@ export async function hayHueco(categoria: Category, v: Ventana): Promise<Hueco> 
  * (cajón "escalade" en Redis). Ante cualquier fallo contesta que sí.
  */
 export async function escaladeLibre(v: Ventana): Promise<boolean> {
+  if (bloqueadoAMano("escalade", v)) return false;
   const redis = getRedis();
   if (!redis) return true;
   try {

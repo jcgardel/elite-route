@@ -16,6 +16,7 @@ import {
 import InstallHint from "./InstallHint";
 import WelcomeEn from "./WelcomeEn";
 import LangToggle from "./LangToggle";
+import WhatsAppLink from "./WhatsAppLink";
 import dynamic from "next/dynamic";
 // El teléfono va en su propio chunk (ver PhoneField.tsx): la librería y los
 // metadatos de todos los países pesaban ~60 KB en el JS de la portada y
@@ -229,7 +230,7 @@ const TX = {
     toursWa: "Plan my tour on WhatsApp",
     toursWaText: "Hi, I'd like a quote for a tour with a chauffeur at my disposal.",
     navServices: "Services", navRoutes: "Routes", navFleet: "Fleet", navCompanies: "Companies", navAbout: "About",
-    navCall: `Call ${LEGAL.telefono}`, navQuote: "Get a quote", navMenu: "Menu",
+    navCall: `WhatsApp ${LEGAL.whatsapp}`, navQuote: "Get a quote", navMenu: "Menu",
     stripAria: "Why travel with Elite Route",
     strip: ["Insured vehicles", "Professional chauffeurs", "Flight tracking", "Fixed prices, VAT included", "Personal attention"],
     catPax: "passengers", catBags: "bags", catSelect: "Select", catSelected: "Selected",
@@ -427,7 +428,7 @@ const TX = {
     toursWa: "Armar mi tour por WhatsApp",
     toursWaText: "Hola, quiero cotizar un tour con chofer a disposición.",
     navServices: "Servicios", navRoutes: "Rutas", navFleet: "Flota", navCompanies: "Empresas", navAbout: "Nosotros",
-    navCall: `Llamar al ${LEGAL.telefono}`, navQuote: "Cotizar", navMenu: "Menú",
+    navCall: `WhatsApp ${LEGAL.whatsapp}`, navQuote: "Cotizar", navMenu: "Menú",
     stripAria: "Por qué viajar con Elite Route",
     strip: ["Vehículos asegurados", "Conductores profesionales", "Seguimiento de vuelos", "Precios fijos con IVA incluido", "Atención personalizada"],
     catPax: "pasajeros", catBags: "maletas", catSelect: "Seleccionar", catSelected: "Seleccionado",
@@ -1862,10 +1863,11 @@ export default function HomeClient({
                 <li><a href="#contacto">{t.contact}</a></li>
               </ul>
               <div className="er-nav-right">
-                <a className="er-nav-tel" href={`tel:${LEGAL.telefonoTel}`} aria-label={t.navCall}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
-                  <span className="er-nav-tel-num">{LEGAL.telefono}</span>
-                </a>
+                {/* Sólo WhatsApp: el número no atiende llamadas (decisión del dueño, 9 dic 2026). */}
+                <WhatsAppLink lang={lang} origen="nav_portada" className="er-nav-tel" ariaLabel={t.navCall}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+                  <span className="er-nav-tel-num">{LEGAL.whatsapp}</span>
+                </WhatsAppLink>
                 <LangToggle lang={lang} page="home" />
                 <a className="er-nav-cta" href="#quote" onClick={() => setStep(1)}>{t.navQuote}</a>
                 <button type="button" className="er-nav-burger" aria-expanded={menuAbierto} aria-controls="er-menu" aria-label={t.navMenu} onClick={() => setMenuAbierto((v) => !v)}>
@@ -2999,7 +3001,7 @@ export default function HomeClient({
             <address className="er-foot-id">
               <span className="er-foot-id-name">{LEGAL.responsable}</span>
               <span className="er-foot-id-contact">
-                <a href={`tel:${LEGAL.telefonoTel}`}>{LEGAL.telefono}</a>
+                <WhatsAppLink lang={lang} origen="pie_portada">WhatsApp {LEGAL.whatsapp}</WhatsAppLink>
                 <a href={`mailto:${LEGAL.correoComercial}`}>{LEGAL.correoComercial}</a>
               </span>
             </address>

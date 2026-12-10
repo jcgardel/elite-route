@@ -21,8 +21,9 @@
  * contempla— pero es una decisión del dueño, no un olvido.
  */
 /**
- * EL número oficial y único (decisión del dueño, 1 dic 2026): llamadas y
- * WhatsApp. Todo lo demás —enlaces wa.me, tel:, JSON-LD, correos— se deriva
+ * EL número oficial y único (decisión del dueño, 1 dic 2026). Desde el
+ * 9 dic 2026 es SÓLO WhatsApp: el sitio no ofrece llamadas (nada de "Llamar"
+ * ni enlaces tel:). `telefonoSchema` queda sólo para el JSON-LD. Todo lo demás —enlaces wa.me, tel:, JSON-LD, correos— se deriva
  * de aquí. El +52 55 4130 1651 que aparecía en versiones viejas es el
  * teléfono personal de una conductora (lib/choferes.ts) y no se publica.
  */
@@ -55,8 +56,8 @@ export const LEGAL = {
   whatsappUrl: `https://wa.me/${TEL_DIGITOS}`,
   /** Sólo dígitos, para armar enlaces wa.me con texto. */
   whatsappDigitos: TEL_DIGITOS,
-  /** Teléfono para llamadas: el mismo número que WhatsApp (decisión del dueño,
-   *  1 dic 2026: un solo número oficial en todo el sitio). */
+  /** El mismo número de WhatsApp. No se publica como teléfono para llamar
+   *  (9 dic 2026); se conserva para el JSON-LD y referencias internas. */
   telefono: TEL_VISIBLE,
   telefonoTel: `+${TEL_DIGITOS}`,
   /** Formato E.164 con guiones, el que usa schema.org en `telephone`. */

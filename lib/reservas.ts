@@ -1,5 +1,6 @@
 import type Stripe from "stripe";
 import { getStripe } from "./stripe";
+import { alertasDePago, textoAlerta } from "./riesgo-pago";
 
 /**
  * REGISTRO CENTRAL DE RESERVAS (Supabase, tabla `reservations`).
@@ -103,7 +104,7 @@ export async function registrarReserva(
       status: pendiente ? "pendiente_pago" : anticipo ? "anticipo_pagado" : "confirmada",
       flight_number: m.flightNumber || "",
       passengers: m.pasajeros || "",
-      notes: m.notes || "",
+      notes: [pendiente ? "" : textoAlerta(alertasDePago(session)), m.notes || ""].filter(Boolean).join(" · "),
       amount_paid: String(pagado),
       currency: session.currency || "mxn",
       stripe_session_id: session.id,

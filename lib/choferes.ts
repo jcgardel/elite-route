@@ -35,6 +35,7 @@ export const CHOFERES: Chofer[] = [
   { nombre: "Omar Pérez", tel: "+52 55 2891 5576", auto: "Audi A3", color: "Gris", placa: "NRB-130-B", tarjeta: "omar-perez", alias: ["Omar Perez"] },
   { nombre: "Gabriel Zúñiga", tel: "+52 55 2350 8983", auto: "Nissan Kicks", color: "Gris", placa: "54K-365", tarjeta: "gabriel-zuniga", alias: ["Gabriel"] },
   { nombre: "Oscar Flores", tel: "+52 56 3368 3841", auto: "Audi A4", color: "Gris", placa: "MYP-037-B", tarjeta: "oscar-flores", alias: ["Oscar"] },
+  { nombre: "José Delgadillo", tel: "+52 55 1836 3817", auto: "Cadillac Escalade", color: "Negro", placa: "PYB-623-F", tarjeta: "jose-delgadillo" },
 ];
 
 const clave = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();

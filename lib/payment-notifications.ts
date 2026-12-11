@@ -2,6 +2,7 @@ import { DESPUES_DE_PAGAR } from "./booking-status";
 import type Stripe from "stripe";
 import { DEFAULT_LANG, isLang, type Lang } from "./i18n";
 import { LEGAL } from "./legal";
+import { alertasDePago, textoAlerta } from "./riesgo-pago";
 import { buildGoogleCalendarUrl, buildIcs, tituloParaOperador, type EventoReserva } from "./calendar";
 
 /**
@@ -181,8 +182,11 @@ function formatMoney(amountTotal: number | null, currency: string | null) {
 export function buildPaidBookingMessage(session: Stripe.Checkout.Session) {
   const meta = session.metadata || {};
 
+  const alerta = textoAlerta(alertasDePago(session));
+
   return [
     "✅ *Pago confirmado · Elite Route*",
+    ...(alerta ? ["", `*${alerta}*`] : []),
     "",
     `Stripe: ${session.id}`,
     `Total pagado: ${formatMoney(session.amount_total, session.currency)}`,

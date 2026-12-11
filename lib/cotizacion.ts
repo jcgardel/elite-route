@@ -60,6 +60,9 @@ import {
 
 const serviceTypes: ServiceType[] = ["route", "hour", "day"];
 
+/** Desde este monto (MXN, IVA incl.) se pide 3D Secure siempre. */
+const MONTO_3DS = 3000;
+
 export type Cotizacion = {
   ok: true;
   price: number;
@@ -400,6 +403,14 @@ export async function crearPago(
     ],
     success_url: `${appUrl}${path(cot.lang, "success")}?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${appUrl}${path(cot.lang, "cancel")}`,
+    // 3D SECURE (11 dic 2026, tras el contracargo perdido de ER-0265): en
+    // cobros altos y en SUV Lux el banco autentica al titular; si después
+    // reclama fraude, la pérdida es del banco y no nuestra.
+    payment_method_options: {
+      card: {
+        request_three_d_secure: cot.price >= MONTO_3DS || cot.category === "suv" ? "any" : "automatic",
+      },
+    },
     // La MISMA reserva se guarda en DOS sitios de Stripe: la pantalla de
     // "Pagos" sólo enseña la metadata del cobro, no la de la sesión.
     payment_intent_data: { metadata: reserva },

@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { telDeChofer } from "@/lib/choferes";
-import { COOKIE_EQUIPO, asignarChofer, asignarUnidad, reservasEquipo, subirImagenChofer } from "@/lib/reservas";
+import { COOKIE_EQUIPO, asignarChofer, asignarUnidad, guardarVuelo as guardarVueloRpc, reservasEquipo, subirImagenChofer } from "@/lib/reservas";
 import { avisarChofer } from "@/lib/aviso-chofer";
 
 const TIPOS = ["image/jpeg", "image/png", "image/webp"];
@@ -46,6 +46,16 @@ export async function guardarUnidad(formData: FormData) {
   const clave = (await cookies()).get(COOKIE_EQUIPO)?.value || "";
   if (clave && folio) await asignarUnidad(clave, folio, vehiculo);
   redirect(`/${lang}/equipo#${folio}`);
+}
+
+/** Número de vuelo de una recogida en aeropuerto que llegó sin él. */
+export async function guardarVuelo(formData: FormData) {
+  const lang = String(formData.get("lang") || "es");
+  const folio = String(formData.get("folio") || "");
+  const vuelo = String(formData.get("vuelo") || "");
+  const clave = (await cookies()).get(COOKIE_EQUIPO)?.value || "";
+  const ok = !!clave && !!folio && (await guardarVueloRpc(clave, folio, vuelo));
+  redirect(`/${lang}/equipo${ok ? "" : `?vuelo=${encodeURIComponent(folio)}`}#${folio}`);
 }
 
 export async function entrar(formData: FormData) {

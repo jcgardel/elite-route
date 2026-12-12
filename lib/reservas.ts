@@ -166,6 +166,12 @@ export async function vehiculosEquipo(clave: string): Promise<Vehiculo[]> {
   return (await res.json()) as Vehiculo[];
 }
 
+/** Captura el número de vuelo desde /equipo. false si no es válido. */
+export async function guardarVuelo(clave: string, folio: string, vuelo: string): Promise<boolean> {
+  const res = await rpcEquipo("guardar_vuelo", { p_clave: clave, p_folio: folio, p_vuelo: vuelo });
+  return res.ok && (await res.json()) === true;
+}
+
 /** Cambia (o quita, con null) la unidad de un servicio desde /equipo. */
 export async function asignarUnidad(clave: string, folio: string, vehiculo: string | null): Promise<boolean> {
   const res = await rpcEquipo("asignar_unidad", { p_clave: clave, p_folio: folio, p_vehiculo: vehiculo });

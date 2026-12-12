@@ -13,7 +13,9 @@ import {
 } from "@/lib/reservas";
 import { primerTelefono, telefonos } from "@/lib/telefonos";
 import { textoUnidad } from "@/lib/unidades";
-import { entrar, guardarChofer, guardarUnidad, salir } from "./actions";
+import { esVueloValido } from "@/lib/booking-form";
+import { isAirportAddress } from "@/lib/vehicles";
+import { entrar, guardarChofer, guardarUnidad, guardarVuelo, salir } from "./actions";
 import ChoferNombre from "./ChoferNombre";
 import EnviarChofer from "./EnviarChofer";
 import ImagenChofer from "./ImagenChofer";
@@ -152,17 +154,21 @@ function Tarjeta({
   lang,
   eventos,
   vehiculos,
+  errorVuelo,
 }: {
   r: ServicioEquipo;
   lang: string;
   eventos: EventoChofer[];
   vehiculos: Vehiculo[];
+  errorVuelo: boolean;
 }) {
   const p = partes(r.servicio);
   const tel = primerTelefono(r.telefono);
   const telCh = telChofer(r.chofer_tel);
   const ch = choferDe(r.chofer) ?? choferPorTel(r.chofer_tel);
   const u = autoDe(r);
+  // Recogida en aeropuerto sin vuelo: no se puede monitorear la llegada ni mandar al chofer.
+  const faltaVuelo = isAirportAddress(r.origen) && !esVueloValido(r.vuelo || "");
   const etiqueta = p ? `${p.etiqueta} · ${p.hora}` : "Fecha y hora por confirmar";
   // La imagen subida a mano manda; si no hay, la ficha se genera sola en cuanto hay pago al chofer.
   const imagen = r.imagen_chofer
@@ -192,6 +198,7 @@ function Tarjeta({
       <header className={s.top}>
         <span className={s.hora}>{p ? p.hora : "Hora por confirmar"}</span>
         <span className={s.unidad}>{r.unidad}</span>
+        {faltaVuelo && <span className={s.faltaVuelo}>Falta vuelo</span>}
         <span className={r.estado === "Pagado" ? s.pagado : s.anticipo}>{r.estado}</span>
       </header>
       <p className={s.cliente}>
@@ -206,6 +213,24 @@ function Tarjeta({
           .join(" · ")}
       </p>
       {r.notas && <p className={s.notas}>{r.notas}</p>}
+      {faltaVuelo && (
+        <form action={guardarVuelo} className={s.chofer}>
+          <input type="hidden" name="lang" value={lang} />
+          <input type="hidden" name="folio" value={r.folio} />
+          <input
+            className={`${s.choferInput} ${s.sinChofer}`}
+            name="vuelo"
+            defaultValue={r.vuelo || ""}
+            placeholder="Número de vuelo (AM 123)"
+            aria-label="Número de vuelo"
+            maxLength={12}
+            autoCapitalize="characters"
+            required
+          />
+          <button className={s.choferBoton} type="submit">Guardar vuelo</button>
+        </form>
+      )}
+      {faltaVuelo && errorVuelo && <p className={s.aviso}>Vuelo no válido: escribe aerolínea y número (p. ej. AM 123)</p>}
       <form action={guardarChofer} className={s.chofer}>
         <input type="hidden" name="lang" value={lang} />
         <input type="hidden" name="folio" value={r.folio} />
@@ -269,7 +294,8 @@ function Tarjeta({
         </a>
       )}
       <nav className={s.acciones}>
-        {telCh && (
+        {telCh && faltaVuelo && <span className={s.bloqueado}>Captura el vuelo para enviar al chofer</span>}
+        {telCh && !faltaVuelo && (
           <EnviarChofer
             className={s.enviar}
             wa={`https://wa.me/${telCh}?text=${encodeURIComponent(mensajeChofer(r, etiqueta, false))}`}
@@ -300,10 +326,10 @@ export default async function EquipoPage({
   searchParams,
 }: {
   params: Promise<{ lang: string }>;
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; vuelo?: string }>;
 }) {
   const { lang } = await params;
-  const { error } = await searchParams;
+  const { error, vuelo } = await searchParams;
   const clave = (await cookies()).get(COOKIE_EQUIPO)?.value || "";
   const [servicios, eventos, vehiculos] = clave
     ? await Promise.all([reservasEquipo(clave), eventosEquipo(clave), vehiculosEquipo(clave)])
@@ -344,7 +370,8 @@ export default async function EquipoPage({
         <div>
           <h1 className={s.titulo}>Servicios programados</h1>
           <p className={s.sub}>
-            {servicios.length} servicios · {servicios.filter((r) => !r.chofer).length} sin chofer · actualizado {ahora}
+            {servicios.length} servicios · {servicios.filter((r) => !r.chofer).length} sin chofer ·{" "}
+            {servicios.filter((r) => isAirportAddress(r.origen) && !esVueloValido(r.vuelo || "")).length} sin vuelo · actualizado {ahora}
           </p>
         </div>
         <nav className={s.acciones} style={{ marginTop: 0 }}>
@@ -381,6 +408,7 @@ export default async function EquipoPage({
               lang={lang}
               eventos={eventos.filter((ev) => ev.folio === r.folio)}
               vehiculos={vehiculos}
+              errorVuelo={vuelo === r.folio}
             />
           ))}
         </section>

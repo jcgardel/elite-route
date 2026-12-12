@@ -23,7 +23,6 @@ export default function UnidadSelect({
   const opcion = (v: Vehiculo) => (
     <option key={v.id} value={v.id}>
       {textoUnidad(v)}
-      {v.chofer ? ` (${v.chofer.split(" ")[0]})` : ""}
     </option>
   );
   return (

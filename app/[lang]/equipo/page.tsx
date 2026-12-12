@@ -4,6 +4,7 @@ import { buildGoogleCalendarUrl } from "@/lib/calendar";
 import { CHOFERES, choferDe, choferPorTel, type Chofer } from "@/lib/choferes";
 import {
   COOKIE_EQUIPO,
+  choferesEquipo,
   eventosEquipo,
   reservasEquipo,
   vehiculosEquipo,
@@ -13,8 +14,10 @@ import {
 } from "@/lib/reservas";
 import { primerTelefono, telefonos } from "@/lib/telefonos";
 import { textoUnidad } from "@/lib/unidades";
-import { entrar, guardarChofer, guardarUnidad, salir } from "./actions";
-import ChoferNombre from "./ChoferNombre";
+import { esVueloValido } from "@/lib/booking-form";
+import { isAirportAddress } from "@/lib/vehicles";
+import { entrar, guardarChofer, guardarUnidad, guardarVuelo, salir } from "./actions";
+import ChoferSelect, { type OpcionChofer } from "./ChoferSelect";
 import EnviarChofer from "./EnviarChofer";
 import ImagenChofer from "./ImagenChofer";
 import UnidadSelect from "./UnidadSelect";
@@ -147,22 +150,52 @@ function mensajeChofer(r: ServicioEquipo, etiqueta: string, conFicha: boolean) {
     .join("\n");
 }
 
+const ultimos10 = (tel: string) => tel.replace(/[^0-9]/g, "").slice(-10);
+
+/**
+ * Choferes para el selector: el directorio (con su WhatsApp ya formateado) y
+ * los del portal que no estén en él. Un mismo teléfono aparece una sola vez.
+ */
+function listaChoferes(db: { nombre: string; tel: string }[]): OpcionChofer[] {
+  const lista: OpcionChofer[] = [];
+  const vistos = new Set<string>();
+  const agregar = (nombre: string, tel: string) => {
+    const k = ultimos10(tel);
+    if (!nombre || (k && vistos.has(k)) || lista.some((c) => c.nombre === nombre)) return;
+    if (k) vistos.add(k);
+    lista.push({ nombre, tel });
+  };
+  for (const c of CHOFERES) agregar(c.nombre, c.tel);
+  // Primero los que ya traen lada (+1…), para que el teléfono extranjero no se tome como de México.
+  for (const c of [...db].sort((a, b) => Number(b.tel.startsWith("+")) - Number(a.tel.startsWith("+")))) {
+    const d = c.tel.replace(/[^0-9]/g, "");
+    agregar(c.nombre, c.tel.startsWith("+") ? c.tel : d.length === 10 ? `+52 ${d.slice(0, 2)} ${d.slice(2, 6)} ${d.slice(6)}` : c.tel);
+  }
+  return lista.sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+}
+
 function Tarjeta({
   r,
   lang,
   eventos,
   vehiculos,
+  choferes,
+  errorVuelo,
 }: {
   r: ServicioEquipo;
   lang: string;
   eventos: EventoChofer[];
   vehiculos: Vehiculo[];
+  choferes: OpcionChofer[];
+  errorVuelo: boolean;
 }) {
   const p = partes(r.servicio);
   const tel = primerTelefono(r.telefono);
   const telCh = telChofer(r.chofer_tel);
   const ch = choferDe(r.chofer) ?? choferPorTel(r.chofer_tel);
   const u = autoDe(r);
+  // Recogida en aeropuerto sin vuelo: no se puede monitorear la llegada ni mandar al chofer.
+  const faltaVuelo = isAirportAddress(r.origen) && !esVueloValido(r.vuelo || "");
   const etiqueta = p ? `${p.etiqueta} · ${p.hora}` : "Fecha y hora por confirmar";
   // La imagen subida a mano manda; si no hay, la ficha se genera sola en cuanto hay pago al chofer.
   const imagen = r.imagen_chofer
@@ -192,6 +225,7 @@ function Tarjeta({
       <header className={s.top}>
         <span className={s.hora}>{p ? p.hora : "Hora por confirmar"}</span>
         <span className={s.unidad}>{r.unidad}</span>
+        {faltaVuelo && <span className={s.faltaVuelo}>Falta vuelo</span>}
         <span className={r.estado === "Pagado" ? s.pagado : s.anticipo}>{r.estado}</span>
       </header>
       <p className={s.cliente}>
@@ -206,26 +240,37 @@ function Tarjeta({
           .join(" · ")}
       </p>
       {r.notas && <p className={s.notas}>{r.notas}</p>}
+      {faltaVuelo && (
+        <form action={guardarVuelo} className={s.chofer}>
+          <input type="hidden" name="lang" value={lang} />
+          <input type="hidden" name="folio" value={r.folio} />
+          <input
+            className={`${s.choferInput} ${s.sinChofer}`}
+            name="vuelo"
+            defaultValue={r.vuelo || ""}
+            placeholder="Número de vuelo (AM 123)"
+            aria-label="Número de vuelo"
+            maxLength={12}
+            autoCapitalize="characters"
+            required
+          />
+          <button className={s.choferBoton} type="submit">Guardar vuelo</button>
+        </form>
+      )}
+      {faltaVuelo && errorVuelo && <p className={s.aviso}>Vuelo no válido: escribe aerolínea y número (p. ej. AM 123)</p>}
       <form action={guardarChofer} className={s.chofer}>
         <input type="hidden" name="lang" value={lang} />
         <input type="hidden" name="folio" value={r.folio} />
-        <ChoferNombre
+        <ChoferSelect
           className={r.chofer ? s.choferInput : `${s.choferInput} ${s.sinChofer}`}
-          defaultValue={r.chofer || ""}
+          inputClassName={`${s.choferInput} ${s.telInput}`}
+          botonClassName={s.choferBoton}
+          choferes={choferes}
+          actual={r.chofer || ""}
+          actualTel={r.chofer_tel || ""}
         />
-        <input
-          className={telCh || !r.chofer ? `${s.choferInput} ${s.telInput}` : `${s.choferInput} ${s.telInput} ${s.faltaTel}`}
-          name="tel"
-          type="tel"
-          inputMode="tel"
-          list="telefonos"
-          defaultValue={r.chofer_tel || ""}
-          placeholder="WhatsApp"
-          aria-label="WhatsApp del chofer"
-          maxLength={20}
-        />
-        <button className={s.choferBoton} type="submit">Guardar</button>
       </form>
+      {r.chofer_tel && <p className={s.meta}>WhatsApp del chofer: {r.chofer_tel}</p>}
       {r.chofer && !telCh && <p className={s.aviso}>Falta el WhatsApp del chofer (10 dígitos)</p>}
       {eventos.length > 0 ? (
         <ul className={s.eventos}>
@@ -269,7 +314,8 @@ function Tarjeta({
         </a>
       )}
       <nav className={s.acciones}>
-        {telCh && (
+        {telCh && faltaVuelo && <span className={s.bloqueado}>Captura el vuelo para enviar al chofer</span>}
+        {telCh && !faltaVuelo && (
           <EnviarChofer
             className={s.enviar}
             wa={`https://wa.me/${telCh}?text=${encodeURIComponent(mensajeChofer(r, etiqueta, false))}`}
@@ -300,14 +346,14 @@ export default async function EquipoPage({
   searchParams,
 }: {
   params: Promise<{ lang: string }>;
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; vuelo?: string }>;
 }) {
   const { lang } = await params;
-  const { error } = await searchParams;
+  const { error, vuelo } = await searchParams;
   const clave = (await cookies()).get(COOKIE_EQUIPO)?.value || "";
-  const [servicios, eventos, vehiculos] = clave
-    ? await Promise.all([reservasEquipo(clave), eventosEquipo(clave), vehiculosEquipo(clave)])
-    : [null, [], []];
+  const [servicios, eventos, vehiculos, choferesDb] = clave
+    ? await Promise.all([reservasEquipo(clave), eventosEquipo(clave), vehiculosEquipo(clave), choferesEquipo(clave)])
+    : [null, [], [], []];
 
   if (!servicios) {
     return (
@@ -324,6 +370,7 @@ export default async function EquipoPage({
     );
   }
 
+  const choferes = listaChoferes(choferesDb);
   const dias = new Map<string, ServicioEquipo[]>();
   for (const r of servicios) {
     const k = partes(r.servicio)?.etiqueta || "Fecha por confirmar";
@@ -344,7 +391,8 @@ export default async function EquipoPage({
         <div>
           <h1 className={s.titulo}>Servicios programados</h1>
           <p className={s.sub}>
-            {servicios.length} servicios · {servicios.filter((r) => !r.chofer).length} sin chofer · actualizado {ahora}
+            {servicios.length} servicios · {servicios.filter((r) => !r.chofer).length} sin chofer ·{" "}
+            {servicios.filter((r) => isAirportAddress(r.origen) && !esVueloValido(r.vuelo || "")).length} sin vuelo · actualizado {ahora}
           </p>
         </div>
         <nav className={s.acciones} style={{ marginTop: 0 }}>
@@ -355,22 +403,6 @@ export default async function EquipoPage({
         </nav>
       </header>
       {servicios.length === 0 && <p className={s.sub}>No hay servicios próximos.</p>}
-      {/* Directorio de choferes + los ya usados, para no volver a escribirlos. */}
-      <datalist id="choferes">
-        {[...new Set([...CHOFERES.map((c) => c.nombre), ...servicios.map((r) => r.chofer).filter(Boolean)])].map((c) => (
-          <option key={c} value={c!} />
-        ))}
-      </datalist>
-      <datalist id="telefonos">
-        {[
-          ...new Map([
-            ...CHOFERES.map((c) => [c.tel, c.nombre] as [string, string]),
-            ...servicios.filter((r) => r.chofer_tel).map((r) => [r.chofer_tel!, r.chofer || ""] as [string, string]),
-          ]),
-        ].map(([tel, nombre]) => (
-          <option key={tel} value={tel} label={nombre} />
-        ))}
-      </datalist>
       {[...dias].map(([dia, lista]) => (
         <section key={dia}>
           <h2 className={s.dia}>{dia}</h2>
@@ -381,6 +413,8 @@ export default async function EquipoPage({
               lang={lang}
               eventos={eventos.filter((ev) => ev.folio === r.folio)}
               vehiculos={vehiculos}
+              choferes={choferes}
+              errorVuelo={vuelo === r.folio}
             />
           ))}
         </section>

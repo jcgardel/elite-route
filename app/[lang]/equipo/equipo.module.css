@@ -267,3 +267,17 @@
 .chofer select optgroup {
   color: #0b1220;
 }
+
+.faltaVuelo {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #eb5757;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.bloqueado {
+  font-size: 12px;
+  color: #eb5757;
+}

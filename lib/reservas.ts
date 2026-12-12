@@ -141,7 +141,36 @@ export type ServicioEquipo = {
   /** Lo que marcó el chofer en /chofer: en_camino, a_bordo o terminado. */
   estado_chofer?: string | null;
   estado_chofer_at?: string | null;
+  /** Unidad (auto) con la que se hace el servicio; al asignar chofer se pone su habitual. */
+  vehiculo_id?: string | null;
+  auto?: string | null;
+  auto_color?: string | null;
+  placa?: string | null;
 };
+
+/** Una unidad de la flota (tabla `vehicles`), para el selector de /equipo. */
+export type Vehiculo = {
+  id: string;
+  placa: string;
+  auto: string;
+  color: string | null;
+  categoria: string;
+  chofer: string | null;
+};
+
+/** Unidades activas para /equipo. [] si la clave no sirve. */
+export async function vehiculosEquipo(clave: string): Promise<Vehiculo[]> {
+  if (!clave) return [];
+  const res = await rpcEquipo("vehiculos_equipo", { p_clave: clave });
+  if (!res.ok) return [];
+  return (await res.json()) as Vehiculo[];
+}
+
+/** Cambia (o quita, con null) la unidad de un servicio desde /equipo. */
+export async function asignarUnidad(clave: string, folio: string, vehiculo: string | null): Promise<boolean> {
+  const res = await rpcEquipo("asignar_unidad", { p_clave: clave, p_folio: folio, p_vehiculo: vehiculo });
+  return res.ok && (await res.json()) === true;
+}
 
 async function rpcEquipo(fn: string, args: Record<string, unknown>) {
   return fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {

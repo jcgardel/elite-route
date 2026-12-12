@@ -73,3 +73,29 @@
   font-size: 12px;
   color: #f2c94c;
 }
+
+.unidadLabel {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #c7a46a;
+}
+
+.unidadSelect {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid rgba(199, 164, 106, 0.6);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-family: inherit;
+  font-size: 16px;
+}
+
+.unidadSelect option,
+.unidadSelect optgroup {
+  color: #0b1220;
+}

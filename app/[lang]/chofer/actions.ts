@@ -6,10 +6,16 @@ import {
   COOKIE_CHOFER,
   ESTADOS,
   WHATSAPP_SEGUIMIENTO,
+  elegirUnidadChofer,
   marcarEstadoChofer,
   portalChofer,
   type Gps,
 } from "@/lib/portal-chofer";
+import { textoUnidad } from "@/lib/unidades";
+
+function unidadTexto(u: { auto: string; color: string | null; placa: string } | undefined) {
+  return u ? `Unidad: ${textoUnidad(u)}` : "";
+}
 
 function gpsValido(gps: Gps | null): Gps | null {
   if (!gps) return null;
@@ -35,11 +41,18 @@ export async function marcarEstado(folio: string, estado: string, gps: Gps | nul
     `${e.texto} · ${folio}`,
     s?.cliente ? `Cliente: ${s.cliente}` : "",
     portal?.chofer ? `Chofer: ${portal.chofer}` : "",
+    unidadTexto(portal?.unidades.find((u) => u.id === s?.vehiculo_id)),
     punto ? `Ubicación: https://maps.google.com/?q=${punto.lat.toFixed(6)},${punto.lng.toFixed(6)}` : "Sin ubicación GPS",
   ]
     .filter(Boolean)
     .join("\n");
   return `https://wa.me/${WHATSAPP_SEGUIMIENTO}?text=${encodeURIComponent(texto)}`;
+}
+
+/** "¿Con qué unidad vas?": guarda la unidad del servicio. false si no se pudo. */
+export async function elegirUnidad(folio: string, vehiculo: string): Promise<boolean> {
+  const token = (await cookies()).get(COOKIE_CHOFER)?.value || "";
+  return elegirUnidadChofer(token, folio, vehiculo);
 }
 
 export async function salir(formData: FormData) {

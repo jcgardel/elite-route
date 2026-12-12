@@ -261,3 +261,9 @@
 .eventos a {
   color: #c7a46a;
 }
+
+/* Selector de unidad: las opciones se abren con fondo claro del sistema. */
+.chofer select option,
+.chofer select optgroup {
+  color: #0b1220;
+}

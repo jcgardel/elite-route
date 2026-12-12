@@ -1,0 +1,19 @@
+-- UNIDAD POR SERVICIO (12 dic 2026). Ya aplicado en Supabase (migraciones
+-- vehicles_por_servicio y unidad_por_servicio); aquí queda el registro.
+--
+-- * public.vehicles: catálogo de la flota y de los autos de choferes con auto
+--   propio (placa, marca, modelo, color, categoría, chofer habitual).
+-- * drivers.default_vehicle_id: unidad habitual del chofer.
+-- * reservations.vehicle_id: la unidad con la que se hace cada servicio.
+-- * Trigger reservations_unidad_default: al asignar o cambiar chofer pone su
+--   unidad habitual de la categoría reservada (privado.unidad_default); si no
+--   tiene, se queda la que había.
+-- * reservas_equipo: devuelve además vehiculo_id, auto, auto_color, placa.
+-- * vehiculos_equipo(p_clave): unidades activas para el selector de /equipo.
+-- * asignar_unidad(p_clave, p_folio, p_vehiculo): cambia la unidad desde /equipo.
+-- * chofer_portal: devuelve 'unidades' y vehiculo_id de cada servicio.
+-- * chofer_unidad(p_token, p_folio, p_vehiculo): el chofer confirma su unidad;
+--   si cambia, avisa por Telegram.
+--
+-- Ver las definiciones vigentes con:
+--   select pg_get_functiondef('public.reservas_equipo'::regproc);

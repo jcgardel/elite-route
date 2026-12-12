@@ -48,7 +48,7 @@ function filas(r: ServicioEquipo, llegada: boolean) {
     ["VUELO", [r.vuelo ? (llegada ? `${r.vuelo} · monitorear` : r.vuelo) : ""]],
     ["RECOGIDA", [r.origen]],
     ["DESTINO", [r.destino]],
-    ["UNIDAD", [r.unidad]],
+    ["UNIDAD", [r.unidad, r.placa ? [r.auto, r.auto_color, `Placas ${r.placa}`].filter(Boolean).join(" · ") : ""]],
     ["PASAJEROS", [r.pasajeros ? `${r.pasajeros} pax` : ""]],
     ["NOTAS", notas],
     ["CHOFER", [r.chofer ? `${r.chofer.split(" ")[0]}${r.chofer_tel ? ` · ${telMx(r.chofer_tel)}` : ""}` : ""]],

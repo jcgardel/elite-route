@@ -3,12 +3,22 @@ import { cookies } from "next/headers";
 import { buildGoogleCalendarUrl } from "@/lib/calendar";
 import { CHOFERES, choferDe, choferPorTel, type Chofer } from "@/lib/choferes";
 import { SITE } from "@/lib/i18n";
-import { COOKIE_EQUIPO, eventosEquipo, reservasEquipo, type EventoChofer, type ServicioEquipo } from "@/lib/reservas";
-import { entrar, guardarChofer, salir } from "./actions";
+import {
+  COOKIE_EQUIPO,
+  eventosEquipo,
+  reservasEquipo,
+  vehiculosEquipo,
+  type EventoChofer,
+  type ServicioEquipo,
+  type Vehiculo,
+} from "@/lib/reservas";
+import { mismaPlaca, textoUnidad } from "@/lib/unidades";
+import { entrar, guardarChofer, guardarUnidad, salir } from "./actions";
 import ChoferNombre from "./ChoferNombre";
 import EnviarChofer from "./EnviarChofer";
 import EnviarTarjeta from "./EnviarTarjeta";
 import ImagenChofer from "./ImagenChofer";
+import UnidadSelect from "./UnidadSelect";
 import s from "./equipo.module.css";
 
 /**
@@ -52,10 +62,20 @@ function fechaEn(servicio: string | null) {
   return `${DAYS[dia]}, ${MONTHS[+mo - 1]} ${+d} · ${h}:${mi}`;
 }
 
-/** Datos del chofer y su auto para el cliente, con la tarjeta (foto) del chofer. */
-function mensajeCliente(r: ServicioEquipo, ch: Chofer, etiqueta: string, en: boolean) {
+type Auto = { auto: string; color: string; placa: string };
+
+/** La unidad elegida para el servicio (no la de la tarjeta del chofer). */
+function autoDe(r: ServicioEquipo): Auto | null {
+  return r.placa ? { auto: r.auto || "", color: r.auto_color || "", placa: r.placa } : null;
+}
+
+/**
+ * Datos del chofer y la unidad del servicio para el cliente. La tarjeta (foto)
+ * del chofer trae impreso su auto habitual: sólo va si es la misma unidad.
+ */
+function mensajeCliente(r: ServicioEquipo, ch: Chofer, u: Auto, etiqueta: string, en: boolean) {
   const tel = ch.telCliente || ch.tel;
-  const tarjeta = `${SITE}/${en ? "en" : "es"}/conductor/${ch.tarjeta}`;
+  const tarjeta = mismaPlaca(ch.placa, u.placa) ? `${SITE}/${en ? "en" : "es"}/conductor/${ch.tarjeta}` : "";
   const nombre = (r.cliente || "").split(" ")[0];
   return (
     en
@@ -67,11 +87,10 @@ function mensajeCliente(r: ServicioEquipo, ch: Chofer, etiqueta: string, en: boo
           "",
           `Chauffeur: ${ch.nombre}`,
           `WhatsApp: ${tel}`,
-          `Vehicle: ${ch.auto} · ${COLOR_EN[ch.color] || ch.color}`,
-          `Plates: ${ch.placa}`,
+          `Vehicle: ${[u.auto, COLOR_EN[u.color] || u.color].filter(Boolean).join(" · ")}`,
+          `Plates: ${u.placa}`,
           "",
-          tarjeta,
-          "",
+          ...(tarjeta ? [tarjeta, ""] : []),
           "Thank you for choosing us.",
           "EliteRoute Team",
         ]
@@ -83,11 +102,10 @@ function mensajeCliente(r: ServicioEquipo, ch: Chofer, etiqueta: string, en: boo
           "",
           `Conductor: ${ch.nombre}`,
           `WhatsApp: ${tel}`,
-          `Vehículo: ${ch.auto} · ${ch.color}`,
-          `Placas: ${ch.placa}`,
+          `Vehículo: ${[u.auto, u.color].filter(Boolean).join(" · ")}`,
+          `Placas: ${u.placa}`,
           "",
-          tarjeta,
-          "",
+          ...(tarjeta ? [tarjeta, ""] : []),
           "Gracias por su preferencia.",
           "Equipo EliteRoute",
         ]
@@ -118,6 +136,7 @@ function mensajeChofer(r: ServicioEquipo, etiqueta: string) {
     `Recoger: ${r.origen}`,
     `Destino: ${r.destino}`,
     [r.vuelo ? `Vuelo ${r.vuelo}` : "", r.unidad, r.pasajeros ? `${r.pasajeros} pax` : ""].filter(Boolean).join(" · "),
+    r.placa ? `Unidad: ${textoUnidad({ auto: r.auto, color: r.auto_color, placa: r.placa })}` : "",
     r.notas ? `Notas: ${r.notas}` : "",
     r.pago_chofer ? `Pago al chofer: ${r.pago_chofer}` : "",
     "Confírmame de recibido, por favor.",
@@ -126,11 +145,22 @@ function mensajeChofer(r: ServicioEquipo, etiqueta: string) {
     .join("\n");
 }
 
-function Tarjeta({ r, lang, eventos }: { r: ServicioEquipo; lang: string; eventos: EventoChofer[] }) {
+function Tarjeta({
+  r,
+  lang,
+  eventos,
+  vehiculos,
+}: {
+  r: ServicioEquipo;
+  lang: string;
+  eventos: EventoChofer[];
+  vehiculos: Vehiculo[];
+}) {
   const p = partes(r.servicio);
   const tel = (r.telefono || "").replace(/[^0-9]/g, "");
   const telCh = telChofer(r.chofer_tel);
   const ch = choferDe(r.chofer) ?? choferPorTel(r.chofer_tel);
+  const u = autoDe(r);
   const etiqueta = p ? `${p.etiqueta} · ${p.hora}` : "Fecha y hora por confirmar";
   // La imagen subida a mano manda; si no hay, la ficha se genera sola en cuanto hay pago al chofer.
   const imagen = r.imagen_chofer
@@ -218,11 +248,17 @@ function Tarjeta({ r, lang, eventos }: { r: ServicioEquipo; lang: string; evento
           </p>
         )
       )}
-      {ch && (
-        <p className={s.meta}>
-          {ch.auto} · {ch.color} · Placas {ch.placa}
-        </p>
-      )}
+      <form action={guardarUnidad} className={s.chofer}>
+        <input type="hidden" name="lang" value={lang} />
+        <input type="hidden" name="folio" value={r.folio} />
+        <UnidadSelect
+          className={u || !r.chofer ? s.choferInput : `${s.choferInput} ${s.faltaTel}`}
+          vehiculos={vehiculos}
+          categoria={r.unidad}
+          actual={r.vehiculo_id}
+        />
+      </form>
+      {r.chofer && !u && <p className={s.aviso}>Falta elegir la unidad del servicio</p>}
       {r.pago_chofer && <p className={s.meta}>Pago al chofer: {r.pago_chofer}</p>}
       {imagen && (
         <a href={imagen} target="_blank" rel="noopener">
@@ -240,16 +276,16 @@ function Tarjeta({ r, lang, eventos }: { r: ServicioEquipo; lang: string; evento
             folio={r.folio}
           />
         )}
-        {tel && ch && (
-          <a className={s.enviar} href={`https://wa.me/${tel}?text=${encodeURIComponent(mensajeCliente(r, ch, etiqueta, false))}`}>
+        {tel && ch && u && (
+          <a className={s.enviar} href={`https://wa.me/${tel}?text=${encodeURIComponent(mensajeCliente(r, ch, u, etiqueta, false))}`}>
             Datos al cliente
           </a>
         )}
-        {tel && ch && (
-          <a href={`https://wa.me/${tel}?text=${encodeURIComponent(mensajeCliente(r, ch, etiqueta, true))}`}>EN</a>
+        {tel && ch && u && (
+          <a href={`https://wa.me/${tel}?text=${encodeURIComponent(mensajeCliente(r, ch, u, etiqueta, true))}`}>EN</a>
         )}
         <ImagenChofer folio={r.folio} lang={lang} tiene={!!r.imagen_chofer} />
-        {ch && <EnviarTarjeta tarjeta={ch.tarjeta} nombre={ch.nombre} />}
+        {ch && u && mismaPlaca(ch.placa, u.placa) && <EnviarTarjeta tarjeta={ch.tarjeta} nombre={ch.nombre} />}
         {tel && <a href={`tel:+${tel}`}>Llamar cliente</a>}
         {tel && <a href={`https://wa.me/${tel}`}>WhatsApp cliente</a>}
         {calendario && <a href={calendario}>+ Calendario</a>}
@@ -268,7 +304,9 @@ export default async function EquipoPage({
   const { lang } = await params;
   const { error } = await searchParams;
   const clave = (await cookies()).get(COOKIE_EQUIPO)?.value || "";
-  const [servicios, eventos] = clave ? await Promise.all([reservasEquipo(clave), eventosEquipo(clave)]) : [null, []];
+  const [servicios, eventos, vehiculos] = clave
+    ? await Promise.all([reservasEquipo(clave), eventosEquipo(clave), vehiculosEquipo(clave)])
+    : [null, [], []];
 
   if (!servicios) {
     return (
@@ -336,7 +374,13 @@ export default async function EquipoPage({
         <section key={dia}>
           <h2 className={s.dia}>{dia}</h2>
           {lista.map((r) => (
-            <Tarjeta key={r.folio} r={r} lang={lang} eventos={eventos.filter((ev) => ev.folio === r.folio)} />
+            <Tarjeta
+              key={r.folio}
+              r={r}
+              lang={lang}
+              eventos={eventos.filter((ev) => ev.folio === r.folio)}
+              vehiculos={vehiculos}
+            />
           ))}
         </section>
       ))}

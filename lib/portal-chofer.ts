@@ -34,9 +34,14 @@ export type ServicioChofer = {
   pagado: string | null;
   comprobante: string | null;
   estado: EstadoChofer | null;
+  /** Unidad con la que va; al asignarlo se pone su habitual. */
+  vehiculo_id: string | null;
 };
 
-export type PortalChofer = { chofer: string; servicios: ServicioChofer[] };
+/** Unidades para "¿Con qué unidad vas?". `mia`: la tiene asignada de habitual. */
+export type UnidadChofer = { id: string; placa: string; auto: string; color: string | null; categoria: string; mia: boolean };
+
+export type PortalChofer = { chofer: string; unidades: UnidadChofer[]; servicios: ServicioChofer[] };
 
 async function rpc(fn: string, args: Record<string, unknown>) {
   return fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
@@ -78,5 +83,12 @@ export async function marcarEstadoChofer(
     p_lng: gps?.lng ?? null,
     p_precision: gps?.precision ?? null,
   });
+  return res.ok && (await res.json()) === true;
+}
+
+/** El chofer confirma con qué unidad va. false si el servicio no es suyo. */
+export async function elegirUnidadChofer(token: string, folio: string, vehiculo: string): Promise<boolean> {
+  if (!token || !folio || !vehiculo) return false;
+  const res = await rpc("chofer_unidad", { p_token: token, p_folio: folio, p_vehiculo: vehiculo });
   return res.ok && (await res.json()) === true;
 }

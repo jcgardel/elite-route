@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { buildGoogleCalendarUrl } from "@/lib/calendar";
 import { CHOFERES, choferDe, choferPorTel, type Chofer } from "@/lib/choferes";
 import {
-  COOKIE_EQUIPO,
+  bitacoraEquipo,
   choferesEquipo,
   eventosEquipo,
   reservasEquipo,
   vehiculosEquipo,
+  sesionEquipo,
+  type CambioEquipo,
   type EventoChofer,
   type ServicioEquipo,
   type Vehiculo,
@@ -16,7 +17,9 @@ import { primerTelefono, telefonos } from "@/lib/telefonos";
 import { textoUnidad } from "@/lib/unidades";
 import { esVueloValido } from "@/lib/booking-form";
 import { isAirportAddress } from "@/lib/vehicles";
-import { entrar, guardarChofer, guardarUnidad, guardarVuelo, salir } from "./actions";
+import { claveEquipo, sesionPorRenovar } from "@/lib/sesion-equipo";
+import { redirect } from "next/navigation";
+import { enviarCodigo, entrar, entrarConCodigo, guardarChofer, guardarUnidad, guardarVuelo, salir } from "./actions";
 import ChoferSelect, { type OpcionChofer } from "./ChoferSelect";
 import EnviarChofer from "./EnviarChofer";
 import ImagenChofer from "./ImagenChofer";
@@ -40,6 +43,7 @@ const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "o
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const TIPO: Record<string, string> = { route: "Traslado", hour: "Por horas", day: "Por día" };
+const ACCION: Record<string, string> = { chofer: "Chofer", unidad: "Unidad", vuelo: "Vuelo" };
 const ESTADO_CHOFER: Record<string, string> = { en_camino: "En camino", a_bordo: "Pasajero a bordo", terminado: "Terminado" };
 
 const horaCdmx = (iso: string) =>
@@ -181,6 +185,7 @@ function Tarjeta({
   vehiculos,
   choferes,
   errorVuelo,
+  cambio,
 }: {
   r: ServicioEquipo;
   lang: string;
@@ -188,6 +193,7 @@ function Tarjeta({
   vehiculos: Vehiculo[];
   choferes: OpcionChofer[];
   errorVuelo: boolean;
+  cambio?: CambioEquipo;
 }) {
   const p = partes(r.servicio);
   const tel = primerTelefono(r.telefono);
@@ -307,6 +313,12 @@ function Tarjeta({
       </form>
       {r.chofer && !u && <p className={s.aviso}>Falta elegir la unidad del servicio</p>}
       {r.pago_chofer && <p className={s.meta}>Pago al chofer: {r.pago_chofer}</p>}
+      {cambio && (
+        <p className={s.meta}>
+          {ACCION[cambio.accion] || cambio.accion}
+          {cambio.detalle ? `: ${cambio.detalle}` : ""} · por {cambio.quien} · {horaCdmx(cambio.cuando)}
+        </p>
+      )}
       {imagen && (
         <a href={imagen} target="_blank" rel="noopener">
           {/* eslint-disable-next-line @next/next/no-img-element -- imagen privada, servida con la clave del equipo */}
@@ -346,29 +358,89 @@ export default async function EquipoPage({
   searchParams,
 }: {
   params: Promise<{ lang: string }>;
-  searchParams: Promise<{ error?: string; vuelo?: string }>;
+  searchParams: Promise<{ error?: string; vuelo?: string; paso?: string; email?: string }>;
 }) {
   const { lang } = await params;
-  const { error, vuelo } = await searchParams;
-  const clave = (await cookies()).get(COOKIE_EQUIPO)?.value || "";
-  const [servicios, eventos, vehiculos, choferesDb] = clave
-    ? await Promise.all([reservasEquipo(clave), eventosEquipo(clave), vehiculosEquipo(clave), choferesEquipo(clave)])
-    : [null, [], [], []];
+  const { error, vuelo, paso, email } = await searchParams;
+  // El token de acceso dura 1 h: si venció, se renueva (30 días) y se regresa aquí.
+  if (await sesionPorRenovar()) redirect(`/${lang}/equipo/sesion`);
+  const clave = await claveEquipo();
+  const [servicios, eventos, vehiculos, choferesDb, bitacora, miembro] = clave
+    ? await Promise.all([
+        reservasEquipo(clave),
+        eventosEquipo(clave),
+        vehiculosEquipo(clave),
+        choferesEquipo(clave),
+        bitacoraEquipo(clave),
+        sesionEquipo(),
+      ])
+    : [null, [], [], [], [], null];
 
   if (!servicios) {
     return (
       <main className={s.page}>
-        <form action={entrar} className={s.login}>
+        <div className={s.login}>
           <h1 className={s.titulo}>Servicios programados</h1>
           <p className={s.sub}>EliteRoute · Equipo</p>
-          <input type="hidden" name="lang" value={lang} />
-          <input className={s.input} name="clave" type="password" placeholder="Clave del equipo" autoComplete="current-password" required />
-          {error && <p className={s.error}>Clave incorrecta</p>}
-          <button className={s.boton} type="submit">Entrar</button>
-        </form>
+          {paso === "codigo" && email ? (
+            <>
+              <form action={entrarConCodigo} className={s.login} style={{ margin: 0 }}>
+                <input type="hidden" name="lang" value={lang} />
+                <input type="hidden" name="email" value={email} />
+                <p className={s.meta}>Te mandamos un código a {email}. Revisa también spam.</p>
+                <input
+                  className={s.input}
+                  name="codigo"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]{6,8}"
+                  maxLength={8}
+                  placeholder="Código de 6 dígitos"
+                  required
+                />
+                {error === "codigo" && <p className={s.error}>Código incorrecto o vencido</p>}
+                <button className={s.boton} type="submit">Entrar</button>
+              </form>
+              <form action={enviarCodigo}>
+                <input type="hidden" name="lang" value={lang} />
+                <input type="hidden" name="email" value={email} />
+                <button className={s.salir} type="submit">Reenviar código</button>
+              </form>
+              <a className={s.meta} href={`/${lang}/equipo`}>Usar otro correo</a>
+            </>
+          ) : (
+            <form action={enviarCodigo} className={s.login} style={{ margin: 0 }}>
+              <input type="hidden" name="lang" value={lang} />
+              <input
+                className={s.input}
+                name="email"
+                type="email"
+                autoComplete="email"
+                defaultValue={email || ""}
+                placeholder="Tu correo"
+                required
+              />
+              {error === "correo" && <p className={s.error}>Ese correo no tiene acceso o no se pudo mandar el código</p>}
+              <button className={s.boton} type="submit">Mandar código</button>
+            </form>
+          )}
+          <details>
+            <summary className={s.meta}>Entrar con la clave del equipo</summary>
+            <form action={entrar} className={s.login} style={{ margin: "8px 0 0" }}>
+              <input type="hidden" name="lang" value={lang} />
+              <input className={s.input} name="clave" type="password" placeholder="Clave del equipo" autoComplete="current-password" required />
+              {error === "1" && <p className={s.error}>Clave incorrecta</p>}
+              <button className={s.boton} type="submit">Entrar</button>
+            </form>
+          </details>
+        </div>
       </main>
     );
   }
+
+  // Último cambio de cada servicio (la bitácora viene de lo más nuevo a lo más viejo).
+  const ultimoCambio = new Map<string, CambioEquipo>();
+  for (const c of bitacora) if (!ultimoCambio.has(c.folio)) ultimoCambio.set(c.folio, c);
 
   const choferes = listaChoferes(choferesDb);
   const dias = new Map<string, ServicioEquipo[]>();
@@ -394,6 +466,7 @@ export default async function EquipoPage({
             {servicios.length} servicios · {servicios.filter((r) => !r.chofer).length} sin chofer ·{" "}
             {servicios.filter((r) => isAirportAddress(r.origen) && !esVueloValido(r.vuelo || "")).length} sin vuelo · actualizado {ahora}
           </p>
+          <p className={s.sub}>{miembro ? `Sesión: ${miembro}` : "Entraste con la clave compartida"}</p>
         </div>
         <nav className={s.acciones} style={{ marginTop: 0 }}>
           <form action={salir}>
@@ -415,6 +488,7 @@ export default async function EquipoPage({
               vehiculos={vehiculos}
               choferes={choferes}
               errorVuelo={vuelo === r.folio}
+              cambio={ultimoCambio.get(r.folio)}
             />
           ))}
         </section>

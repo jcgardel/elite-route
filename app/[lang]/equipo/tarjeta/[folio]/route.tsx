@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
-import { cookies } from "next/headers";
-import { COOKIE_EQUIPO, reservasEquipo, type ServicioEquipo } from "@/lib/reservas";
+import { asegurarSesion, claveEquipo } from "@/lib/sesion-equipo";
+import { reservasEquipo, type ServicioEquipo } from "@/lib/reservas";
 import { telefonos } from "@/lib/telefonos";
 
 /**
@@ -64,7 +64,8 @@ function alto(lista: [string, string[]][]) {
 
 export async function GET(_req: Request, { params }: { params: Promise<{ folio: string }> }) {
   const { folio } = await params;
-  const clave = (await cookies()).get(COOKIE_EQUIPO)?.value || "";
+  await asegurarSesion();
+  const clave = await claveEquipo();
   const r = (await reservasEquipo(clave))?.find((x) => x.folio === folio);
   if (!r || !r.pago_chofer) return new Response("No encontrada", { status: 404 });
 

@@ -174,6 +174,24 @@ export async function choferesEquipo(clave: string): Promise<{ nombre: string; t
   return (await res.json()) as { nombre: string; tel: string }[];
 }
 
+/** Un cambio hecho en /equipo y quién lo hizo. */
+export type CambioEquipo = { folio: string; accion: string; detalle: string | null; quien: string; cuando: string };
+
+/** Cambios recientes (lo más nuevo primero). [] si no hay acceso. */
+export async function bitacoraEquipo(clave: string): Promise<CambioEquipo[]> {
+  if (!clave) return [];
+  const res = await rpcEquipo("bitacora_equipo", { p_clave: clave });
+  if (!res.ok) return [];
+  return (await res.json()) as CambioEquipo[];
+}
+
+/** Nombre del miembro con sesión de correo, o null. */
+export async function sesionEquipo(): Promise<string | null> {
+  const res = await rpcEquipo("sesion_equipo", {});
+  if (!res.ok) return null;
+  return (await res.json()) as string | null;
+}
+
 /** Captura el número de vuelo desde /equipo. false si no es válido. */
 export async function guardarVuelo(clave: string, folio: string, vuelo: string): Promise<boolean> {
   const res = await rpcEquipo("guardar_vuelo", { p_clave: clave, p_folio: folio, p_vuelo: vuelo });
@@ -186,12 +204,15 @@ export async function asignarUnidad(clave: string, folio: string, vehiculo: stri
   return res.ok && (await res.json()) === true;
 }
 
+/** RPC de /equipo: con la sesión del miembro (si entró con correo) para que Postgres sepa quién es. */
 async function rpcEquipo(fn: string, args: Record<string, unknown>) {
+  const { tokenEquipo } = await import("./sesion-equipo");
+  const token = await tokenEquipo();
   return fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
     method: "POST",
     headers: {
       apikey: SUPABASE_PUBLISHABLE_KEY,
-      Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+      Authorization: `Bearer ${token || SUPABASE_PUBLISHABLE_KEY}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify(args),
@@ -222,16 +243,7 @@ export async function imagenChofer(clave: string, folio: string): Promise<{ tipo
  */
 export async function reservasEquipo(clave: string): Promise<ServicioEquipo[] | null> {
   if (!clave) return null;
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/reservas_equipo`, {
-    method: "POST",
-    headers: {
-      apikey: SUPABASE_PUBLISHABLE_KEY,
-      Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ p_clave: clave }),
-    cache: "no-store",
-  });
+  const res = await rpcEquipo("reservas_equipo", { p_clave: clave });
   if (!res.ok) return null;
   return (await res.json()) as ServicioEquipo[];
 }
@@ -256,16 +268,7 @@ export async function eventosEquipo(clave: string): Promise<EventoChofer[]> {
 
 /** Asigna (o quita, con texto vacío) el chofer de un servicio desde /equipo. */
 export async function asignarChofer(clave: string, folio: string, chofer: string, tel: string): Promise<boolean> {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/asignar_chofer`, {
-    method: "POST",
-    headers: {
-      apikey: SUPABASE_PUBLISHABLE_KEY,
-      Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ p_clave: clave, p_folio: folio, p_chofer: chofer, p_tel: tel }),
-    cache: "no-store",
-  });
+  const res = await rpcEquipo("asignar_chofer", { p_clave: clave, p_folio: folio, p_chofer: chofer, p_tel: tel });
   return res.ok;
 }
 

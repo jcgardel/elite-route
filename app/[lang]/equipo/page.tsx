@@ -11,6 +11,7 @@ import {
   type ServicioEquipo,
   type Vehiculo,
 } from "@/lib/reservas";
+import { primerTelefono, telefonos } from "@/lib/telefonos";
 import { textoUnidad } from "@/lib/unidades";
 import { entrar, guardarChofer, guardarUnidad, salir } from "./actions";
 import ChoferNombre from "./ChoferNombre";
@@ -119,13 +120,6 @@ function telChofer(tel: string | null) {
   return digitos.length > 10 ? digitos : "";
 }
 
-/** "19498877848" › "+19498877848"; 10 dígitos se dejan como celular de México. */
-function telLegible(tel: string | null) {
-  const d = (tel || "").replace(/[^0-9]/g, "");
-  if (!d) return "";
-  return d.length === 10 ? `${d.slice(0, 2)} ${d.slice(2, 6)} ${d.slice(6)}` : `+${d}`;
-}
-
 /**
  * Mensaje para el chofer, sin el precio al cliente. Con ficha (imagen), que ya
  * trae todo el detalle, va corto: lo que necesita a la mano (hora, recogida,
@@ -133,7 +127,6 @@ function telLegible(tel: string | null) {
  */
 function mensajeChofer(r: ServicioEquipo, etiqueta: string, conFicha: boolean) {
   const unidad = r.placa ? textoUnidad({ auto: r.auto, color: r.auto_color, placa: r.placa }) : r.unidad;
-  const cliente = [r.cliente, telLegible(r.telefono)].filter(Boolean).join(" · ");
   return [
     `*EliteRoute · ${r.folio}*`,
     `🗓 ${etiqueta}${r.tipo ? ` · ${TIPO[r.tipo]}` : ""}`,
@@ -141,7 +134,8 @@ function mensajeChofer(r: ServicioEquipo, etiqueta: string, conFicha: boolean) {
     `📍 *Recoger:* ${r.origen}`,
     conFicha ? null : `🏁 *Destino:* ${r.destino}`,
     r.vuelo ? `✈️ *Vuelo:* ${r.vuelo}` : null,
-    cliente ? `👤 ${cliente}${r.pasajeros ? ` · ${r.pasajeros} pax` : ""}` : null,
+    r.cliente ? `👤 ${r.cliente}${r.pasajeros ? ` · ${r.pasajeros} pax` : ""}` : null,
+    ...telefonos(r.telefono).map((t) => `📞 ${t.texto}`),
     `🚘 ${unidad}`,
     !conFicha && r.notas ? `📝 ${r.notas}` : null,
     r.pago_chofer ? `💵 *Tu pago:* ${r.pago_chofer}` : null,
@@ -165,7 +159,7 @@ function Tarjeta({
   vehiculos: Vehiculo[];
 }) {
   const p = partes(r.servicio);
-  const tel = (r.telefono || "").replace(/[^0-9]/g, "");
+  const tel = primerTelefono(r.telefono);
   const telCh = telChofer(r.chofer_tel);
   const ch = choferDe(r.chofer) ?? choferPorTel(r.chofer_tel);
   const u = autoDe(r);

@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { cookies } from "next/headers";
 import { COOKIE_EQUIPO, reservasEquipo, type ServicioEquipo } from "@/lib/reservas";
+import { telefonos } from "@/lib/telefonos";
 
 /**
  * Ficha del servicio para el chofer (azul marino/dorado, abajo "Pago al
@@ -44,7 +45,7 @@ function filas(r: ServicioEquipo, llegada: boolean) {
   return [
     ["FOLIO", [r.folio]],
     ["CLIENTE", [r.cliente || ""]],
-    ["TELÉFONO", [r.telefono || ""]],
+    ["TELÉFONO", telefonos(r.telefono).map((t) => t.texto)],
     ["VUELO", [r.vuelo ? (llegada ? `${r.vuelo} · monitorear` : r.vuelo) : ""]],
     ["RECOGIDA", [r.origen]],
     ["DESTINO", [r.destino]],

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { COOKIE_CHOFER, ESTADOS, portalChofer, type ServicioChofer, type UnidadChofer } from "@/lib/portal-chofer";
 import { salir } from "./actions";
+import { primerTelefono } from "@/lib/telefonos";
 import BotonesEstado from "./BotonesEstado";
 import e from "../equipo/equipo.module.css";
 import s from "./chofer.module.css";
@@ -65,7 +66,7 @@ function color(unidad: string) {
 
 function Proximo({ r, unidades }: { r: ServicioChofer; unidades: UnidadChofer[] }) {
   const p = partes(r.servicio);
-  const tel = (r.telefono || "").replace(/[^0-9]/g, "");
+  const tel = primerTelefono(r.telefono);
   const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.origen)}`;
   return (
     <article id={r.folio} className={`${e.card} ${color(r.unidad)}`}>

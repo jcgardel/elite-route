@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { COOKIE_CHOFER, ESTADOS, portalChofer, type ServicioChofer } from "@/lib/portal-chofer";
+import { COOKIE_CHOFER, ESTADOS, portalChofer, type ServicioChofer, type UnidadChofer } from "@/lib/portal-chofer";
 import { salir } from "./actions";
 import BotonesEstado from "./BotonesEstado";
 import e from "../equipo/equipo.module.css";
@@ -63,7 +63,7 @@ function color(unidad: string) {
   return e.sedan;
 }
 
-function Proximo({ r }: { r: ServicioChofer }) {
+function Proximo({ r, unidades }: { r: ServicioChofer; unidades: UnidadChofer[] }) {
   const p = partes(r.servicio);
   const tel = (r.telefono || "").replace(/[^0-9]/g, "");
   const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.origen)}`;
@@ -97,7 +97,7 @@ function Proximo({ r }: { r: ServicioChofer }) {
         {tel && <a href={`https://wa.me/${tel}`}>WhatsApp cliente</a>}
         <a href={mapa}>Mapa recogida</a>
       </nav>
-      <BotonesEstado folio={r.folio} actual={r.estado} />
+      <BotonesEstado folio={r.folio} actual={r.estado} categoria={r.unidad} unidades={unidades} vehiculo={r.vehiculo_id} />
     </article>
   );
 }
@@ -183,7 +183,7 @@ export default async function ChoferPage({
         <section key={dia}>
           <h2 className={e.dia}>{dia}</h2>
           {lista.map((r) => (
-            <Proximo key={r.folio} r={r} />
+            <Proximo key={r.folio} r={r} unidades={portal.unidades || []} />
           ))}
         </section>
       ))}

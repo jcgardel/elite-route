@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { telDeChofer } from "@/lib/choferes";
-import { COOKIE_EQUIPO, asignarChofer, reservasEquipo, subirImagenChofer } from "@/lib/reservas";
+import { COOKIE_EQUIPO, asignarChofer, asignarUnidad, reservasEquipo, subirImagenChofer } from "@/lib/reservas";
 import { avisarChofer } from "@/lib/aviso-chofer";
 
 const TIPOS = ["image/jpeg", "image/png", "image/webp"];
@@ -35,6 +35,16 @@ export async function guardarChofer(formData: FormData) {
       console.error("Aviso al chofer por WhatsApp:", error);
     }
   }
+  redirect(`/${lang}/equipo#${folio}`);
+}
+
+/** Cambia la unidad del servicio (selector de /equipo); vacío la quita. */
+export async function guardarUnidad(formData: FormData) {
+  const lang = String(formData.get("lang") || "es");
+  const folio = String(formData.get("folio") || "");
+  const vehiculo = String(formData.get("vehiculo") || "") || null;
+  const clave = (await cookies()).get(COOKIE_EQUIPO)?.value || "";
+  if (clave && folio) await asignarUnidad(clave, folio, vehiculo);
   redirect(`/${lang}/equipo#${folio}`);
 }
 

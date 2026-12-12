@@ -21,7 +21,6 @@ export const CHOFERES: Chofer[] = [
   { nombre: "Armando Soto", tel: "+52 55 5818 0877", auto: "Chevrolet Captiva", color: "Negro", placa: "X54-BPK", tarjeta: "armando-soto", alias: ["Don Armando"] },
   { nombre: "Luis Noriega", tel: "+52 56 2144 1945", auto: "Chevrolet Captiva", color: "Gris", placa: "LSH-295-C", tarjeta: "luis-noriega" },
   { nombre: "Paulo Traveseras", tel: "+52 55 7298 8365", auto: "Chevrolet Captiva", color: "Blanco", placa: "NAC-155-B", tarjeta: "paulo-traveseras", alias: ["Paulo Travesares", "Paulo"] },
-  { nombre: "José Gardel", tel: "+52 55 1836 3817", telCliente: "+52 55 4358 2919", auto: "Chevrolet Suburban", color: "Negro", placa: "RDZ-836-E", tarjeta: "jose-gardel" },
   { nombre: "Rodrigo Pineda", tel: "+52 55 4827 4770", auto: "Mercedes-Benz GLA", color: "Gris", placa: "H99-BNF", tarjeta: "rodrigo-pineda" },
   { nombre: "Itzel Sánchez", tel: "+52 55 4130 1651", auto: "Lexus ES", color: "Negro", placa: "41H-806", tarjeta: "itzel-sanchez", alias: ["Itzel", "Itzel Sanchez"] },
   { nombre: "Rubén Alejandro", tel: "+52 56 2022 0348", auto: "BMW X1", color: "Azul", placa: "G29-BPL", tarjeta: "ruben-alejandro" },
@@ -35,7 +34,7 @@ export const CHOFERES: Chofer[] = [
   { nombre: "Omar Pérez", tel: "+52 55 2891 5576", auto: "Audi A3", color: "Gris", placa: "NRB-130-B", tarjeta: "omar-perez", alias: ["Omar Perez"] },
   { nombre: "Gabriel Zúñiga", tel: "+52 55 2350 8983", auto: "Nissan Kicks", color: "Gris", placa: "54K-365", tarjeta: "gabriel-zuniga", alias: ["Gabriel"] },
   { nombre: "Oscar Flores", tel: "+52 56 3368 3841", auto: "Audi A4", color: "Gris", placa: "MYP-037-B", tarjeta: "oscar-flores", alias: ["Oscar"] },
-  { nombre: "José Delgadillo", tel: "+52 55 1836 3817", auto: "Cadillac Escalade", color: "Negro", placa: "PYB-623-F", tarjeta: "jose-delgadillo" },
+  { nombre: "José Delgadillo", tel: "+52 55 1836 3817", auto: "Cadillac Escalade", color: "Negro", placa: "PYB-623-F", tarjeta: "jose-delgadillo", alias: ["José Gardel"] },
 ];
 
 const clave = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();

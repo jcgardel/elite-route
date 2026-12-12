@@ -12,7 +12,7 @@ import { enviarPlantilla, whatsappConfigurado } from "./whatsapp";
  *
  * La plantilla debe tener 6 variables, en este orden:
  *   {{1}} nombre del chofer   {{2}} folio      {{3}} fecha y hora
- *   {{4}} origen              {{5}} destino    {{6}} unidad y pasajeros
+ *   {{4}} origen              {{5}} destino    {{6}} unidad (auto y placa) y pasajeros
  */
 export async function avisarChofer(chofer: string, tel: string, s: ServicioEquipo) {
   const plantilla = process.env.WA_PLANTILLA_CHOFER;
@@ -33,7 +33,7 @@ export async function avisarChofer(chofer: string, tel: string, s: ServicioEquip
     limpio(fecha),
     limpio(s.origen),
     limpio(s.destino),
-    limpio(`${s.unidad}${s.pasajeros ? ` · ${s.pasajeros} pax` : ""}`),
+    limpio([s.unidad, s.placa ? `${s.auto || ""} ${s.placa}`.trim() : "", s.pasajeros ? `${s.pasajeros} pax` : ""].filter(Boolean).join(" · ")),
   ]);
   return true;
 }

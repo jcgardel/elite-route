@@ -119,21 +119,37 @@ function telChofer(tel: string | null) {
   return digitos.length > 10 ? digitos : "";
 }
 
-/** Mensaje listo para el chofer: datos del servicio y lo que se le paga, sin el precio al cliente. */
-function mensajeChofer(r: ServicioEquipo, etiqueta: string) {
+/** "19498877848" › "+19498877848"; 10 dígitos se dejan como celular de México. */
+function telLegible(tel: string | null) {
+  const d = (tel || "").replace(/[^0-9]/g, "");
+  if (!d) return "";
+  return d.length === 10 ? `${d.slice(0, 2)} ${d.slice(2, 6)} ${d.slice(6)}` : `+${d}`;
+}
+
+/**
+ * Mensaje para el chofer, sin el precio al cliente. Con ficha (imagen), que ya
+ * trae todo el detalle, va corto: lo que necesita a la mano (hora, recogida,
+ * unidad, pago). Sin ficha, va completo.
+ */
+function mensajeChofer(r: ServicioEquipo, etiqueta: string, conFicha: boolean) {
+  const unidad = r.placa ? textoUnidad({ auto: r.auto, color: r.auto_color, placa: r.placa }) : r.unidad;
+  const cliente = [r.cliente, telLegible(r.telefono)].filter(Boolean).join(" · ");
   return [
-    `Servicio EliteRoute ${r.folio}`,
-    etiqueta,
-    `Cliente: ${r.cliente || ""}${r.telefono ? ` · ${r.telefono}` : ""}`,
-    `Recoger: ${r.origen}`,
-    `Destino: ${r.destino}`,
-    [r.vuelo ? `Vuelo ${r.vuelo}` : "", r.unidad, r.pasajeros ? `${r.pasajeros} pax` : ""].filter(Boolean).join(" · "),
-    r.placa ? `Unidad: ${textoUnidad({ auto: r.auto, color: r.auto_color, placa: r.placa })}` : "",
-    r.notas ? `Notas: ${r.notas}` : "",
-    r.pago_chofer ? `Pago al chofer: ${r.pago_chofer}` : "",
-    "Confírmame de recibido, por favor.",
+    `*EliteRoute · ${r.folio}*`,
+    `🗓 ${etiqueta}${r.tipo ? ` · ${TIPO[r.tipo]}` : ""}`,
+    "",
+    `📍 *Recoger:* ${r.origen}`,
+    conFicha ? null : `🏁 *Destino:* ${r.destino}`,
+    r.vuelo ? `✈️ *Vuelo:* ${r.vuelo}` : null,
+    cliente ? `👤 ${cliente}${r.pasajeros ? ` · ${r.pasajeros} pax` : ""}` : null,
+    `🚘 ${unidad}`,
+    !conFicha && r.notas ? `📝 ${r.notas}` : null,
+    r.pago_chofer ? `💵 *Tu pago:* ${r.pago_chofer}` : null,
+    "",
+    conFicha ? "Todo el detalle va en la ficha." : null,
+    "Confírmame de recibido, por favor 👍",
   ]
-    .filter(Boolean)
+    .filter((x) => x !== null)
     .join("\n");
 }
 
@@ -262,9 +278,9 @@ function Tarjeta({
         {telCh && (
           <EnviarChofer
             className={s.enviar}
-            wa={`https://wa.me/${telCh}?text=${encodeURIComponent(mensajeChofer(r, etiqueta))}`}
+            wa={`https://wa.me/${telCh}?text=${encodeURIComponent(mensajeChofer(r, etiqueta, false))}`}
             imagen={imagen}
-            mensaje={mensajeChofer(r, etiqueta)}
+            mensaje={mensajeChofer(r, etiqueta, !!imagen)}
             folio={r.folio}
           />
         )}

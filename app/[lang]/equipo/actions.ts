@@ -23,7 +23,9 @@ export async function guardarChofer(formData: FormData) {
   const lang = String(formData.get("lang") || "es");
   const folio = String(formData.get("folio") || "");
   const clave = (await cookies()).get(COOKIE_EQUIPO)?.value || "";
-  const chofer = String(formData.get("chofer") || "");
+  const elegido = String(formData.get("chofer") || "");
+  // "Otro chofer…" del selector: el nombre viene escrito a mano.
+  const chofer = elegido === "__otro" ? String(formData.get("chofer_otro") || "").trim() : elegido;
   // Sin teléfono escrito, se toma el del directorio.
   const tel = String(formData.get("tel") || "").trim() || telDeChofer(chofer);
   if (clave && folio && (await asignarChofer(clave, folio, chofer, tel)) && chofer && tel) {

@@ -166,6 +166,14 @@ export async function vehiculosEquipo(clave: string): Promise<Vehiculo[]> {
   return (await res.json()) as Vehiculo[];
 }
 
+/** Choferes activos (nombre y WhatsApp) para el selector de /equipo. [] si la clave no sirve. */
+export async function choferesEquipo(clave: string): Promise<{ nombre: string; tel: string }[]> {
+  if (!clave) return [];
+  const res = await rpcEquipo("choferes_equipo", { p_clave: clave });
+  if (!res.ok) return [];
+  return (await res.json()) as { nombre: string; tel: string }[];
+}
+
 /** Captura el número de vuelo desde /equipo. false si no es válido. */
 export async function guardarVuelo(clave: string, folio: string, vuelo: string): Promise<boolean> {
   const res = await rpcEquipo("guardar_vuelo", { p_clave: clave, p_folio: folio, p_vuelo: vuelo });

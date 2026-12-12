@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { telDeChofer } from "@/lib/choferes";
 import { COOKIE_EQUIPO, asignarChofer, asignarUnidad, guardarVuelo as guardarVueloRpc, reservasEquipo, subirImagenChofer } from "@/lib/reservas";
 import { avisarChofer } from "@/lib/aviso-chofer";
+import { asegurarSesion, cerrarSesion, claveEquipo, guardarSesion, pedirCodigo, verificarCodigo } from "@/lib/sesion-equipo";
 
 const TIPOS = ["image/jpeg", "image/png", "image/webp"];
 
@@ -13,7 +14,8 @@ const TIPOS = ["image/jpeg", "image/png", "image/webp"];
  * El navegador la reduce antes de mandarla; base64 vacío la quita.
  */
 export async function guardarImagenChofer(folio: string, tipo: string, base64: string): Promise<boolean> {
-  const clave = (await cookies()).get(COOKIE_EQUIPO)?.value || "";
+  await asegurarSesion();
+  const clave = await claveEquipo();
   if (!clave || !folio) return false;
   if (base64 && (!TIPOS.includes(tipo) || base64.length > 4 * 1024 * 1024)) return false;
   return subirImagenChofer(clave, folio, tipo, base64);
@@ -22,7 +24,8 @@ export async function guardarImagenChofer(folio: string, tipo: string, base64: s
 export async function guardarChofer(formData: FormData) {
   const lang = String(formData.get("lang") || "es");
   const folio = String(formData.get("folio") || "");
-  const clave = (await cookies()).get(COOKIE_EQUIPO)?.value || "";
+  await asegurarSesion();
+  const clave = await claveEquipo();
   const elegido = String(formData.get("chofer") || "");
   // "Otro chofer…" del selector: el nombre viene escrito a mano.
   const chofer = elegido === "__otro" ? String(formData.get("chofer_otro") || "").trim() : elegido;
@@ -45,7 +48,8 @@ export async function guardarUnidad(formData: FormData) {
   const lang = String(formData.get("lang") || "es");
   const folio = String(formData.get("folio") || "");
   const vehiculo = String(formData.get("vehiculo") || "") || null;
-  const clave = (await cookies()).get(COOKIE_EQUIPO)?.value || "";
+  await asegurarSesion();
+  const clave = await claveEquipo();
   if (clave && folio) await asignarUnidad(clave, folio, vehiculo);
   redirect(`/${lang}/equipo#${folio}`);
 }
@@ -55,7 +59,8 @@ export async function guardarVuelo(formData: FormData) {
   const lang = String(formData.get("lang") || "es");
   const folio = String(formData.get("folio") || "");
   const vuelo = String(formData.get("vuelo") || "");
-  const clave = (await cookies()).get(COOKIE_EQUIPO)?.value || "";
+  await asegurarSesion();
+  const clave = await claveEquipo();
   const ok = !!clave && !!folio && (await guardarVueloRpc(clave, folio, vuelo));
   redirect(`/${lang}/equipo${ok ? "" : `?vuelo=${encodeURIComponent(folio)}`}#${folio}`);
 }
@@ -77,7 +82,26 @@ export async function entrar(formData: FormData) {
   redirect(`/${lang}/equipo`);
 }
 
+/** Paso 1 del acceso con correo: manda el código. Sólo a correos dados de alta. */
+export async function enviarCodigo(formData: FormData) {
+  const lang = String(formData.get("lang") || "es");
+  const email = String(formData.get("email") || "").trim().toLowerCase();
+  const ok = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) && (await pedirCodigo(email));
+  redirect(`/${lang}/equipo?${ok ? "paso=codigo&" : "error=correo&"}email=${encodeURIComponent(email)}`);
+}
+
+/** Paso 2: valida el código y guarda la sesión (30 días). */
+export async function entrarConCodigo(formData: FormData) {
+  const lang = String(formData.get("lang") || "es");
+  const email = String(formData.get("email") || "").trim().toLowerCase();
+  const tokens = await verificarCodigo(email, String(formData.get("codigo") || ""));
+  if (!tokens) redirect(`/${lang}/equipo?paso=codigo&error=codigo&email=${encodeURIComponent(email)}`);
+  await guardarSesion(tokens);
+  redirect(`/${lang}/equipo`);
+}
+
 export async function salir(formData: FormData) {
   (await cookies()).delete(COOKIE_EQUIPO);
+  await cerrarSesion();
   redirect(`/${String(formData.get("lang") || "es")}/equipo`);
 }

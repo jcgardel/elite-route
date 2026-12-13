@@ -44,7 +44,7 @@ const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const TIPO: Record<string, string> = { route: "Traslado", hour: "Por horas", day: "Por día" };
 const ACCION: Record<string, string> = { chofer: "Chofer", unidad: "Unidad", vuelo: "Vuelo" };
-const ESTADO_CHOFER: Record<string, string> = { en_camino: "En camino", a_bordo: "Pasajero a bordo", terminado: "Terminado" };
+const ESTADO_CHOFER: Record<string, string> = { en_camino: "En camino", en_sitio: "Ya llegó", a_bordo: "Pasajero a bordo", terminado: "Terminado" };
 
 const horaCdmx = (iso: string) =>
   new Intl.DateTimeFormat("es-MX", { timeZone: "America/Mexico_City", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));

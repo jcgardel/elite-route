@@ -138,7 +138,7 @@ export type ServicioEquipo = {
   pago_chofer?: string | null;
   /** Ya se subió la imagen del servicio para el chofer (la que dice abajo "Pago al chofer"). */
   imagen_chofer?: boolean;
-  /** Lo que marcó el chofer en /chofer: en_camino, a_bordo o terminado. */
+  /** Lo que marcó el chofer en /chofer: en_camino, en_sitio, a_bordo o terminado. */
   estado_chofer?: string | null;
   estado_chofer_at?: string | null;
   /** Unidad (auto) con la que se hace el servicio; al asignar chofer se pone su habitual. */

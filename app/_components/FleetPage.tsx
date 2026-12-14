@@ -102,9 +102,9 @@ const DETALLE: Record<Category, { forEs: string; forEn: string; notEs: string; n
     forEn:
       "This is the efficient one: one or two people, hand luggage or a case each, within the city. Most business transfers fit here.",
     notEs:
-      "Con tres pasajeros y tres maletas se queda corta, y para un vuelo internacional con equipaje documentado también. Mejor subir una categoría que llegar y no cerrar la cajuela. Tampoco lleva chofer bilingüe: si eso te importa, la Executive es donde empieza.",
+      "Con cuatro pasajeros y más de dos maletas se queda corta, y para un vuelo internacional con equipaje documentado también. Mejor subir una categoría que llegar y no cerrar la cajuela. Tampoco lleva chofer bilingüe: si eso te importa, la Executive es donde empieza.",
     notEn:
-      "With three passengers and three cases it falls short, and the same goes for an international flight with checked bags. Better to go up a category than to arrive and not be able to close the boot. Its chauffeur does not speak English either: if that matters to you, the Executive is where it starts.",
+      "With four passengers and more than two cases it falls short, and the same goes for an international flight with checked bags. Better to go up a category than to arrive and not be able to close the boot. Its chauffeur does not speak English either: if that matters to you, the Executive is where it starts.",
   },
 };
 
@@ -164,7 +164,7 @@ const TX = {
       ],
       [
         "¿Cuántas maletas entran de verdad?",
-        "Dos en Sedan Lite, tres en Executive, cuatro en SUV Urban y seis en SUV Lux. En SUV Urban caben seis pasajeros con cuatro maletas. En SUV Lux caben seis pasajeros con seis maletas.",
+        "Tres en Sedan Lite y en Executive (con cuatro pasajeros, equipaje de mano o dos maletas), cuatro en SUV Urban y seis en SUV Lux. En SUV Urban caben seis pasajeros con cuatro maletas. En SUV Lux caben seis pasajeros con seis maletas.",
       ],
       [
         "¿Los autos son propios o subcontratados?",
@@ -265,7 +265,7 @@ const TX = {
       ],
       [
         "How many suitcases really fit?",
-        "Two in the Sedan Lite, three in the Executive, four in the SUV Urban and six in the SUV Lux. The SUV Urban takes six passengers with four cases. The SUV Lux takes six passengers with six cases.",
+        "Three in the Sedan Lite and the Executive (with four passengers, carry-on or two cases), four in the SUV Urban and six in the SUV Lux. The SUV Urban takes six passengers with four cases. The SUV Lux takes six passengers with six cases.",
       ],
       [
         "Are the cars your own or subcontracted?",

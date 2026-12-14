@@ -25,7 +25,7 @@ const PhoneField = dynamic(() => import("./PhoneField"), {
   ssr: false,
   loading: () => <div className="PhoneInput" aria-hidden="true" />,
 });
-import { type AirportCode, CAPACIDAD, cabeEn,
+import { type AirportCode, CAPACIDAD, cabeEn, paxConMaletas,
   detectZone,
   isAirportAddress,
   isAirportPlace,
@@ -293,8 +293,8 @@ const TX = {
     bags: "Bags",
     paxBagsHelp: "So we confirm everyone fits in the vehicle. A bag means a checked suitcase; cabin bags do not count.",
     sinUnidadesCta: "Assistance on WhatsApp",
-    alertCapacity: (cat: string, pax: number, bags: number, cabe: string) =>
-      `${cat} takes up to ${pax} passengers and ${bags} bags. For what you entered, choose ${cabe}.`,
+    alertCapacity: (cat: string, capacidad: string, cabe: string) =>
+      `${cat} takes ${capacidad}. For what you entered, choose ${cabe}.`,
     escLabel: "Guarantee the Cadillac Escalade 2027",
     escHelp: (pct: number) => `+${pct}% on the SUV Lux fare. Without it, we assign the Suburban High Country or the Cadillac Escalade 2027 depending on availability.`,
     escVehicle: "SUV Lux · Cadillac Escalade 2027 guaranteed",
@@ -491,8 +491,8 @@ const TX = {
     bags: "Maletas",
     paxBagsHelp: "Para confirmar que todos caben en el vehículo. Maleta es la documentada; el equipaje de mano no cuenta.",
     sinUnidadesCta: "Atención por WhatsApp",
-    alertCapacity: (cat: string, pax: number, bags: number, cabe: string) =>
-      `En ${cat} caben ${pax} pasajeros y ${bags} maletas. Para lo que indicaste, elige ${cabe}.`,
+    alertCapacity: (cat: string, capacidad: string, cabe: string) =>
+      `En ${cat} caben ${capacidad}. Para lo que indicaste, elige ${cabe}.`,
     escLabel: "Garantizar Cadillac Escalade 2027",
     escHelp: (pct: number) => `+${pct}% sobre la tarifa de SUV Lux. Sin esta opción asignamos la Suburban High Country o la Cadillac Escalade 2027 según disponibilidad.`,
     escVehicle: "SUV Lux · Cadillac Escalade 2027 garantizada",
@@ -1340,15 +1340,13 @@ export default function HomeClient({
    * desplegable no obliga a quien llame a la API directamente.
    */
   function avisoCapacidad(): string | null {
-    const c = CAPACIDAD[category];
     if (cabeEn(category, pasajeros, maletas)) return null;
     const caben = (Object.keys(CAPACIDAD) as Category[])
       .filter((k) => cabeEn(k, pasajeros, maletas))
       .map((k) => vehicles[k].name);
     return t.alertCapacity(
       vehicles[category].name,
-      c.pax,
-      c.maletas,
+      [capFor(category), noteFor(category)].filter(Boolean).join("; "),
       caben.length ? caben.join(lang === "es" ? " o " : " or ") : "—",
     );
   }
@@ -2668,9 +2666,10 @@ export default function HomeClient({
                         <span className="er-cat-name">{vehicles[k].name}</span>
                         <span className="er-cat-tag">{vehicles[k].tag}</span>
                         <span className="er-cat-specs">
-                          <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>{CAPACIDAD[k].pax} {t.catPax}</span>
+                          <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>{paxConMaletas(k)} {t.catPax}</span>
                           <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 7V4h6v3M9 20v1M15 20v1"/></svg>{CAPACIDAD[k].maletas} {t.catBags}</span>
                         </span>
+                        {noteFor(k) && <span className="er-cat-tag">{noteFor(k)}</span>}
                         <span className="er-cat-cta">{category === k ? t.catSelected : t.catSelect}</span>
                       </span>
                     </button>

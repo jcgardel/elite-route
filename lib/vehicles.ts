@@ -65,23 +65,36 @@ export const FEATURED: readonly Category[] = ["executive", "suv"];
  * Lite para cinco personas. El chofer se enteraba en la puerta.
  */
 export const CAPACIDAD: Record<Category, { pax: number; maletas: number }> = {
-  sedan: { pax: 3, maletas: 2 }, // 2 dic 2026: el dueño la regresó a 3 (4 desde el 25 nov).
-  executive: { pax: 3, maletas: 3 },
+  // 14 dic 2026, el dueño: 1-3 pasajeros con hasta 3 maletas; con 4 pasajeros,
+  // equipaje ligero (MALETAS_CON_4_EN_SEDAN). Así no se pierde al grupo de 4.
+  sedan: { pax: 4, maletas: 3 },
+  executive: { pax: 4, maletas: 3 },
   // 2 dic 2026, el dueño: seis pasajeros y cuatro maletas SÍ caben a la vez.
   minivan: { pax: 6, maletas: 4 },
   suv: { pax: 6, maletas: 6 }, // 2 dic 2026, el dueño: los dos máximos caben a la vez.
 };
 
+/** Sedanes: el cuarto pasajero sólo cabe con equipaje ligero (14 dic 2026). */
+export const SEDANES: readonly Category[] = ["sedan", "executive"];
+export const MALETAS_CON_4_EN_SEDAN = 2;
+
+/** Pasajeros que caben con el máximo de maletas: lo que se anuncia. */
+export const paxConMaletas = (c: Category) =>
+  SEDANES.includes(c) ? CAPACIDAD[c].pax - 1 : CAPACIDAD[c].pax;
+
 /** ¿Caben a la vez? La usan el cotizador, /api/checkout, /api/solicitud-whatsapp y el agente. */
 export function cabeEn(c: Category, pax: number, maletas: number): boolean {
   return (
     Number.isInteger(pax) && pax >= 1 && pax <= CAPACIDAD[c].pax &&
-    Number.isInteger(maletas) && maletas >= 0 && maletas <= CAPACIDAD[c].maletas
+    Number.isInteger(maletas) && maletas >= 0 && maletas <= CAPACIDAD[c].maletas &&
+    !(SEDANES.includes(c) && pax === CAPACIDAD[c].pax && maletas > MALETAS_CON_4_EN_SEDAN)
   );
 }
 
-const cap = (c: Category) => `1-${CAPACIDAD[c].pax} passengers · ${CAPACIDAD[c].maletas} bags`;
-const capEs = (c: Category) => `1-${CAPACIDAD[c].pax} pasajeros · ${CAPACIDAD[c].maletas} maletas`;
+const cap = (c: Category) => `1-${paxConMaletas(c)} passengers · ${CAPACIDAD[c].maletas} bags`;
+const capEs = (c: Category) => `1-${paxConMaletas(c)} pasajeros · ${CAPACIDAD[c].maletas} maletas`;
+const ligeroEn = `4 passengers with light luggage (carry-on or ${MALETAS_CON_4_EN_SEDAN} bags)`;
+const ligeroEs = `4 pasajeros con equipaje ligero (de mano o ${MALETAS_CON_4_EN_SEDAN} maletas)`;
 
 
 export const vehicles: Record<
@@ -104,12 +117,16 @@ export const vehicles: Record<
     name: "Sedan Lite",
     cap: cap("sedan"),
     capEs: capEs("sedan"),
+    note: ligeroEn,
+    noteEs: ligeroEs,
     tag: "Nissan · VW",
   },
   executive: {
     name: "Executive",
     cap: cap("executive"),
     capEs: capEs("executive"),
+    note: ligeroEn,
+    noteEs: ligeroEs,
     // Ya no hay Mercedes en la flota (el C200 se sustituyó por un Lexus ES).
     tag: "BMW · Lexus · Tesla",
   },
@@ -117,6 +134,8 @@ export const vehicles: Record<
     name: "SUV Urban",
     cap: cap("minivan"),
     capEs: capEs("minivan"),
+    note: "Ideal for 4 with full luggage",
+    noteEs: "Ideal para 4 con equipaje completo",
     tag: "Captiva",
   },
   suv: {

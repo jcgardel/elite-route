@@ -16,7 +16,7 @@ import {
   type ServiceType,
 } from "./booking";
 import { getStripe } from "./stripe";
-import { CAPACIDAD, cabeEn } from "./vehicles";
+import { cabeEn } from "./vehicles";
 import { escaladeLibre, hayHueco, ventanaDeOcupacion } from "./agenda";
 import { DEFAULT_LANG, isLang, path } from "./i18n";
 import {
@@ -169,12 +169,11 @@ export async function cotizar(
   // cada categoría caben a la vez (dueño, 2 dic 2026).
   const pasajeros = dato(body.pasajeros);
   const maletas = dato(body.maletas);
-  const cabe = CAPACIDAD[category];
   if (exigirCapacidad && (Number.isNaN(pasajeros) || Number.isNaN(maletas))) {
     return fallo(400, "Indica cuántos pasajeros y cuántas maletas viajan");
   }
   if (!cabeEn(category, Number.isNaN(pasajeros) ? 1 : pasajeros, Number.isNaN(maletas) ? 0 : maletas)) {
-    return fallo(400, `La categoría elegida admite ${cabe.pax} pasajeros y ${cabe.maletas} maletas`);
+    return fallo(400, `La categoría elegida admite ${[vehicles[category].capEs, vehicles[category].noteEs].filter(Boolean).join("; ")}`);
   }
 
   // Sin número de vuelo no se puede monitorear el vuelo, que es lo que el

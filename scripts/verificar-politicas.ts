@@ -14,9 +14,9 @@ import { MIN_ADVANCE_HOURS, URGENTE_HORAS, conRecargoUrgente } from "../lib/book
 const fallas: string[] = [];
 const espera = (ok: boolean, que: string) => { if (!ok) fallas.push(que); };
 
-// 1. Los valores autorizados por el dueño (2 dic 2026).
+// 1. Los valores autorizados por el dueño (2 dic 2026; sedanes 14 dic 2026).
 espera(JSON.stringify(CAPACIDAD) === JSON.stringify({
-  sedan: { pax: 3, maletas: 2 }, executive: { pax: 3, maletas: 3 },
+  sedan: { pax: 4, maletas: 3 }, executive: { pax: 4, maletas: 3 },
   minivan: { pax: 6, maletas: 4 }, suv: { pax: 6, maletas: 6 },
 }), "CAPACIDAD cambió");
 espera(LEGAL.whatsapp === "+52 55 4358 2919" && LEGAL.telefonoSchema === "+52-55-4358-2919", "teléfono");
@@ -28,7 +28,8 @@ espera(conRecargoUrgente(1000, 5.99) === 1200 && conRecargoUrgente(1000, 6) === 
 for (const c of CATEGORIES)
   for (let p = -1; p <= 8; p++)
     for (let m = -1; m <= 8; m++)
-      espera(cabeEn(c, p, m) === (p >= 1 && p <= CAPACIDAD[c].pax && m >= 0 && m <= CAPACIDAD[c].maletas), `${c} ${p}/${m}`);
+      espera(cabeEn(c, p, m) === (p >= 1 && p <= CAPACIDAD[c].pax && m >= 0 && m <= CAPACIDAD[c].maletas &&
+        !((c === "sedan" || c === "executive") && p === 4 && m > 2)), `${c} ${p}/${m}`);
 for (const malo of [NaN, Infinity, 1.5]) espera(!cabeEn("suv", malo, 0) && !cabeEn("suv", 1, malo), `suv ${malo}`);
 
 // 3. Nada escrito a mano fuera de su fuente.

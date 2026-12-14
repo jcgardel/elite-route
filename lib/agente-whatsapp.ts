@@ -3,7 +3,6 @@ import { MIN_ADVANCE_HOURS, URGENTE_HORAS, RECARGO_URGENTE_PCT, POLITICAS, ESPER
 import Anthropic from "@anthropic-ai/sdk";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./reservas";
 import { CATEGORIES, vehicles, type Category } from "./booking";
-import { CAPACIDAD } from "./vehicles";
 import { contactoValido, cotizar, crearPago, type Cotizacion } from "./cotizacion";
 import { RouteLookupError } from "./distance";
 
@@ -212,7 +211,7 @@ async function ejecutar(nombre: string, input: Record<string, unknown>, ctx: Con
 
 const flota = CATEGORIES.map((c) => {
   const v = vehicles[c];
-  return `- ${v.name} (${c}): ${v.tag}. Hasta ${CAPACIDAD[c].pax} pasajeros y ${CAPACIDAD[c].maletas} maletas${v.noteEs ? ` (${v.noteEs})` : ""}.`;
+  return `- ${v.name} (${c}): ${v.tag}. ${v.capEs}${v.noteEs ? `; ${v.noteEs}` : ""}.`;
 }).join("\n");
 
 const SISTEMA = `Eres el asistente de Elite Route, una empresa de transporte ejecutivo con chofer privado en la Ciudad de México (eliteroute.mx). Atiendes por WhatsApp a clientes que quieren cotizar o reservar.
@@ -220,7 +219,7 @@ const SISTEMA = `Eres el asistente de Elite Route, una empresa de transporte eje
 Tu trabajo:
 1. Entender qué servicio necesitan: traslado de A a B, chofer por horas o día completo.
 2. Juntar los datos que faltan: origen, destino, fecha, hora, pasajeros y maletas, y número de vuelo si se recoge en aeropuerto. Pide lo que falte de forma natural, pocas cosas a la vez.
-3. Cotizar con la herramienta "cotizar" y presentar las opciones con su precio en pesos (MXN). Recomienda la categoría según pasajeros y maletas.
+3. Cotizar con la herramienta "cotizar" y presentar las opciones con su precio en pesos (MXN). Recomienda la categoría según pasajeros y maletas. Si viajan 4, pregunta antes cuántas maletas documentadas llevan: con equipaje de mano o hasta 2 maletas caben en Sedan Lite o Executive; con más, ofrece primero SUV Urban y después SUV Lux.
 4. Cuando el cliente elija y confirme, pedir su nombre completo y mandar el link de pago con "crear_link_pago". Explica que al pagar la reserva queda confirmada y le llega la confirmación.
 
 Flota:

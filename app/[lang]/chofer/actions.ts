@@ -2,20 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import {
-  COOKIE_CHOFER,
-  ESTADOS,
-  WHATSAPP_SEGUIMIENTO,
-  elegirUnidadChofer,
-  marcarEstadoChofer,
-  portalChofer,
-  type Gps,
-} from "@/lib/portal-chofer";
-import { textoUnidad } from "@/lib/unidades";
-
-function unidadTexto(u: { auto: string; color: string | null; placa: string } | undefined) {
-  return u ? `Unidad: ${textoUnidad(u)}` : "";
-}
+import { COOKIE_CHOFER, ESTADOS, elegirUnidadChofer, marcarEstadoChofer, type Gps } from "@/lib/portal-chofer";
 
 function gpsValido(gps: Gps | null): Gps | null {
   if (!gps) return null;
@@ -25,28 +12,15 @@ function gpsValido(gps: Gps | null): Gps | null {
 }
 
 /**
- * Guarda el estado del servicio con la ubicación del teléfono y devuelve el
- * link de WhatsApp con el aviso para Kevin ya escrito; el chofer sólo le da
- * enviar. null si el servicio no es suyo o el link ya no sirve.
+ * Guarda el estado del servicio con la ubicación del teléfono. El aviso al
+ * equipo lo manda Postgres por Telegram ("Status Drivers", trigger
+ * notify_telegram_driver_status); ya no se abre WhatsApp. false si el
+ * servicio no es suyo o el link ya no sirve.
  */
-export async function marcarEstado(folio: string, estado: string, gps: Gps | null): Promise<string | null> {
+export async function marcarEstado(folio: string, estado: string, gps: Gps | null): Promise<boolean> {
   const e = ESTADOS.find((x) => x.valor === estado);
   const token = (await cookies()).get(COOKIE_CHOFER)?.value || "";
-  const punto = gpsValido(gps);
-  if (!e || !(await marcarEstadoChofer(token, folio, e.valor, punto))) return null;
-
-  const portal = await portalChofer(token);
-  const s = portal?.servicios.find((x) => x.folio === folio);
-  const texto = [
-    `${e.texto} · ${folio}`,
-    s?.cliente ? `Cliente: ${s.cliente}` : "",
-    portal?.chofer ? `Chofer: ${portal.chofer}` : "",
-    unidadTexto(portal?.unidades.find((u) => u.id === s?.vehiculo_id)),
-    punto ? `Ubicación: https://maps.google.com/?q=${punto.lat.toFixed(6)},${punto.lng.toFixed(6)}` : "Sin ubicación GPS",
-  ]
-    .filter(Boolean)
-    .join("\n");
-  return `https://wa.me/${WHATSAPP_SEGUIMIENTO}?text=${encodeURIComponent(texto)}`;
+  return !!e && (await marcarEstadoChofer(token, folio, e.valor, gpsValido(gps)));
 }
 
 /** "¿Con qué unidad vas?": guarda la unidad del servicio. false si no se pudo. */

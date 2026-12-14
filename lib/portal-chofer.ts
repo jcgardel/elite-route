@@ -9,9 +9,6 @@ import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./reservas";
  */
 export const COOKIE_CHOFER = "er_chofer";
 
-/** WhatsApp de Kevin, que da seguimiento a los choferes en cada servicio. */
-export const WHATSAPP_SEGUIMIENTO = "525551996496";
-
 export { ESTADOS, type EstadoChofer, type Gps } from "./estados-chofer";
 
 export type ServicioChofer = {

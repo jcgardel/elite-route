@@ -21,8 +21,8 @@ function ubicacion(): Promise<Gps | null> {
 
 /**
  * "¿Con qué unidad vas?" (viene marcada la habitual) y En camino / Pasajero a
- * bordo / Terminado: toma la ubicación del teléfono, guarda el estado y abre
- * WhatsApp con el aviso para Kevin. Sin unidad no se puede salir.
+ * bordo / Terminado: toma la ubicación del teléfono y guarda el estado; el
+ * aviso al equipo sale solo por Telegram. Sin unidad no se puede salir.
  */
 export default function BotonesEstado({
   folio,
@@ -41,6 +41,7 @@ export default function BotonesEstado({
   const [error, setError] = useState("");
   const [vehiculo, setVehiculo] = useState(inicial || "");
   const [guardando, setGuardando] = useState(false);
+  const [marcado, setMarcado] = useState(actual);
 
   const mias = unidades.filter((u) => u.mia || u.id === inicial);
   const categoriaServicio = unidades.filter((u) => !mias.includes(u) && deLaCategoria(u.categoria, categoria));
@@ -72,15 +73,14 @@ export default function BotonesEstado({
     setEnviando(estado);
     setError("");
     const gps = await ubicacion();
-    const wa = await marcarEstado(folio, estado, gps);
-    if (!wa) {
-      setEnviando(null);
+    const ok = await marcarEstado(folio, estado, gps);
+    setEnviando(null);
+    if (!ok) {
       setError("No se pudo guardar. Recarga la página e intenta de nuevo.");
       return;
     }
-    if (!gps) setError("Se guardó sin ubicación: activa el GPS y permite la ubicación para eliteroute.mx.");
-    setEnviando(null);
-    window.location.assign(wa);
+    setMarcado(estado);
+    setError(gps ? "" : "Se avisó sin ubicación: activa el GPS y permite la ubicación para eliteroute.mx.");
   }
 
   return (
@@ -106,12 +106,15 @@ export default function BotonesEstado({
             type="button"
             disabled={!!enviando || guardando}
             onClick={() => marcar(x.valor)}
-            className={actual === x.valor ? `${s.estado} ${s.actual}` : s.estado}
+            className={marcado === x.valor ? `${s.estado} ${s.actual}` : s.estado}
           >
             {enviando === x.valor ? "Ubicando…" : x.texto}
           </button>
         ))}
       </div>
+      {marcado && marcado !== actual && !error && (
+        <p className={s.aviso}>✓ {ESTADOS.find((x) => x.valor === marcado)?.texto}: aviso enviado al equipo.</p>
+      )}
       {error && <p className={s.aviso}>{error}</p>}
     </>
   );

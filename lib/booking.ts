@@ -183,8 +183,8 @@ export const MINIMO_DESDE_AEROPUERTO: Partial<Record<Category, number>> = {
   // baja de $950. Dejaba 17 % de margen a $936 (el afiliado cobra ~55 %).
   sedan: 950,
 };
-// SUV Lux: $1,950 desde el 29 nov 2026 (antes 2300; 2150 antes del 10 nov), igual al mínimo de traslado.
-export const MINIMO_HACIA_AEROPUERTO: Partial<Record<Category, number>> = { suv: 1950 };
+// SUV Lux: $2,100 desde el 13 dic 2026 (antes 1950 desde el 29 nov; 2300; 2150 antes del 10 nov).
+export const MINIMO_HACIA_AEROPUERTO: Partial<Record<Category, number>> = { suv: 2100 };
 
 /**
  * PRIMA POR RECOGER EN LA TERMINAL, sobre el precio de LLEVAR a esa misma
@@ -236,7 +236,8 @@ const SUV_LUX_AEROPUERTO: Record<AirportCode, ReadonlyArray<readonly [number, nu
     // 29 nov 2026: Centro baja a $2,300 recoger / $1,950 llevar. En las demás
     // zonas la columna "llevar" ya es la efectiva (recoger − $200, la brecha
     // del 16 nov), para que la brecha de cada zona salga de la propia tabla.
-    [8.5, 2300, 1950], // Centro / Roma / Condesa (antes 2500 / 2300)
+    // 13 dic 2026: llevar sube a $2,100 (antes $1,950); recoger sigue en $2,300.
+    [8.5, 2300, 2100], // Centro / Roma / Condesa (antes 2500 / 2300)
     [17.8, 2650, 2450], // Polanco / Lomas
     // 4 dic 2026 (auditoría tarifaria): Del Valle e Insurgentes Sur a
     // $2,750. Sin estos dos puntos la zona "sur" del B2B (20.6 km) salía

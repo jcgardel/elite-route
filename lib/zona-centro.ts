@@ -6,7 +6,7 @@ import { LEGS } from "./distances";
 /**
  * TARIFA FIJA AICM ↔ CENTRO / ROMA / CONDESA / JUÁREZ / REFORMA EN SUV LUX.
  * Decisión del dueño, 2 dic 2026: se cobra el precio publicado de la zona
- * ($2,300 desde el AICM, $1,950 hacia él) y no el de los km de cada dirección.
+ * ($2,300 desde el AICM, $2,100 hacia él desde el 13 dic 2026) y no el de los km de cada dirección.
  * Las demás categorías siguen por distancia.
  *
  * La zona se lee de la dirección que RESUELVE Google en el servidor, por

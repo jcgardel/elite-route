@@ -89,7 +89,9 @@ export default function TermsPage() {
         quote form. If you are travelling with more luggage than listed — or
         with special equipment — tell us beforehand so we can assign the right
         vehicle. The chauffeur may refuse a load that exceeds what the vehicle
-        can carry safely.
+        can carry safely. If the luggage exceeds the capacity of the booked
+        category, a change of category with the corresponding fare adjustment
+        will be required.
       </p>
 
       <h2>Changes and cancellations</h2>

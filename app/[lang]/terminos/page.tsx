@@ -87,7 +87,9 @@ export default function TerminosPage() {
         Cada categoría de vehículo indica su capacidad de pasajeros y maletas en
         el cotizador. Si viajas con más equipaje del indicado —o con equipo
         especial— avísanos antes para asignar la unidad adecuada. El chofer
-        puede rechazar carga que exceda la capacidad segura del vehículo.
+        puede rechazar carga que exceda la capacidad segura del vehículo. Si el
+        equipaje excede la capacidad de la categoría reservada, será necesario
+        cambiar de categoría con el ajuste de tarifa correspondiente.
       </p>
 
       <h2>Cambios y cancelaciones</h2>

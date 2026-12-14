@@ -434,6 +434,9 @@ const CORREO = {
     solicitudes: "Your requests",
     solicitudesNota: "We will confirm on WhatsApp if anything changes the price.",
     total: "Total paid",
+    // 14 dic 2026, el dueño: que el chofer no se quede con el problema en el aeropuerto.
+    equipaje:
+      "If your luggage exceeds the vehicle's capacity, a change of category with the corresponding fare adjustment will be required.",
     moneda:
       "The amount is in Mexican pesos. If you paid with a card from outside Mexico, your statement shows the charge in your own currency at Stripe's exchange rate.",
     referencia: "Payment reference:",
@@ -462,6 +465,8 @@ const CORREO = {
     solicitudes: "Tus solicitudes",
     solicitudesNota: "Te confirmamos por WhatsApp si algo cambia el precio.",
     total: "Total pagado",
+    equipaje:
+      "Si el equipaje excede la capacidad del vehículo, será necesario cambiar de categoría con el ajuste de tarifa correspondiente.",
     moneda:
       "El importe está en pesos mexicanos. Si pagaste con una tarjeta extranjera, el cargo aparece en tu moneda al tipo de cambio de Stripe.",
     referencia: "Referencia de pago:",
@@ -580,6 +585,7 @@ export async function sendClientConfirmationEmail(session: Stripe.Checkout.Sessi
                    así que decirlo dos veces sólo lo hace más largo. El aviso
                    sigue siendo imprescindible: si pagó en dólares, libras o
                    euros, el importe de su estado de cuenta NO es el de arriba. -->
+              <p style="margin:0 0 8px;font-size:12px;color:#555;line-height:1.6">${t.equipaje}</p>
               <p style="margin:0 0 8px;font-size:12px;color:#555;line-height:1.6">${t.moneda}</p>
               <p style="margin:0 0 8px;font-size:12px;color:#555;line-height:1.6">
                 ${t.referencia} <span style="color:#888;font-family:monospace">${session.id}</span>

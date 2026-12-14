@@ -59,7 +59,7 @@ export const tariffs: Record<Category, { km: number; hour: number; min: number }
   minivan: { km: 50, hour: 580, min: 700 },
   // SUV Lux, 8 nov 2026 (decisión del dueño): km +15 % (antes 73.5) y mínimo
   // de fórmula $1,650 con IVA. El mínimo de traslado que ve el cliente
-  // ($2,300 desde el 10 nov 2026) vive en MINIMO_TRASLADO_CON_IVA.
+  // ($2,100 desde el 13 dic 2026) vive en MINIMO_TRASLADO_CON_IVA.
   suv: { km: 84.5, hour: 900, min: 1650 / 1.16 },
 };
 
@@ -346,10 +346,11 @@ const PISO_FORANEO: Partial<Record<Category, (km: number) => number>> = {
  * final y no a `tariffs.min` para no inflar los traslados de aeropuerto, que
  * ya fija la tabla por zona (hacia la terminal: MINIMO_HACIA_AEROPUERTO).
  */
-// 29 nov 2026: baja a $1,950 (antes 2300) para recuperar reservas web.
+// 13 dic 2026: sube a $2,100, igual al mínimo de llevar al AICM (antes $1,950
+// desde el 29 nov; $2,300 antes).
 // Sedan Lite a $750 desde el 4 dic 2026 (auditoría tarifaria): a $696 era
 // el servicio con menos margen de todo el tarifario (11.6 %).
-const MINIMO_TRASLADO_CON_IVA: Partial<Record<Category, number>> = { suv: 1950, sedan: 750 };
+const MINIMO_TRASLADO_CON_IVA: Partial<Record<Category, number>> = { suv: 2100, sedan: 750 };
 
 /**
  * BRECHA MÁXIMA ENTRE RECOGER Y LLEVAR, con IVA. Decisión del dueño, 16 nov
@@ -425,8 +426,8 @@ export function calculatePrice(
       Math.min(pedido, techo),
       MINIMO_HACIA_AEROPUERTO[category] ?? 0,
       zona(true),
-      // En el mínimo de Centro la brecha es mayor ($350, 29 nov 2026): manda
-      // la que fija la tabla por zona si supera la general.
+      // Si la tabla por zona fija una brecha mayor que la general, manda
+      // la de la tabla (desde el 13 dic 2026 Centro queda en $200).
       brecha ? desdeFormula() - Math.max(brecha, zona(false) - zona(true)) : 0,
     );
   };

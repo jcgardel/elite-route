@@ -125,8 +125,8 @@ export const LEGAL = {
     },
     {
       nombre: "Supabase",
-      para: "Servicio que recibe los mensajes de WhatsApp y los pasa de forma segura al asistente.",
-      forWhat: "Service that receives WhatsApp messages and securely forwards them to the assistant.",
+      para: "Guardar las reservas y recibir los mensajes de WhatsApp, que pasa de forma segura al asistente.",
+      forWhat: "Storing bookings and receiving WhatsApp messages, which it securely forwards to the assistant.",
     },
   ],
 } as const;

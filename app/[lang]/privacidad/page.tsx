@@ -27,25 +27,25 @@ export default function PrivacidadPage() {
       page="privacy"
       kicker="Datos personales"
       title="Aviso de privacidad"
-      intro={`${LEGAL.responsable} recaba tus datos para cotizar y prestar un traslado. Aquí está exactamente qué se pide, para qué se usa, quién más lo ve y cómo pedir que se corrija o se borre.`}
+      intro={`${LEGAL.responsable} recaba sus datos para cotizar y prestar un traslado. Aquí está exactamente qué se pide, para qué se usa, quién más lo ve y cómo pedir que se corrija o se borre.`}
     >
-      <h2>Quién es responsable de tus datos</h2>
+      <h2>Quién es responsable de sus datos</h2>
       <p>
         <strong>{LEGAL.responsable}</strong>, que opera el sitio{" "}
         <a href={url("es", "home")}>{LEGAL.sitio}</a>, es responsable del
-        tratamiento de los datos personales que nos proporciones.
+        tratamiento de los datos personales que nos proporcione.
         {LEGAL.razonSocial ? ` Razón social: ${LEGAL.razonSocial}.` : ""}
         {LEGAL.rfc ? ` RFC: ${LEGAL.rfc}.` : ""}
         {LEGAL.domicilio ? ` Domicilio: ${LEGAL.domicilio}.` : ""}
       </p>
       <p>
-        Para cualquier asunto relacionado con tus datos personales, incluido el
-        ejercicio de tus derechos ARCO, el canal de contacto es{" "}
+        Para cualquier asunto relacionado con sus datos personales, incluido el
+        ejercicio de sus derechos ARCO, el canal de contacto es{" "}
         <a href={`mailto:${LEGAL.correoPrivacidad}`}>{LEGAL.correoPrivacidad}</a>.
       </p>
 
       <h2>Qué datos recabamos</h2>
-      <p>Sólo los necesarios para llevarte de un punto a otro y poder cobrarlo:</p>
+      <p>Sólo los necesarios para llevarlo de un punto a otro y poder cobrarlo:</p>
       <table className="lg-table">
         <tbody>
           <tr>
@@ -54,18 +54,18 @@ export default function PrivacidadPage() {
           </tr>
           <tr>
             <td>Al reservar</td>
-            <td>Nombre completo y número de teléfono. Stripe recaba además tu correo electrónico durante el pago.</td>
+            <td>Nombre completo y número de teléfono. Stripe recaba además su correo electrónico durante el pago.</td>
           </tr>
           <tr>
             <td>Al pagar</td>
             <td>
-              Los datos de tu tarjeta se capturan directamente en Stripe.{" "}
+              Los datos de su tarjeta se capturan directamente en Stripe.{" "}
               <strong>Nunca pasan por este sitio ni se guardan en nuestros servidores.</strong>
             </td>
           </tr>
           <tr>
             <td>Servicios corporativos</td>
-            <td>Nombre de la empresa, RFC, persona responsable y correo de contacto, cuando solicitas una cotización empresarial.</td>
+            <td>Nombre de la empresa, RFC, persona responsable y correo de contacto, cuando solicita una cotización empresarial.</td>
           </tr>
           <tr>
             <td>Cuando nos escribe por WhatsApp</td>
@@ -83,18 +83,18 @@ export default function PrivacidadPage() {
         y en qué paso del cotizador se queda, para saber qué parte del sitio
         falla. Está configurado sólo para medir —las señales de publicidad y
         la personalización de anuncios están desactivadas—, así que no
-        usamos esos datos para perseguirte con anuncios ni los compartimos
-        con nadie para ese fin. No usamos cookies de publicidad. Puedes
-        bloquear estas cookies desde tu navegador sin que el sitio deje de
+        usamos esos datos para perseguirlo con anuncios ni los compartimos
+        con nadie para ese fin. No usamos cookies de publicidad. Puede
+        bloquear estas cookies desde su navegador sin que el sitio deje de
         funcionar: el cotizador y el pago no dependen de ellas.
       </p>
 
       <h2>Para qué los usamos</h2>
       <ul>
-        <li>Calcular la ruta y el precio de tu traslado.</li>
+        <li>Calcular la ruta y el precio de su traslado.</li>
         <li>Prestar el servicio: asignar chofer y vehículo, y coordinar la recogida.</li>
-        <li>Cobrar la reserva y enviarte el comprobante y la confirmación.</li>
-        <li>Contactarte por WhatsApp, teléfono o correo sobre ese traslado en concreto.</li>
+        <li>Cobrar la reserva y enviarle el comprobante y la confirmación.</li>
+        <li>Contactarlo por WhatsApp, teléfono o correo sobre ese traslado en concreto.</li>
         <li>
           Contestar sus mensajes de WhatsApp. Las primeras respuestas las da un
           asistente automático con inteligencia artificial que cotiza con
@@ -103,12 +103,12 @@ export default function PrivacidadPage() {
           asistente no confirma reservas ni recibe pagos, y usted puede pedir en
           cualquier momento que le atienda una persona.
         </li>
-        <li>Emitir factura cuando la solicitas.</li>
+        <li>Emitir factura cuando la solicita.</li>
         <li>Cumplir obligaciones fiscales y contables.</li>
       </ul>
       <p>
-        No vendemos tus datos ni los compartimos con terceros para fines
-        publicitarios, y no te enviamos promociones salvo que lo pidas.
+        No vendemos sus datos ni los compartimos con terceros para fines
+        publicitarios, y no le enviamos promociones salvo que lo pida.
       </p>
 
       <h2>Quién más los procesa</h2>
@@ -142,18 +142,18 @@ export default function PrivacidadPage() {
         aclaraciones sobre un servicio.
       </p>
 
-      <h2>Tus derechos ARCO</h2>
+      <h2>Sus derechos ARCO</h2>
       <p>
-        Puedes solicitar en cualquier momento el <strong>acceso</strong> a tus
+        Puede solicitar en cualquier momento el <strong>acceso</strong> a sus
         datos personales, su <strong>rectificación</strong> cuando sean
         inexactos, su <strong>cancelación</strong> cuando consideres que no se
-        requieren, y <strong>oponerte</strong> a su uso para fines específicos.
-        También puedes revocar tu consentimiento.
+        requieren, y <strong>oponerse</strong> a su uso para fines específicos.
+        También puede revocar su consentimiento.
       </p>
       <p>
-        Escribe a <a href={`mailto:${LEGAL.correoPrivacidad}`}>{LEGAL.correoPrivacidad}</a>{" "}
-        indicando tu nombre, un medio de contacto y qué solicitas. Responderemos
-        por la misma vía. Ten en cuenta que hay información que no podemos
+        Escriba a <a href={`mailto:${LEGAL.correoPrivacidad}`}>{LEGAL.correoPrivacidad}</a>{" "}
+        indicando su nombre, un medio de contacto y qué solicita. Responderemos
+        por la misma vía. Tenga en cuenta que hay información que no podemos
         borrar de inmediato cuando existe una obligación fiscal de conservarla,
         y que el registro del pago vive también en Stripe.
       </p>

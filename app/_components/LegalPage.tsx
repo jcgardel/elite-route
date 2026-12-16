@@ -45,6 +45,9 @@ export default function LegalPage({
   children: React.ReactNode;
 }) {
   const t = TX[lang];
+  const fecha = page === "privacy"
+    ? { es: LEGAL.privacidadActualizado, en: LEGAL.privacyUpdated }
+    : { es: LEGAL.actualizado, en: LEGAL.updated };
   return (
     <>
       <style>{`
@@ -114,7 +117,7 @@ export default function LegalPage({
           <p className="lg-kicker">{kicker}</p>
           <h1 className="lg-title">{title}</h1>
           <p className="lg-intro">{intro}</p>
-          <p className="lg-updated">{t.updated}: {lang === "es" ? LEGAL.actualizado : LEGAL.updated}</p>
+          <p className="lg-updated">{t.updated}: {fecha[lang]}</p>
 
           <div className="lg-body">{children}</div>
 

@@ -83,6 +83,10 @@ export default function PrivacyPage() {
             <td>Company name, tax ID, contact person and email address, when you request a corporate quote.</td>
           </tr>
           <tr>
+            <td>When you message us on WhatsApp</td>
+            <td>Your number, your profile name and the content of your messages (route, date, time, flight, passengers, luggage and anything you share so we can quote or coordinate your transfer).</td>
+          </tr>
+          <tr>
             <td>Technical data</td>
             <td>IP address and access logs, which the hosting provider keeps in order to run the site and limit abuse of the quote form.</td>
           </tr>
@@ -106,6 +110,13 @@ export default function PrivacyPage() {
         <li>Providing the service: assigning a chauffeur and vehicle, and coordinating the pickup.</li>
         <li>Charging the booking and sending you the receipt and confirmation.</li>
         <li>Contacting you by WhatsApp, phone or email about that particular transfer.</li>
+        <li>
+          Answering your WhatsApp messages. First replies come from an automated
+          AI assistant that quotes with our rates and answers common questions.
+          When needed, the assistant passes the conversation to a person on our
+          team. The assistant does not confirm bookings or take payments, and
+          you can ask to speak with a person at any time.
+        </li>
         <li>Issuing an invoice when you request one.</li>
         <li>Meeting tax and accounting obligations.</li>
       </ul>
@@ -139,7 +150,9 @@ export default function PrivacyPage() {
         Transfer data is kept for as long as the client relationship lasts and
         afterwards for the period Mexican tax law requires for transaction
         records. The site&rsquo;s technical logs are kept for short periods set
-        by the hosting provider.
+        by the hosting provider. WhatsApp conversations are kept for as long as
+        the client relationship lasts and for the time needed to handle any
+        questions about a service.
       </p>
 
       <h2>Your ARCO rights</h2>

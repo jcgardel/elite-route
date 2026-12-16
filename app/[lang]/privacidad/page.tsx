@@ -68,6 +68,10 @@ export default function PrivacidadPage() {
             <td>Nombre de la empresa, RFC, persona responsable y correo de contacto, cuando solicitas una cotización empresarial.</td>
           </tr>
           <tr>
+            <td>Cuando nos escribe por WhatsApp</td>
+            <td>Su número, el nombre de su perfil y el contenido de sus mensajes (ruta, fecha, hora, vuelo, pasajeros, equipaje y lo que nos comparta para cotizar o coordinar su traslado).</td>
+          </tr>
+          <tr>
             <td>Datos técnicos</td>
             <td>Dirección IP y registros de acceso, que el alojamiento guarda para operar el sitio y limitar el abuso del cotizador.</td>
           </tr>
@@ -91,6 +95,14 @@ export default function PrivacidadPage() {
         <li>Prestar el servicio: asignar chofer y vehículo, y coordinar la recogida.</li>
         <li>Cobrar la reserva y enviarte el comprobante y la confirmación.</li>
         <li>Contactarte por WhatsApp, teléfono o correo sobre ese traslado en concreto.</li>
+        <li>
+          Contestar sus mensajes de WhatsApp. Las primeras respuestas las da un
+          asistente automático con inteligencia artificial que cotiza con
+          nuestras tarifas y resuelve dudas frecuentes. Cuando hace falta, el
+          asistente pasa la conversación a una persona de nuestro equipo. El
+          asistente no confirma reservas ni recibe pagos, y usted puede pedir en
+          cualquier momento que le atienda una persona.
+        </li>
         <li>Emitir factura cuando la solicitas.</li>
         <li>Cumplir obligaciones fiscales y contables.</li>
       </ul>
@@ -125,7 +137,9 @@ export default function PrivacidadPage() {
         cliente y después durante el plazo que exige la legislación fiscal
         mexicana para la documentación de operaciones. Los registros técnicos
         del sitio se conservan por periodos cortos, definidos por el proveedor
-        de alojamiento.
+        de alojamiento. Las conversaciones de WhatsApp se guardan mientras dure
+        la relación con el cliente y el tiempo necesario para atender
+        aclaraciones sobre un servicio.
       </p>
 
       <h2>Tus derechos ARCO</h2>

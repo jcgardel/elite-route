@@ -66,6 +66,9 @@ export const LEGAL = {
   actualizado: "2 de diciembre de 2026",
   /** La misma fecha para la versión en inglés. */
   updated: "December 2, 2026",
+  /** El aviso de privacidad lleva su propia fecha: cambia sin que cambien los términos. */
+  privacidadActualizado: "15 de diciembre de 2026",
+  privacyUpdated: "December 15, 2026",
 
   /**
    * Terceros que tratan datos del cliente. Cada uno está en el código:
@@ -114,6 +117,16 @@ export const LEGAL = {
       nombre: "Upstash",
       para: "Limitar las peticiones al cotizador para evitar abuso.",
       forWhat: "Rate-limiting quote requests to prevent abuse.",
+    },
+    {
+      nombre: "Cursor",
+      para: "Plataforma del asistente automático que lee y contesta los mensajes de WhatsApp.",
+      forWhat: "Platform for the automated assistant that reads and answers WhatsApp messages.",
+    },
+    {
+      nombre: "Supabase",
+      para: "Servicio que recibe los mensajes de WhatsApp y los pasa de forma segura al asistente.",
+      forWhat: "Service that receives WhatsApp messages and securely forwards them to the assistant.",
     },
   ],
 } as const;

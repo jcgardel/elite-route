@@ -5,7 +5,7 @@ sin `AGENTE_WHATSAPP_ACTIVO=si` no lee, no guarda y no contesta nada.
 
 ## Orden
 
-1. **Base de datos.** Aplicar `scripts/sql/2026-12-17-agente-whatsapp-flujo.sql`.
+1. ~~Base de datos.~~ Aplicada el 17 dic 2026 (`scripts/sql/2026-12-17-agente-whatsapp-flujo.sql`).
    Sólo agrega; el sitio no usa nada de ahí.
 2. **Variables en Vercel** (tabla de abajo).
 3. **Telegram.** Registrar el webhook del bot de atención una sola vez:

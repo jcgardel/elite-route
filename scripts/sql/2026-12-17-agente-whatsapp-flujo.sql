@@ -1,4 +1,5 @@
--- PENDIENTE DE APLICAR en Supabase (proyecto eliteroute).
+-- Aplicada en Supabase (proyecto eliteroute) el 2026-12-17 como migración
+-- `agente_whatsapp_flujo`. Se guarda aquí como referencia.
 -- Flujo del agente de WhatsApp aprobado por el dueño el 17 dic 2026.
 --
 -- Sólo agrega: una tabla nueva, columnas nuevas en privado.whatsapp_chats y

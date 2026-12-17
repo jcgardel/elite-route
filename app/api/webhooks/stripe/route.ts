@@ -5,6 +5,7 @@ import { getStripe } from "@/lib/stripe";
 import { enviarConversionGa4 } from "@/lib/analytics-server";
 import { apartar, ventanaDeOcupacion } from "@/lib/agenda";
 import { registrarReserva, cancelarReserva } from "@/lib/reservas";
+import { avisarPagoPorWhatsapp } from "@/lib/agente-pago";
 
 export async function POST(req: Request) {
   const signature = req.headers.get("stripe-signature");
@@ -75,6 +76,14 @@ export async function POST(req: Request) {
       sessionId: session.id,
       result: registroResult.status === "fulfilled" ? registroResult.value : String(registroResult.reason),
     });
+
+    // Folio y recibo por WhatsApp, sólo si la venta la cerró el agente. Va
+    // después del registro porque necesita el folio, y si falla no cuenta:
+    // la reserva está cobrada y el correo ya salió.
+    await avisarPagoPorWhatsapp(
+      session,
+      registroResult.status === "fulfilled" ? registroResult.value.folio : null,
+    ).catch((error) => console.error("Elite Route WhatsApp de pago:", error));
 
     console.info("Elite Route agenda:", {
       sessionId: session.id,

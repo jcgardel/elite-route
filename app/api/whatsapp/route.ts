@@ -1,7 +1,7 @@
 import { NextResponse, after } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { leerWebhook, marcarLeido, soloDigitos } from "@/lib/whatsapp";
-import { atenderMensaje, mensajeNuevo, pausarChat, PAUSA_HUMANO_HORAS } from "@/lib/agente-whatsapp";
+import { agenteActivo, anotarEco, atenderMensaje, enPruebas, mensajeNuevo, telefonoPermitido } from "@/lib/agente-whatsapp";
 import { choferPorTel } from "@/lib/choferes";
 
 /**
@@ -49,23 +49,27 @@ export async function POST(req: Request) {
     return new NextResponse(null, { status: 400 });
   }
 
+  // Apagado: se le contesta 200 a Meta, pero no se guarda ni se contesta nada.
+  if (!agenteActivo()) return new NextResponse(null, { status: 200 });
+
   const { mensajes, ecos } = leerWebhook(body);
 
   after(async () => {
-    // El dueño contestó desde el celular: el agente se hace a un lado.
+    // Alguien del equipo contestó desde el celular: el agente se hace a un lado.
     for (const e of ecos) {
-      await pausarChat(soloDigitos(e.para), PAUSA_HUMANO_HORAS).catch((err) =>
-        console.error("Agente WhatsApp: pausar chat", err),
-      );
+      if (!telefonoPermitido(e.para)) continue;
+      await anotarEco(soloDigitos(e.para), e.texto).catch((err) => console.error("Agente WhatsApp: eco", err));
     }
 
     for (const m of mensajes) {
       try {
+        if (!telefonoPermitido(m.de)) continue;
         if (!(await mensajeNuevo(m.wamid))) continue;
         // Los choferes también escriben a este número: eso lo ve el equipo.
-        if (choferPorTel(m.de)) continue;
+        // En pruebas no se filtran: el celular del dueño está en esa lista.
+        if (!enPruebas() && choferPorTel(m.de)) continue;
         await marcarLeido(m.wamid);
-        await atenderMensaje(soloDigitos(m.de), m.nombre, m.texto);
+        await atenderMensaje(m);
       } catch (error) {
         console.error("Agente WhatsApp: no se atendió el mensaje", m.wamid, error);
       }

@@ -58,6 +58,17 @@ export function soloDigitos(tel: string) {
   return tel.replace(/[^0-9]/g, "");
 }
 
+/**
+ * El teléfono como lo acepta el resto del sistema. WhatsApp identifica a los
+ * celulares de México con un 1 de más (5215512345678), y con él la validación
+ * rechaza el número: ningún cliente mexicano podría recibir su link de pago.
+ * Para CONTESTAR se sigue usando el que mandó WhatsApp.
+ */
+export function telefonoReserva(waId: string) {
+  const d = soloDigitos(waId);
+  return `+${/^521\d{10}$/.test(d) ? `52${d.slice(3)}` : d}`;
+}
+
 /** WhatsApp corta en 4096 caracteres; se parte por párrafos. */
 function partir(texto: string, limite = 4000) {
   if (texto.length <= limite) return [texto];
@@ -119,7 +130,7 @@ export type MensajeEntrante = {
   texto: string;
 };
 
-export type EcoDelDueno = { para: string };
+export type EcoDelDueno = { para: string; texto: string };
 
 type Cambio = {
   field?: string;
@@ -136,7 +147,7 @@ type Cambio = {
       image?: { caption?: string };
       document?: { caption?: string };
     }[];
-    message_echoes?: { to?: string }[];
+    message_echoes?: { to?: string; text?: { body?: string } }[];
   };
 };
 
@@ -154,7 +165,7 @@ export function leerWebhook(body: unknown): { mensajes: MensajeEntrante[]; ecos:
     for (const cambio of entry.changes || []) {
       const v = cambio.value || {};
       if (cambio.field === "smb_message_echoes") {
-        for (const e of v.message_echoes || []) if (e.to) ecos.push({ para: e.to });
+        for (const e of v.message_echoes || []) if (e.to) ecos.push({ para: e.to, texto: e.text?.body || "" });
         continue;
       }
       const nombre = v.contacts?.[0]?.profile?.name || "";

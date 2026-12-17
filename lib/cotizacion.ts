@@ -109,8 +109,8 @@ export function contactoValido(fullName: string, phone: string) {
 }
 
 /**
- * `exigirCapacidad`: obligatorio al COBRAR. Sin él (el agente dando precios
- * antes de preguntar cuántos son) los datos que falten no se comprueban.
+ * `exigirCapacidad`: obligatorio al COBRAR. Sin él (el agente dando precios)
+ * los datos que falten —pasajeros, maletas, vuelo— no se comprueban.
  */
 const dato = (v: unknown) => (v === undefined || v === null || v === "" ? NaN : Number(v));
 
@@ -180,7 +180,9 @@ export async function cotizar(
   // sitio promete en el hero, en el FAQ y en las páginas de ruta.
   // 30 nov 2026: sólo al RECOGER en terminal. Quien va hacia el aeropuerto
   // puede dejarlo vacío; si lo escribe, se guarda igual.
-  if (airportPickup && !esVueloValido(flightNumber)) {
+  // 17 dic 2026: sólo al COBRAR. El agente de WhatsApp da precios antes de
+  // pedir el vuelo; la web siempre cotiza el cobro con `exigirCapacidad`.
+  if (exigirCapacidad && airportPickup && !esVueloValido(flightNumber)) {
     return fallo(400, "El número de vuelo es obligatorio al recoger en el aeropuerto");
   }
 

@@ -245,6 +245,11 @@ const BLOQUEOS: { categoria: Cajon; desde: string; hasta: string }[] = [
   { categoria: "suv", desde: "2026-12-11", hasta: "2026-12-12" },
   // 10 dic 2026: la Escalade va todo el dom 13 dic con ER-0556-3 (11:00–21:00).
   { categoria: "escalade", desde: "2026-12-13", hasta: "2026-12-13" },
+  // 18 dic 2026: Escalade apartada para el paquete ER-0620 (cotizado, aún sin
+  // agendar, así que Supabase no lo devuelve): 27, 28 y 30 dic y 1 ene.
+  { categoria: "escalade", desde: "2026-12-27", hasta: "2026-12-28" },
+  { categoria: "escalade", desde: "2026-12-30", hasta: "2026-12-30" },
+  { categoria: "escalade", desde: "2027-01-01", hasta: "2027-01-01" },
 ];
 
 function bloqueadoAMano(categoria: Cajon, v: Ventana) {
@@ -271,20 +276,24 @@ type Ocupacion = {
   minutos: number | null; zona: string | null; aeropuerto: boolean | null;
 };
 
-async function ventanasSupabase(categoria: Category, v: Ventana): Promise<Ventana[]> {
+async function ventanasSupabase(categoria: Cajon, v: Ventana): Promise<Ventana[]> {
   const dia = (t: number) => new Date(t).toISOString().slice(0, 10);
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/ocupacion_categoria`, {
+  // La Escalade tiene su propia función: sólo los servicios que la llevan
+  // asignada o garantizada, vengan de la web, de WhatsApp o del panel.
+  const rpc = categoria === "escalade" ? "ocupacion_escalade" : "ocupacion_categoria";
+  const rango = { p_desde: dia(v.inicio), p_hasta: dia(v.fin) };
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${rpc}`, {
     method: "POST",
     headers: {
       apikey: SUPABASE_PUBLISHABLE_KEY,
       Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ p_categoria: vehicles[categoria].name, p_desde: dia(v.inicio), p_hasta: dia(v.fin) }),
+    body: JSON.stringify(categoria === "escalade" ? rango : { p_categoria: vehicles[categoria].name, ...rango }),
     cache: "no-store",
     signal: AbortSignal.timeout(4000),
   });
-  if (!res.ok) throw new Error(`Supabase ocupacion_categoria ${res.status}`);
+  if (!res.ok) throw new Error(`Supabase ${rpc} ${res.status}`);
   const filas = (await res.json()) as Ocupacion[];
   return filas.flatMap((f) => {
     const [fecha, hora] = f.servicio.replace(" ", "T").split("T");
@@ -366,11 +375,20 @@ export async function hayHueco(categoria: Category, v: Ventana): Promise<Hueco> 
 }
 
 /**
- * ¿Está libre la Escalade? Sólo mira las reservas que la garantizaron
- * (cajón "escalade" en Redis). Ante cualquier fallo contesta que sí.
+ * ¿Está libre la Escalade? Mira las reservas de la web que la garantizaron
+ * (cajón "escalade" en Redis) Y los servicios que ya la tienen en Supabase.
+ * 18 dic 2026: antes sólo veía Redis, y la web vendió la Escalade garantizada
+ * (ER-0706) encima de una apartada por WhatsApp (ER-0669). Sólo hay una.
+ * Ante cualquier fallo contesta que sí.
  */
 export async function escaladeLibre(v: Ventana): Promise<boolean> {
   if (bloqueadoAMano("escalade", v)) return false;
+  try {
+    const enSupabase = await ventanasSupabase("escalade", v);
+    if (enSupabase.some((a) => a.inicio <= v.fin && v.inicio <= a.fin)) return false;
+  } catch {
+    // Supabase caído no deja de vender: sigue con lo que tenga Redis.
+  }
   const redis = getRedis();
   if (!redis) return true;
   try {

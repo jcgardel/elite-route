@@ -81,7 +81,7 @@ const TX = {
     // espacio. Enlaza la página de SUV Lux (y ella enlaza de vuelta aquí).
     suvTitle: "En familia o con invitados: Suburban o Escalade",
     suvCopy:
-      "Si van hasta 6 personas o prefieren más espacio, el día a Teotihuacán también se hace en SUV Lux: Chevrolet Suburban High Country o Cadillac Escalade 2027, con el chofer esperando mientras recorren la zona. Se cotiza por WhatsApp con precio cerrado.",
+      "Si van hasta 6 personas o prefieren más espacio, el día a Teotihuacán también se hace en SUV Lux: Chevrolet Suburban High Country o Cadillac Escalade, con el chofer esperando mientras recorren la zona. Se cotiza por WhatsApp con precio cerrado.",
     suvCta: "Ver SUV Lux",
 
     quesTitle: "Qué es, y qué no",
@@ -182,7 +182,7 @@ const TX = {
     paqueteNota: `Based on a ${PAQUETE_HORAS}-hour quote with out-of-town expenses added. VAT included.`,
     suvTitle: "With family or guests: Suburban or Escalade",
     suvCopy:
-      "Travelling as a group of up to 6, or simply want more room? The Teotihuacán day also runs in SUV Lux: a Chevrolet Suburban High Country or a Cadillac Escalade 2027 with a bilingual chauffeur who waits while you explore. Quoted on WhatsApp at a closed price.",
+      "Travelling as a group of up to 6, or simply want more room? The Teotihuacán day also runs in SUV Lux: a Chevrolet Suburban High Country or a Cadillac Escalade with a bilingual chauffeur who waits while you explore. Quoted on WhatsApp at a closed price.",
     suvCta: "See SUV Lux",
 
     quesTitle: "What it is, and what it is not",

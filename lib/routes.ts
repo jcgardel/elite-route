@@ -661,7 +661,7 @@ export const ROUTES: Record<RouteKey, Route> = {
       suvLux: {
         title: "¿Llegas en vuelo privado? Suburban o Escalade",
         copy:
-          `La mayoría de los vuelos que aterrizan en Toluca son privados. Para ellos está SUV Lux: Chevrolet Suburban High Country o Cadillac Escalade 2027, hasta ${CAPACIDAD.suv.pax} pasajeros, con precio cerrado e IVA incluido. Te esperamos en el FBO o en la terminal, con el vuelo monitoreado.`,
+          `La mayoría de los vuelos que aterrizan en Toluca son privados. Para ellos está SUV Lux: Chevrolet Suburban High Country o Cadillac Escalade, hasta ${CAPACIDAD.suv.pax} pasajeros, con precio cerrado e IVA incluido. Te esperamos en el FBO o en la terminal, con el vuelo monitoreado.`,
         cta: "Ver SUV Lux",
       },
     },
@@ -722,7 +722,7 @@ export const ROUTES: Record<RouteKey, Route> = {
       suvLux: {
         title: "Flying private? Suburban or Escalade",
         copy:
-          `Most flights landing at Toluca are private. For them there is SUV Lux: a Chevrolet Suburban High Country or a Cadillac Escalade 2027, up to ${CAPACIDAD.suv.pax} passengers, bilingual chauffeur, fixed fare with VAT included. We meet you at the FBO or the terminal, with your flight tracked.`,
+          `Most flights landing at Toluca are private. For them there is SUV Lux: a Chevrolet Suburban High Country or a Cadillac Escalade, up to ${CAPACIDAD.suv.pax} passengers, bilingual chauffeur, fixed fare with VAT included. We meet you at the FBO or the terminal, with your flight tracked.`,
         cta: "See SUV Lux",
       },
     },

@@ -135,7 +135,7 @@ export async function cotizar(
   const quiereRedondo = Boolean(body.redondo);
   const horasEspera = Number(body.horasEspera);
   const flightNumber = String(body.flightNumber || "").trim().toUpperCase().slice(0, VUELO_MAX);
-  // Garantizar Cadillac Escalade 2027 (+20 %): sólo existe dentro de SUV Lux.
+  // Garantizar Cadillac Escalade (+20 %): sólo existe dentro de SUV Lux.
   const escalade = Boolean(body.escalade) && category === "suv";
 
   if (!CATEGORIES.includes(category) || !serviceTypes.includes(serviceType)) {
@@ -345,7 +345,7 @@ export async function crearPago(
   // La Escalade viaja en `escalade` y al frente de las notas, que es lo que
   // leen el equipo, el chofer y el correo del cliente.
   const notasEscalade = cot.escalade
-    ? `Cadillac Escalade 2027 garantizada${cot.notes ? ` · ${cot.notes}` : ""}`
+    ? `Cadillac Escalade garantizada${cot.notes ? ` · ${cot.notes}` : ""}`
     : cot.notes;
   // El equipo tiene que ver de un vistazo que es urgente: va al frente.
   const notasConEscalade = cot.urgente
@@ -396,7 +396,7 @@ export async function crearPago(
           currency: "mxn",
           unit_amount: cot.price * 100,
           product_data: {
-            name: `Elite Route · ${cot.vehicle}${cot.escalade ? " · Cadillac Escalade 2027 garantizada" : ""}`,
+            name: `Elite Route · ${cot.vehicle}${cot.escalade ? " · Cadillac Escalade garantizada" : ""}`,
             description: `${cot.serviceLabel} · ${cot.serviceDate} ${cot.serviceTime}`,
           },
         },

@@ -13,7 +13,7 @@ import { ESCALADE_PRIMA, HORAS_MIN_CATEGORIA } from "@/lib/service-limits";
 import { GOOGLE_PLACE_URL, GOOGLE_RATING, GOOGLE_REVIEW_COUNT, REVIEWS } from "@/lib/social-proof";
 
 /**
- * SUV Lux: Suburban High Country y Cadillac Escalade 2027 con chofer.
+ * SUV Lux: Suburban High Country y Cadillac Escalade con chofer.
  *
  * Decisión del dueño, 1 dic 2026: impulsar la categoría de ticket más alto.
  * En noviembre el sitio no apareció ni una vez en Google para "suburban con
@@ -77,14 +77,14 @@ const TX = {
     navQuote: "Cotizar",
     navQuoteFull: "Cotizar en SUV Lux",
     kicker: "SUV Lux · Ciudad de México",
-    title: "Suburban High Country y Cadillac Escalade 2027 con chofer",
+    title: "Suburban High Country y Cadillac Escalade con chofer",
     intro: (desde: string) =>
       `Camionetas de última generación, propias y aseguradas, con chofer profesional bilingüe. El precio es fijo, por vehículo y con IVA, y lo ves publicado antes de reservar: desde ${desde} del aeropuerto, sin cobros sorpresa.`,
     heroAlt: "SUV Lux de Elite Route: Suburban High Country o Cadillac Escalade",
     ctaTop: "Cotizar en SUV Lux",
 
     factModelValue: "Última generación",
-    factModelLabel: "Suburban High Country y Cadillac Escalade 2027, unidades propias",
+    factModelLabel: "Suburban High Country y Cadillac Escalade, unidades propias",
     factCapValue: `Hasta ${CAPACIDAD.suv.pax} pasajeros`,
     factCapLabel: `y ${CAPACIDAD.suv.maletas} maletas`,
     factPriceValue: "Precio publicado",
@@ -129,11 +129,11 @@ const TX = {
     faqs: (d: { aicm: string; h: string; pct: number }): ReadonlyArray<readonly [string, string]> => [
       [
         "¿Qué camionetas son?",
-        "Suburban High Country y Cadillac Escalade 2027, unidades propias y aseguradas, con monitoreo GPS. Se reserva la categoría SUV Lux y la unidad se asigna según disponibilidad.",
+        "Suburban High Country y Cadillac Escalade, unidades propias y aseguradas, con monitoreo GPS. Se reserva la categoría SUV Lux y la unidad se asigna según disponibilidad.",
       ],
       [
         "¿Puedo pedir que me toque la Escalade?",
-        `Sí. Al cotizar en SUV Lux marca "Garantizar Cadillac Escalade 2027" y se suma el ${d.pct}% al precio. Sin esa opción te puede tocar cualquiera de las dos.`,
+        `Sí. Al cotizar en SUV Lux marca "Garantizar Cadillac Escalade" y se suma el ${d.pct}% al precio. Sin esa opción te puede tocar cualquiera de las dos.`,
       ],
       [
         "¿Cuánto cuesta una Suburban con chofer en la CDMX?",
@@ -180,14 +180,14 @@ const TX = {
     navQuote: "Quote",
     navQuoteFull: "Get a quote in SUV Lux",
     kicker: "SUV Lux · Mexico City",
-    title: "Suburban High Country and Cadillac Escalade 2027 with a chauffeur",
+    title: "Suburban High Country and Cadillac Escalade with a chauffeur",
     intro: (desde: string) =>
       `Latest-generation SUVs, our own and insured, with a professional bilingual chauffeur. The price is fixed, per vehicle and VAT included, and you see it published before you book: from ${desde} MXN from the airport, no surprise charges.`,
     heroAlt: "Elite Route SUV Lux: Suburban High Country or Cadillac Escalade",
     ctaTop: "Get a quote in SUV Lux",
 
     factModelValue: "Latest generation",
-    factModelLabel: "Suburban High Country and Cadillac Escalade 2027, our own vehicles",
+    factModelLabel: "Suburban High Country and Cadillac Escalade, our own vehicles",
     factCapValue: `Up to ${CAPACIDAD.suv.pax} passengers`,
     factCapLabel: `and ${CAPACIDAD.suv.maletas} bags`,
     factPriceValue: "Published price",
@@ -232,11 +232,11 @@ const TX = {
     faqs: (d: { aicm: string; h: string; pct: number }): ReadonlyArray<readonly [string, string]> => [
       [
         "Which SUVs are they?",
-        "Suburban High Country and Cadillac Escalade 2027, our own insured vehicles with GPS monitoring. You book the SUV Lux category and the vehicle is assigned according to availability.",
+        "Suburban High Country and Cadillac Escalade, our own insured vehicles with GPS monitoring. You book the SUV Lux category and the vehicle is assigned according to availability.",
       ],
       [
         "Can I make sure I get the Escalade?",
-        `Yes. When you get a quote in SUV Lux, tick "Guarantee the Cadillac Escalade 2027" and ${d.pct}% is added to the price. Without it you may get either one.`,
+        `Yes. When you get a quote in SUV Lux, tick "Guarantee the Cadillac Escalade" and ${d.pct}% is added to the price. Without it you may get either one.`,
       ],
       [
         "How much is a Suburban with a driver in Mexico City?",

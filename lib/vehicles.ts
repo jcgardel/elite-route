@@ -143,7 +143,7 @@ export const vehicles: Record<
     cap: cap("suv"),
     capEs: capEs("suv"),
     // 16 nov 2026: dos unidades propias. La Escalade se puede garantizar (+20 %).
-    tag: "Suburban High Country · Cadillac Escalade 2027",
+    tag: "Suburban High Country · Cadillac Escalade",
   },
 };
 

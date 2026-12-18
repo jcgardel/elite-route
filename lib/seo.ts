@@ -207,14 +207,14 @@ const COPY: Partial<Record<Page, Record<Lang, Copy>>> = {
     en: {
       title: "Luxury SUV with Chauffeur Mexico City from {desde} MXN",
       description:
-        "Suburban High Country and Cadillac Escalade 2027 with a professional chauffeur in Mexico City. Fixed published price with VAT, from {desde} MXN from the airport.",
+        "Suburban High Country and Cadillac Escalade with a professional chauffeur in Mexico City. Fixed published price with VAT, from {desde} MXN from the airport.",
       keywords:
         "luxury SUV with driver Mexico City, Suburban with chauffeur Mexico City, Escalade with driver Mexico City, luxury SUV airport transfer Mexico City, black SUV service CDMX",
     },
     es: {
       title: "Suburban y Escalade con Chofer en CDMX desde {desde}",
       description:
-        "Suburban High Country y Cadillac Escalade 2027 con chofer profesional en CDMX. Precio fijo publicado con IVA: desde {desde} del aeropuerto, sin cobros sorpresa.",
+        "Suburban High Country y Cadillac Escalade con chofer profesional en CDMX. Precio fijo publicado con IVA: desde {desde} del aeropuerto, sin cobros sorpresa.",
       keywords:
         "suburban con chofer cdmx, renta de suburban con chofer, escalade con chofer cdmx, camioneta de lujo con chofer, camioneta con chofer aeropuerto cdmx, renta de camioneta de lujo con chofer",
     },

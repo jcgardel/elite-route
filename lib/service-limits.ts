@@ -329,6 +329,13 @@ export const TARIFAS_EVENTO: ReadonlyArray<{
     origenes: ZONA_GNP,
     madrugada: true,
   },
+  // 18 dic 2026: Navidad y Año Nuevo, +20 % en todas las categorías y en toda
+  // la ciudad. Cuenta también la madrugada siguiente (antes de las 05:00).
+  {
+    fechas: ["2026-12-25", "2026-12-31"],
+    factor: { sedan: 1.2, executive: 1.2, minivan: 1.2, suv: 1.2 },
+    madrugada: true,
+  },
 ];
 
 function normalizar(s: string) {

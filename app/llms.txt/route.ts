@@ -103,8 +103,7 @@ ${rutas}
 ## How to book
 
 - Online with an instant fixed price: ${url(LANG, "home")}#quote (Spanish: ${url("es", "home")}#quote). Payment by card, Apple Pay or Google Pay through Stripe.
-- WhatsApp: ${LEGAL.whatsapp} (${LEGAL.whatsappUrl})
-- Phone: ${LEGAL.telefono}
+- WhatsApp (messages only, no calls): ${LEGAL.whatsapp} (${LEGAL.whatsappUrl})
 - Email (corporate): ${LEGAL.correoComercial}
 - Google reviews: ${GOOGLE_PLACE_URL}
 

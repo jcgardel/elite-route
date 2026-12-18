@@ -24,7 +24,7 @@ const TX = {
   es: {
     services: "Servicios", routes: "Rutas", fleet: "Flota", companies: "Empresas",
     about: "Nosotros", contact: "Contacto", quote: "Cotizar", menu: "Menú",
-    call: `Llamar al ${LEGAL.telefono}`,
+    call: `WhatsApp ${LEGAL.whatsapp}`,
     pay: "Pagos procesados por", billing: "Facturación CFDI", rights: "Elite Route MX · Ciudad de México",
     rates: "Tarifas", hourly: "Chofer por horas", airport: "Traslados de aeropuerto",
     chauffeur: "Chofer privado", executive: "Transporte ejecutivo", dayTrips: "Excursiones de un día", terms: "Términos", privacy: "Aviso de privacidad",
@@ -32,14 +32,13 @@ const TX = {
   en: {
     services: "Services", routes: "Routes", fleet: "Fleet", companies: "Companies",
     about: "About", contact: "Contact", quote: "Get a quote", menu: "Menu",
-    call: `Call ${LEGAL.telefono}`,
+    call: `WhatsApp ${LEGAL.whatsapp}`,
     pay: "Payments processed by", billing: "CFDI invoicing", rights: "Elite Route MX · Mexico City",
     rates: "Rates", hourly: "Hourly chauffeur", airport: "Airport transfers",
     chauffeur: "Private chauffeur", executive: "Executive transportation", dayTrips: "Day trips", terms: "Terms", privacy: "Privacy",
   },
 } as const;
 
-const TEL = LEGAL.telefonoTel;
 
 const styles = `
   .sc-top { position:sticky; top:0; z-index:60; background:rgba(8,13,18,0.86); backdrop-filter:saturate(140%) blur(14px); -webkit-backdrop-filter:saturate(140%) blur(14px); border-bottom:1px solid rgba(52,60,67,0.7); font-family:var(--font-manrope), system-ui, sans-serif; }
@@ -123,10 +122,11 @@ export function SiteHeader({ lang, toggle }: { lang: Lang; toggle: Toggle }) {
             <li><Link href={`${home}#contacto`}>{t.contact}</Link></li>
           </ul>
           <div className="sc-right">
-            <a className="sc-tel" href={`tel:${TEL}`} aria-label={t.call}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
-              <span className="sc-tel-num">{LEGAL.telefono}</span>
-            </a>
+            {/* Sólo WhatsApp: el número no atiende llamadas (decisión del dueño, 9 dic 2026). */}
+            <WhatsAppLink lang={lang} origen="nav" className="sc-tel" ariaLabel={t.call}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+              <span className="sc-tel-num">{LEGAL.whatsapp}</span>
+            </WhatsAppLink>
             <LangToggle lang={lang} page={toggle.page} hrefs={toggle.hrefs} />
             <Link className="sc-cta" href={`${home}#quote`}>{t.quote}</Link>
             <button type="button" className="sc-burger" aria-expanded={open} aria-controls="sc-menu" aria-label={t.menu} onClick={() => setOpen((v) => !v)}>
@@ -159,8 +159,7 @@ export function SiteFooter({ lang }: { lang: Lang }) {
       <address className="sc-foot-id">
         <span className="sc-foot-name">{LEGAL.responsable}</span>
         <span className="sc-foot-contact">
-          <a href={`tel:${TEL}`}>{LEGAL.telefono}</a>
-          <WhatsAppLink lang={lang} origen="pie">WhatsApp</WhatsAppLink>
+          <WhatsAppLink lang={lang} origen="pie">WhatsApp {LEGAL.whatsapp}</WhatsAppLink>
           <a href={`mailto:${LEGAL.correoComercial}`}>{LEGAL.correoComercial}</a>
         </span>
       </address>

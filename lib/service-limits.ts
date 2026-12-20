@@ -388,14 +388,40 @@ export function precioHoraTemporada(cat: Category, fecha: string) {
 }
 
 /**
+ * TEMPORADA DE FIN DE AÑO, decisión del dueño el 19 dic 2026, por fecha del
+ * servicio hasta el 1 ene 2027 inclusive:
+ * - Sedan Lite: +10 % en todos sus servicios; +15 % en foráneos.
+ * - Executive y SUV Urban: +10 % sólo en foráneos.
+ * - SUV Lux: sin cambio.
+ * Foráneo = traslado de más de 90 km (el mismo corte que `detectZone`).
+ * Se multiplica con la tarifa de evento (25 y 31 dic quedan +20 % encima).
+ */
+export const TEMPORADA_FIN_ANO = {
+  desde: "2026-12-19",
+  hasta: "2027-01-01",
+  foraneoKm: 90,
+  todos: { sedan: 1.1 } as Partial<Record<Category, number>>,
+  foraneo: { sedan: 1.15, executive: 1.1, minivan: 1.1 } as Partial<Record<Category, number>>,
+};
+
+export function factorTemporada(cat: Category, fecha: string, km?: number) {
+  const t = TEMPORADA_FIN_ANO;
+  if (!fecha || fecha < t.desde || fecha > t.hasta) return 1;
+  const foraneo = (km ?? 0) > t.foraneoKm;
+  return (foraneo ? t.foraneo[cat] : undefined) ?? t.todos[cat] ?? 1;
+}
+
+/**
  * Precio con la tarifa de evento aplicada (si toca), redondeado a pesos.
  * `horas` va sólo en servicios por horas o por día (10 en día completo): con
  * él se aplica la tarifa por hora de temporada si la fecha la tiene.
+ * `km` va sólo en traslados: decide si es foráneo para `factorTemporada`.
  */
 export function precioConEvento(
   precio: number, cat: Category, fecha: string, horas?: number, origen?: string, horaServicio?: string,
+  km?: number,
 ) {
-  const f = factorEvento(cat, fecha, origen, horaServicio);
+  const f = factorEvento(cat, fecha, origen, horaServicio) * factorTemporada(cat, fecha, km);
   const hora = horas ? precioHoraTemporada(cat, fecha) : null;
   // Los recargos dejan importes sueltos ($3,312): se redondean como el
   // resto del tarifario. Sin evento ni temporada el precio pasa intacto.

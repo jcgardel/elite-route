@@ -1493,7 +1493,7 @@ export default function HomeClient({
     const horas = serviceType === "day" ? 10 : serviceType === "hour" ? horasPara(cat) : undefined;
     return conRecargoUrgente(
       precioConEscalade(precioEspecialSuv(
-        precioConEvento(base, cat, serviceDate, horas, origin, serviceTime),
+        precioConEvento(base, cat, serviceDate, horas, origin, serviceTime, serviceType === "route" ? km : undefined),
         cat, serviceDate, serviceType === "route", serviceTime,
       ), cat, escalade),
       horasAntes,

@@ -41,6 +41,7 @@ import {
   categoriaBloqueada,
   horasMinimas,
   precioConEvento,
+  esHorarioRecargoSuv,
   precioConEscalade,
   precioEspecialSuv,
 } from "./service-limits";
@@ -248,7 +249,9 @@ export async function cotizar(
   // Sólo hay dos unidades; el 11 dic la web vendió una tercera a la misma hora.
   if (ventana) {
     const hueco = await hayHueco(category, ventana);
-    if (!hueco.libre || (escalade && !(await escaladeLibre(ventana)))) {
+    // 20 dic 2026: en HORARIOS_RECARGO_SUV la categoría se vende llena, con recargo.
+    const libre = hueco.libre || esHorarioRecargoSuv(category, serviceDate, serviceTime);
+    if (!libre || (escalade && !(await escaladeLibre(ventana)))) {
       return { ok: false, status: 409, error: "sin_unidades", whatsapp: true, categoria: category };
     }
   }

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { escaladeLibre, hayHueco, ventanaDeOcupacion } from "@/lib/agenda";
 import { getMapsLimiter } from "@/lib/rate-limit";
 import { CATEGORIES, type Category } from "@/lib/vehicles";
+import { esHorarioRecargoSuv } from "@/lib/service-limits";
 
 /**
  * ¿Queda alguna unidad de esta categoría libre a esa hora?
@@ -40,7 +41,11 @@ export async function POST(req: Request) {
     });
     if (!v) return NextResponse.json({ libre: true });
 
-    const r = await hayHueco(category, v);
+    let r = await hayHueco(category, v);
+    // 20 dic 2026: en HORARIOS_RECARGO_SUV se vende con recargo aunque esté llena.
+    if (!r.libre && esHorarioRecargoSuv(category, String(b.serviceDate || ""), String(b.serviceTime || ""))) {
+      r = { ...r, libre: true, sujetoAConfirmacion: false };
+    }
     if (r.libre && category === "suv" && b.escalade && !(await escaladeLibre(v))) {
       return NextResponse.json({ ...r, libre: false });
     }

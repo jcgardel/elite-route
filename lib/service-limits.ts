@@ -412,6 +412,32 @@ export function factorTemporada(cat: Category, fecha: string, km?: number) {
 }
 
 /**
+ * HORARIOS CON RECARGO DE SUV LUX, decisión del dueño el 20 dic 2026. Son
+ * ratos en que las dos SUV Lux propias están ocupadas a la vez: en lugar de
+ * bloquear la categoría, se vende con recargo (cubre un partner). Cuenta la
+ * hora de INICIO del servicio (hora de CDMX), ambos extremos inclusive.
+ * Se aplica en el precio (precioConEvento) y abre la agenda en lib/cotizacion
+ * y /api/disponibilidad. La opción "Garantizar Escalade" sigue su propio bloqueo.
+ */
+export const HORARIOS_RECARGO_SUV: ReadonlyArray<{
+  fecha: string; desde: string; hasta: string; factor: number;
+}> = [
+  // Escalade (ER-0620-4, Torre Latino 18:15) y High Country (ER-0723-3, 20:00).
+  { fecha: "2026-12-30", desde: "20:00", hasta: "21:30", factor: 1.2 },
+];
+
+function horarioRecargoSuv(cat: Category, fecha: string, hora?: string) {
+  if (cat !== "suv" || !hora) return undefined;
+  const h = hora.slice(0, 5);
+  return HORARIOS_RECARGO_SUV.find((v) => v.fecha === fecha && h >= v.desde && h <= v.hasta);
+}
+
+/** Si a esa hora SUV Lux se vende con recargo aunque la agenda diga que está llena. */
+export function esHorarioRecargoSuv(cat: Category, fecha: string, hora?: string) {
+  return !!horarioRecargoSuv(cat, fecha, hora);
+}
+
+/**
  * Precio con la tarifa de evento aplicada (si toca), redondeado a pesos.
  * `horas` va sólo en servicios por horas o por día (10 en día completo): con
  * él se aplica la tarifa por hora de temporada si la fecha la tiene.
@@ -421,7 +447,8 @@ export function precioConEvento(
   precio: number, cat: Category, fecha: string, horas?: number, origen?: string, horaServicio?: string,
   km?: number,
 ) {
-  const f = factorEvento(cat, fecha, origen, horaServicio) * factorTemporada(cat, fecha, km);
+  const f = factorEvento(cat, fecha, origen, horaServicio) * factorTemporada(cat, fecha, km)
+    * (horarioRecargoSuv(cat, fecha, horaServicio)?.factor ?? 1);
   const hora = horas ? precioHoraTemporada(cat, fecha) : null;
   // Los recargos dejan importes sueltos ($3,312): se redondean como el
   // resto del tarifario. Sin evento ni temporada el precio pasa intacto.

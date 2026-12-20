@@ -156,7 +156,7 @@ function calcRow(s: Service, tablas: TablasQuote) {
     : (s.airport ? tablas.minimoAeropuerto : tablas.minimo)[s.vehiculo];
   // Los mismos ajustes por fecha que el cotizador de la portada y el cobro.
   const ajustada = precioEspecialSuv(
-    precioConEvento(tarifa, s.vehiculo, s.fecha, undefined, s.origen, s.hora),
+    precioConEvento(tarifa, s.vehiculo, s.fecha, undefined, s.origen, s.hora, s.km),
     s.vehiculo, s.fecha, true, s.hora,
   );
   const total = s.fecha && s.hora ? conRecargoUrgente(ajustada, horasHastaServicio(s.fecha, s.hora)) : ajustada;

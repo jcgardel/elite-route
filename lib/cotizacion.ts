@@ -272,6 +272,7 @@ export async function cotizar(
     serviceType === "day" ? 10 : serviceType === "hour" ? rentalHours : undefined,
     origin,
     serviceTime,
+    serviceType === "route" ? km : undefined,
   ), category, serviceDate, serviceType === "route", serviceTime), category, escalade), hoursUntilService);
   if (price <= 0) return fallo(400, "No se pudo calcular el total");
 

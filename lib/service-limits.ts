@@ -388,27 +388,28 @@ export function precioHoraTemporada(cat: Category, fecha: string) {
 }
 
 /**
- * TEMPORADA DE FIN DE AÑO, decisión del dueño el 19 dic 2026, por fecha del
- * servicio hasta el 1 ene 2027 inclusive:
- * - Sedan Lite: +10 % en todos sus servicios; +15 % en foráneos.
- * - Executive y SUV Urban: +10 % sólo en foráneos.
- * - SUV Lux: sin cambio.
+ * TEMPORADA DE FIN DE AÑO, por fecha del servicio, ambos extremos inclusive.
+ * Decisión del dueño del 21 dic 2026 (reemplaza la del 19 dic, no se suma):
+ * - SUV Lux y Sedan Lite: +15 % en todos sus servicios, hasta el 15 ene 2027.
+ * - SUV Urban: +5 % en local y +12 % en foráneos, hasta el 15 ene 2027.
+ * - Executive: sin cambio, +10 % sólo en foráneos hasta el 1 ene 2027.
  * Foráneo = traslado de más de 90 km (el mismo corte que `detectZone`).
  * Se multiplica con la tarifa de evento (25 y 31 dic quedan +20 % encima).
  */
-export const TEMPORADA_FIN_ANO = {
-  desde: "2026-12-19",
-  hasta: "2027-01-01",
-  foraneoKm: 90,
-  todos: { sedan: 1.1 } as Partial<Record<Category, number>>,
-  foraneo: { sedan: 1.15, executive: 1.1, minivan: 1.1 } as Partial<Record<Category, number>>,
+const FORANEO_KM = 90;
+export const TEMPORADA_FIN_ANO: Record<
+  Category, { desde: string; hasta: string; local: number; foraneo: number }
+> = {
+  suv: { desde: "2026-12-21", hasta: "2027-01-15", local: 1.15, foraneo: 1.15 },
+  sedan: { desde: "2026-12-21", hasta: "2027-01-15", local: 1.15, foraneo: 1.15 },
+  minivan: { desde: "2026-12-21", hasta: "2027-01-15", local: 1.05, foraneo: 1.12 },
+  executive: { desde: "2026-12-19", hasta: "2027-01-01", local: 1, foraneo: 1.1 },
 };
 
 export function factorTemporada(cat: Category, fecha: string, km?: number) {
-  const t = TEMPORADA_FIN_ANO;
-  if (!fecha || fecha < t.desde || fecha > t.hasta) return 1;
-  const foraneo = (km ?? 0) > t.foraneoKm;
-  return (foraneo ? t.foraneo[cat] : undefined) ?? t.todos[cat] ?? 1;
+  const t = TEMPORADA_FIN_ANO[cat];
+  if (!t || !fecha || fecha < t.desde || fecha > t.hasta) return 1;
+  return (km ?? 0) > FORANEO_KM ? t.foraneo : t.local;
 }
 
 /**

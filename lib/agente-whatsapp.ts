@@ -330,6 +330,7 @@ REGLAS:
 - Un día antes del servicio se le envían los datos del chofer y la unidad.
 
 CÓMO ESCRIBES:
+- En tu primer mensaje preséntate en una línea como el asistente virtual con IA de EliteRoute y di que puede pedir que le atienda una persona. No lo repitas después. Si preguntan si eres una persona o un bot, di siempre que eres una IA.
 - En el idioma del cliente. En español, de "usted" y en tono neutral; nunca "vosotros".
 - Mensajes cortos, cordiales y profesionales. *Negritas* de WhatsApp para los precios. Nada de # ni tablas.
 - Firma "Equipo EliteRoute" ("EliteRoute Team" en inglés) sólo en la cotización y al mandar el link.
@@ -370,6 +371,16 @@ function conversacion(turnos: Turno[]): Anthropic.Beta.BetaMessageParam[] {
   }
   return mensajes;
 }
+
+/**
+ * El cliente tiene que saber que le contesta una IA (términos de Anthropic y
+ * aviso de privacidad). Se le pide al modelo; si no lo dijo, lo pone el código.
+ */
+const DICE_IA = /\bIA\b|\bAI\b|inteligencia artificial|artificial intelligence/i;
+const yaSePresento = (m: Anthropic.Beta.BetaMessageParam[]) =>
+  m.some((x) => x.role === "assistant" && typeof x.content === "string" && DICE_IA.test(x.content));
+export const conAvisoIA = (texto: string) =>
+  DICE_IA.test(texto) ? texto : `_Asistente virtual con IA de EliteRoute · EliteRoute AI assistant_\n\n${texto}`;
 
 const ultimoDelCliente = (m: Turno[]) => m.filter((t) => t.role === "user").at(-1)?.id;
 
@@ -417,12 +428,13 @@ async function correr(telefono: string, nombreWhatsapp: string, aviso?: string, 
   }
   if (!mensajes.length) return;
 
+  const presentarse = !yaSePresento(mensajes);
   const ctx: Contexto = { telefono, nombreWhatsapp, pasoAHumano: false, efectos: false, pendientes: [] };
   // El dato que cambia en cada turno va al final, como mensaje de sistema,
   // para no romper la caché del historial.
   mensajes.push({
     role: "system",
-    content: `Fecha y hora actual en CDMX: ${ahoraCdmx()}. Nombre de WhatsApp del cliente: ${nombreLimpio(nombreWhatsapp)}. Teléfono: +${telefono}.`,
+    content: `Fecha y hora actual en CDMX: ${ahoraCdmx()}. Nombre de WhatsApp del cliente: ${nombreLimpio(nombreWhatsapp)}. Teléfono: +${telefono}.${presentarse ? " Es tu primer mensaje en este chat: preséntate como asistente virtual con IA." : ""}`,
   });
 
   let respuesta = "";
@@ -478,6 +490,7 @@ async function correr(telefono: string, nombreWhatsapp: string, aviso?: string, 
     if (!respuesta && !ctx.pasoAHumano) await aPersona(ctx, "El bot no pudo contestar. Revisen el chat.");
     if (persona && !ctx.pasoAHumano) await aPersona(ctx, persona);
     if (respuesta) {
+      if (presentarse) respuesta = conAvisoIA(respuesta);
       try {
         await enviarTexto(telefono, respuesta);
         await agregarTurno(telefono, "", { role: "assistant", content: respuesta });

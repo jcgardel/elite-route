@@ -324,6 +324,30 @@ async function ventanasSupabase(categoria: Cajon, v: Ventana): Promise<Ventana[]
 }
 
 /**
+ * De los apuntes de Redis, cuáles ya están en Supabase (por sesión de Stripe o
+ * folio). 21 dic 2026: una reserva pagada en la web se guarda en los dos
+ * sitios y contaba como dos unidades, así que cerraba también la SUV Lux libre.
+ * Manda la fila de Supabase, que además trae los cambios de hora y las
+ * cancelaciones.
+ */
+async function apuntesRegistrados(ids: string[]): Promise<Set<string>> {
+  if (!ids.length) return new Set();
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/apuntes_registrados`, {
+    method: "POST",
+    headers: {
+      apikey: SUPABASE_PUBLISHABLE_KEY,
+      Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ p_ids: ids }),
+    cache: "no-store",
+    signal: AbortSignal.timeout(4000),
+  });
+  if (!res.ok) throw new Error(`Supabase apuntes_registrados ${res.status}`);
+  return new Set((await res.json()) as string[]);
+}
+
+/**
  * Cuántas unidades de esa categoría están ya comprometidas en la ventana, y
  * si queda alguna libre. Ante cualquier fallo contesta que SÍ hay hueco: un
  * Redis caído no puede dejar de vender.
@@ -336,10 +360,12 @@ export async function hayHueco(categoria: Category, v: Ventana): Promise<Hueco> 
   }
   const firmes = UNIDADES_FIRMES[categoria] ?? unidades;
   const vistos = new Set<string>();
+  let supabaseOk = false;
   try {
     (await ventanasSupabase(categoria, v)).forEach((a, i) => {
       if (a.inicio <= v.fin && v.inicio <= a.fin) vistos.add(`db:${i}`);
     });
+    supabaseOk = true;
   } catch {
     // Supabase caído no deja de vender: sigue con lo que tenga Redis.
   }
@@ -351,14 +377,20 @@ export async function hayHueco(categoria: Category, v: Ventana): Promise<Hueco> 
       : sinLimite(unidades);
   }
   try {
+    const enRedis = new Set<string>();
     for (const dia of diasQueToca(v)) {
       const crudos = await redis.smembers(clave(categoria, dia));
       for (const c of crudos) {
         const a: Apunte = typeof c === "string" ? JSON.parse(c) : (c as Apunte);
         // Se solapan si una empieza antes de que la otra acabe, por los dos lados.
-        if (a.inicio <= v.fin && v.inicio <= a.fin) vistos.add(a.id);
+        if (a.inicio <= v.fin && v.inicio <= a.fin) enRedis.add(a.id);
       }
     }
+    // Sólo se descartan si Supabase ya los contó; si la consulta falla, cuentan todos.
+    const repetidos = supabaseOk
+      ? await apuntesRegistrados([...enRedis]).catch(() => new Set<string>())
+      : new Set<string>();
+    for (const id of enRedis) if (!repetidos.has(id)) vistos.add(id);
     const ocupadas = vistos.size;
     return {
       libre: ocupadas < unidades,

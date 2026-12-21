@@ -1,0 +1,9 @@
+-- CONTEO SIN DUPLICAR (21 dic 2026). Ya aplicado en Supabase (migración
+-- apuntes_registrados); aquí queda el registro.
+--
+-- * apuntes_registrados(p_ids): de los ids que la web tiene en Redis (sesión de
+--   Stripe o folio), devuelve los que ya cuentan como reserva. La usa hayHueco
+--   en lib/agenda.ts para no contar dos veces la misma SUV Lux.
+--
+-- Ver la definición vigente con:
+--   select pg_get_functiondef('public.apuntes_registrados'::regproc);

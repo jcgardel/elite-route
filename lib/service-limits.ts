@@ -336,6 +336,13 @@ export const TARIFAS_EVENTO: ReadonlyArray<{
     factor: { sedan: 1.2, executive: 1.2, minivan: 1.2, suv: 1.2 },
     madrugada: true,
   },
+  // 26 dic 2026: tarifa dinámica del dom 27 dic, decisión del dueño. Sólo hay
+  // tres SUV Urban y ese día quedan casi todas tomadas: +10 % encima de la
+  // temporada de fin de año, por fecha del servicio y en toda la ciudad.
+  {
+    fechas: ["2026-12-27"],
+    factor: { minivan: 1.1 },
+  },
 ];
 
 function normalizar(s: string) {

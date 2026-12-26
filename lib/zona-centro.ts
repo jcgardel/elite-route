@@ -29,12 +29,12 @@ export function enZonaCentro(direccion: string): boolean {
 
 /**
  * MÍNIMO A VALLE DE BRAVO, con IVA. Decisión del dueño, 25 dic 2026: ningún
- * traslado sencillo que vaya o venga de Valle de Bravo por menos de $4,000.
+ * traslado sencillo que vaya o venga de Valle de Bravo por menos de $3,950.
  * Hoy sólo muerde en Sedan Lite. Como los demás mínimos, es tarifa base: temporada,
  * evento y urgencia van encima. Recoger en terminal guarda su 5 % de brecha.
  * El viaje redondo no lo usa: ya sale por encima.
  */
-const MINIMO_VALLE_DE_BRAVO = 4000;
+const MINIMO_VALLE_DE_BRAVO = 3950;
 
 /** Se lee de la dirección que resuelve Google, igual que `enZonaCentro`. */
 export function enValleDeBravo(direccion: string): boolean {

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { calculatePrice } from "./booking";
+import { conMinimoValle } from "./zona-centro";
 import { LEGS, aeropuertoDeLeg } from "./distances";
 import { ROUTES, type RouteKey } from "./routes";
 import { recortarDescripcion, tituloSinSufijoSiSobra } from "./meta-text";
@@ -17,7 +18,8 @@ import { recortarDescripcion, tituloSinSufijoSiSobra } from "./meta-text";
 export function precioDesdeLite(key: RouteKey): number {
   const leg = LEGS[key];
   if (ROUTES[key].precioUnico === true) {
-    return calculatePrice(leg.km, leg.min, "sedan", "route", 3, false, false, aeropuertoDeLeg(key));
+    const p = calculatePrice(leg.km, leg.min, "sedan", "route", 3, false, false, aeropuertoDeLeg(key));
+    return key === "vallebravo" ? conMinimoValle(p) : p;
   }
   return calculatePrice(leg.km, leg.min, "sedan", "route", 3, true, false, aeropuertoDeLeg(key));
 }

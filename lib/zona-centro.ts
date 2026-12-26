@@ -1,6 +1,6 @@
 import "server-only";
 
-import { calculatePrice, type AirportCode, type Category } from "./booking";
+import { BRECHA_MINIMA_AEROPUERTO, calculatePrice, type AirportCode, type Category } from "./booking";
 import { LEGS } from "./distances";
 
 /**
@@ -27,7 +27,31 @@ export function enZonaCentro(direccion: string): boolean {
   return NOMBRES.test(a) && /(ciudad de mexico|mexico city|cdmx)/.test(a);
 }
 
-/** `calculatePrice` de un traslado, con la tarifa fija de la zona si aplica. */
+/**
+ * MÍNIMO A VALLE DE BRAVO, con IVA. Decisión del dueño, 25 dic 2026: ningún
+ * traslado sencillo que vaya o venga de Valle de Bravo por menos de $4,000.
+ * Hoy sólo muerde en Sedan Lite. Como los demás mínimos, es tarifa base: temporada,
+ * evento y urgencia van encima. Recoger en terminal guarda su 5 % de brecha.
+ * El viaje redondo no lo usa: ya sale por encima.
+ */
+const MINIMO_VALLE_DE_BRAVO = 4000;
+
+/** Se lee de la dirección que resuelve Google, igual que `enZonaCentro`. */
+export function enValleDeBravo(direccion: string): boolean {
+  const a = direccion.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const cps = a.match(/\b\d{5}\b/g);
+  if (cps) return cps.some((cp) => /^512[0-4]\d$/.test(cp));
+  return /(valle de bravo|avandaro)/.test(a) && !/(ciudad de mexico|mexico city|cdmx)/.test(a);
+}
+
+export function conMinimoValle(precio: number, desdeAeropuerto = false): number {
+  const minimo = desdeAeropuerto
+    ? Math.ceil((MINIMO_VALLE_DE_BRAVO * BRECHA_MINIMA_AEROPUERTO) / 50) * 50
+    : MINIMO_VALLE_DE_BRAVO;
+  return Math.max(precio, minimo);
+}
+
+/** `calculatePrice` de un traslado, con la tarifa fija de la zona o el mínimo de Valle si aplican. */
 export function precioTraslado(
   r: { km: number; minutes: number; origen: string; destino: string },
   category: Category,
@@ -39,5 +63,6 @@ export function precioTraslado(
     category === "suv" && aeropuerto === "MEX" && (desdeAeropuerto || haciaAeropuerto) &&
     r.km <= KM_MAX && enZonaCentro(desdeAeropuerto ? r.destino : r.origen);
   const { km, min } = fija ? LEGS.centro : { km: r.km, min: r.minutes };
-  return calculatePrice(km, min, category, "route", 0, desdeAeropuerto, haciaAeropuerto, aeropuerto);
+  const precio = calculatePrice(km, min, category, "route", 0, desdeAeropuerto, haciaAeropuerto, aeropuerto);
+  return enValleDeBravo(r.origen) || enValleDeBravo(r.destino) ? conMinimoValle(precio, desdeAeropuerto) : precio;
 }

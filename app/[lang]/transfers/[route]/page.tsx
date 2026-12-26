@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import RoutePage from "../../../_components/RoutePage";
 import { calculatePrice } from "@/lib/booking";
+import { conMinimoValle } from "@/lib/zona-centro";
 import { CATEGORIES, type Category } from "@/lib/vehicles";
 import { isLang, path, SITE } from "@/lib/i18n";
 import { socialImage } from "@/lib/seo";
@@ -77,9 +78,13 @@ export default async function Page({ params }: Props) {
   // página: San Miguel declaraba $15,635 cuando su precio más alto visible
   // era $12,508.
   const leg = LEGS[key];
+  const precioUnico = (cat: Category) => {
+    const p = calculatePrice(leg.km, leg.min, cat, "route", 0, false);
+    return key === "vallebravo" ? conMinimoValle(p) : p;
+  };
   const precios = cats.flatMap((cat) =>
     route.precioUnico === true
-      ? [calculatePrice(leg.km, leg.min, cat, "route", 0, false)]
+      ? [precioUnico(cat)]
       : [
           // El séptimo argumento es la ida HACIA la terminal, que lleva alza
           // propia desde el 12 oct 2026. Una foránea no la lleva: su única

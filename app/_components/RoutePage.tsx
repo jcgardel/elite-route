@@ -3,6 +3,7 @@ import Link from "next/link";
 import WhatsAppLink from "./WhatsAppLink";
 import { SiteFooter, SiteHeader } from "./SiteChrome";
 import { calculatePrice } from "@/lib/booking";
+import { conMinimoValle } from "@/lib/zona-centro";
 import { vehicles, type Category } from "@/lib/vehicles";
 import { path, type Lang } from "@/lib/i18n";
 import { ROUTE_KEYS, ROUTES, routePath, type RouteKey } from "@/lib/routes";
@@ -314,8 +315,10 @@ export default function RoutePage({ lang, routeKey }: { lang: Lang; routeKey: Ro
    * aeropuerto por ningún lado" en una foránea— y desde el 12 oct 2026 ya no
    * cuestan lo mismo: la ida a la terminal lleva su propia alza.
    */
-  const bruto = (cat: Category, airport: boolean) =>
-    calculatePrice(leg.km, leg.min, cat, "route", 3, airport, !airport && !unico, aeropuertoDeLeg(routeKey));
+  const bruto = (cat: Category, airport: boolean) => {
+    const p = calculatePrice(leg.km, leg.min, cat, "route", 3, airport, !airport && !unico, aeropuertoDeLeg(routeKey));
+    return routeKey === "vallebravo" ? conMinimoValle(p, airport) : p;
+  };
   const precio = (cat: Category, airport: boolean) => mxn(bruto(cat, airport));
 
   // El precio más bajo de la dirección que anuncia la página: en las de

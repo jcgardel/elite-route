@@ -250,6 +250,10 @@ const BLOQUEOS: { categoria: Cajon; desde: string; hasta: string }[] = [
   { categoria: "escalade", desde: "2026-12-27", hasta: "2026-12-28" },
   { categoria: "escalade", desde: "2026-12-30", hasta: "2026-12-30" },
   { categoria: "escalade", desde: "2027-01-01", hasta: "2027-01-01" },
+  // 27 dic 2026: el dueño cerró el lun 28 dic en SUV Lux, SUV Urban y Sedan Lite.
+  { categoria: "suv", desde: "2026-12-28", hasta: "2026-12-28" },
+  { categoria: "minivan", desde: "2026-12-28", hasta: "2026-12-28" },
+  { categoria: "sedan", desde: "2026-12-28", hasta: "2026-12-28" },
 ];
 
 function bloqueadoAMano(categoria: Cajon, v: Ventana) {
@@ -354,10 +358,11 @@ async function apuntesRegistrados(ids: string[]): Promise<Set<string>> {
  */
 export async function hayHueco(categoria: Category, v: Ventana): Promise<Hueco> {
   const unidades = UNIDADES[categoria];
-  if (!unidades) return sinLimite();
+  // El bloqueo a mano va antes: también cierra categorías sin límite de flota.
   if (bloqueadoAMano(categoria, v)) {
-    return { libre: false, sujetoAConfirmacion: false, ocupadas: unidades, unidades };
+    return { libre: false, sujetoAConfirmacion: false, ocupadas: unidades ?? 0, unidades: unidades ?? 0 };
   }
+  if (!unidades) return sinLimite();
   const firmes = UNIDADES_FIRMES[categoria] ?? unidades;
   const vistos = new Set<string>();
   let supabaseOk = false;

@@ -501,3 +501,23 @@ export function horasMinimas(fecha: string, normal: number, cat?: Category) {
   const base = Math.max(normal, (cat && HORAS_MIN_CATEGORIA[cat]) || 0, porFecha);
   return Math.max(base, eventoDe(fecha)?.horasMin ?? 0);
 }
+
+/** Se lee de la dirección que resuelve Google, igual que `enZonaCentro`. */
+export function enValleDeBravo(direccion: string): boolean {
+  const a = direccion.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const cps = a.match(/\b\d{5}\b/g);
+  if (cps) return cps.some((cp) => /^512[0-4]\d$/.test(cp));
+  return /(valle de bravo|avandaro)/.test(a) && !/(ciudad de mexico|mexico city|cdmx)/.test(a);
+}
+
+/**
+ * SÓLO POR WHATSAPP, decisión del dueño el 27 dic 2026: ningún traslado que
+ * vaya o venga de Tepoztlán o Valle de Bravo se paga en línea. La web enseña
+ * el precio y manda a WhatsApp; /api/checkout es el que impide el cobro.
+ */
+export function soloPorWhatsapp(origen: string, destino: string): boolean {
+  return [origen, destino].some((direccion) => {
+    const a = direccion.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    return enValleDeBravo(direccion) || (/tepoztlan/.test(a) && !/(ciudad de mexico|mexico city|cdmx)/.test(a));
+  });
+}

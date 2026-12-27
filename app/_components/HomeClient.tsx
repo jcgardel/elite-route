@@ -53,7 +53,7 @@ import {
 import { identidadGa, track } from "@/lib/analytics";
 import { DESPUES_DE_PAGAR } from "@/lib/booking-status";
 import { POLITICAS, RECARGO_URGENTE_PCT, ESPERA_AEROPUERTO_TXT } from "@/lib/politicas";
-import {
+import { soloPorWhatsapp,
   CENTRO_CDMX,
   dentroDeZonaPorHoras,
   HORAS_DIA_COMPLETO,
@@ -293,6 +293,8 @@ const TX = {
     bags: "Bags",
     paxBagsHelp: "So we confirm everyone fits in the vehicle. A bag means a checked suitcase; cabin bags do not count.",
     sinUnidadesCta: "Assistance on WhatsApp",
+    soloWa: "Trips to or from Tepoztlán and Valle de Bravo are booked over WhatsApp only.",
+    soloWaCta: "Book on WhatsApp",
     alertCapacity: (cat: string, capacidad: string, cabe: string) =>
       `${cat} takes ${capacidad}. For what you entered, choose ${cabe}.`,
     escLabel: "Guarantee the Cadillac Escalade",
@@ -491,6 +493,8 @@ const TX = {
     bags: "Maletas",
     paxBagsHelp: "Para confirmar que todos caben en el vehículo. Maleta es la documentada; el equipaje de mano no cuenta.",
     sinUnidadesCta: "Atención por WhatsApp",
+    soloWa: "Los traslados a o desde Tepoztlán y Valle de Bravo se reservan sólo por WhatsApp.",
+    soloWaCta: "Reservar por WhatsApp",
     alertCapacity: (cat: string, capacidad: string, cabe: string) =>
       `En ${cat} caben ${capacidad}. Para lo que indicaste, elige ${cabe}.`,
     escLabel: "Garantizar Cadillac Escalade",
@@ -1464,6 +1468,7 @@ export default function HomeClient({
   /** La última respuesta, pero sólo mientras siga aplicando. */
   const hueco = huecoAplica ? huecoRespuesta : null;
   const bloqueadoPorAgenda = hueco !== null && !hueco.libre;
+  const rutaSoloWhatsapp = serviceType === "route" && soloPorWhatsapp(origin, destination);
   // Cada horario que la agenda le cierra al cliente se cuenta en GA4 (1 dic
   // 2026): es la única forma de saber cuántas ventas de SUV Lux se pierden.
   useEffect(() => {
@@ -1771,6 +1776,7 @@ export default function HomeClient({
     if (airportPickup && !esVueloValido(flightNumber)) { setAlert3(t.alertFlight); return; }
     { const m = avisoCapacidad(); if (m) { setAlert3(m); return; } }
     if (price === 0) { setAlert3(t.alertPriceErr); return; }
+    if (rutaSoloWhatsapp) return;
 
     setAlert3("");
     track("pago_iniciado", {
@@ -2555,14 +2561,23 @@ export default function HomeClient({
             */}
             {lang === "en" && <p className="er-currency-note">{t.currencyNote}</p>}
 
-            <button ref={botonPagoRef} className="er-btn-primary" onClick={() => handleCheckout()} disabled={paymentLoading || bloqueadoPorAgenda} type="button">
+            {rutaSoloWhatsapp && (
+              <div className="er-sinunidades" role="alert">
+                <p className="er-sinunidades-c">{t.soloWa}</p>
+                <a className="er-sinunidades-btn" href={`https://wa.me/${WHATSAPP_NUMBER}`} onClick={handleWhatsApp} target="_blank" rel="noopener noreferrer">
+                  {t.soloWaCta}
+                </a>
+              </div>
+            )}
+            {/* Se oculta sin desmontarse: la barra de móvil observa este botón. */}
+            <button ref={botonPagoRef} className="er-btn-primary" style={rutaSoloWhatsapp ? { display: "none" } : undefined} onClick={() => handleCheckout()} disabled={paymentLoading || bloqueadoPorAgenda} type="button">
               {paymentLoading ? t.payLoading : t.payBtn}
             </button>
 
             {/* La barra de pago de móvil (ver botonPagoRef). Sólo CSS la
                 muestra en pantallas chicas; aquí se decide cuándo. */}
             <div
-              className={`er-paybar${step === 3 && formularioALaVista && !botonPagoALaVista && price > 0 && !bloqueadoPorAgenda ? "" : " er-paybar--oculta"}`}
+              className={`er-paybar${step === 3 && formularioALaVista && !botonPagoALaVista && price > 0 && !bloqueadoPorAgenda && !rutaSoloWhatsapp ? "" : " er-paybar--oculta"}`}
               aria-hidden={botonPagoALaVista || step !== 3}
             >
               <div className="er-paybar-total">

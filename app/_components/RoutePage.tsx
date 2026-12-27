@@ -168,6 +168,21 @@ const TX = {
   },
 } as const;
 
+const TX_SOLO_WA = {
+  es: {
+    diaCopy:
+      "La tabla de arriba es el traslado sencillo, en un sentido. Si quieres ir, pasar el día y volver con el mismo chofer esperándote, pídelo como viaje redondo: normalmente cuesta menos que dos traslados por separado e incluye dos horas de espera.",
+    diaAlt: "Esta ruta se reserva sólo por WhatsApp: cotiza tu origen en el formulario y envíanos la solicitud.",
+    ctaCopy: "El cotizador calcula el precio con tu dirección real. Esta ruta se reserva sólo por WhatsApp.",
+  },
+  en: {
+    diaCopy:
+      "The table above is the one-way transfer. If you want to go, spend the day and come back with the same chauffeur waiting for you, ask for a round trip: it usually costs less than two separate transfers and includes two hours of waiting.",
+    diaAlt: "This route is booked over WhatsApp only: quote your pickup in the form and send us the request.",
+    ctaCopy: "The quote form works out the price from your real address. This route is booked over WhatsApp only.",
+  },
+} as const;
+
 const styles = `
   .rt-root { background:transparent; color:#ECEAE6; min-height:100vh; font-family:var(--font-barlow),sans-serif; font-weight:300; }
   .rt-nav { max-width:1180px; margin:0 auto; padding:24px 28px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
@@ -292,7 +307,9 @@ const styles = `
 export default function RoutePage({ lang, routeKey }: { lang: Lang; routeKey: RouteKey }) {
   const route = ROUTES[routeKey];
   const c = route[lang];
-  const t = TX[lang];
+  // Valle de Bravo y Tepoztlán no se pagan en línea (ver lib/service-limits.ts).
+  const soloWa = routeKey === "vallebravo" || routeKey === "tepoztlan";
+  const t = soloWa ? { ...TX[lang], ...TX_SOLO_WA[lang] } : TX[lang];
   const home = path(lang, "home");
   // Las de aeropuerto abren el cotizador con la terminal ya puesta como
   // recogida. El otro extremo no: es una zona, y hace falta la dirección.

@@ -1,4 +1,5 @@
 import "server-only";
+import { enValleDeBravo } from "@/lib/service-limits";
 
 import { BRECHA_MINIMA_AEROPUERTO, calculatePrice, type AirportCode, type Category } from "./booking";
 import { LEGS } from "./distances";
@@ -36,14 +37,6 @@ export function enZonaCentro(direccion: string): boolean {
  */
 const MINIMO_VALLE_DE_BRAVO = 3950;
 
-/** Se lee de la dirección que resuelve Google, igual que `enZonaCentro`. */
-export function enValleDeBravo(direccion: string): boolean {
-  const a = direccion.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  const cps = a.match(/\b\d{5}\b/g);
-  if (cps) return cps.some((cp) => /^512[0-4]\d$/.test(cp));
-  return /(valle de bravo|avandaro)/.test(a) && !/(ciudad de mexico|mexico city|cdmx)/.test(a);
-}
-
 export function conMinimoValle(precio: number, desdeAeropuerto = false): number {
   const minimo = desdeAeropuerto
     ? Math.ceil((MINIMO_VALLE_DE_BRAVO * BRECHA_MINIMA_AEROPUERTO) / 50) * 50
@@ -66,3 +59,5 @@ export function precioTraslado(
   const precio = calculatePrice(km, min, category, "route", 0, desdeAeropuerto, haciaAeropuerto, aeropuerto);
   return enValleDeBravo(r.origen) || enValleDeBravo(r.destino) ? conMinimoValle(precio, desdeAeropuerto) : precio;
 }
+
+export { enValleDeBravo };

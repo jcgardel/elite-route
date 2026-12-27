@@ -2,6 +2,7 @@ import { NextResponse, after } from "next/server";
 import { getCheckoutLimiter, getIp } from "@/lib/rate-limit";
 import { RouteLookupError } from "@/lib/distance";
 import { contactoValido, cotizar, crearPago } from "@/lib/cotizacion";
+import { soloPorWhatsapp } from "@/lib/service-limits";
 
 /**
  * Pago del cotizador de la web. Las reglas de precio y disponibilidad viven
@@ -39,6 +40,17 @@ export async function POST(req: Request) {
     const visto = Number(body.precioVisto);
     if (body.precioVisto != null && Number.isFinite(visto) && cot.price > visto) {
       return NextResponse.json({ error: "precio_cambio", precio: cot.price }, { status: 409 });
+    }
+
+    if (cot.serviceType === "route" && soloPorWhatsapp(cot.origin, cot.destination)) {
+      return NextResponse.json(
+        {
+          error: cot.lang === "en" ? "This route is booked over WhatsApp only." : "Esta ruta se reserva sólo por WhatsApp.",
+          whatsapp: true,
+          soloWhatsapp: true,
+        },
+        { status: 409 },
+      );
     }
 
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || new URL(req.url).origin;

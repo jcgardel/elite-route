@@ -1440,7 +1440,7 @@ export default function HomeClient({
   const escaladeActivo = escalade && category === "suv";
 
   /** Sólo se pregunta cuando hay algo que preguntar. */
-  const huecoAplica = category === "suv" && Boolean(serviceDate) && Boolean(serviceTime);
+  const huecoAplica = Boolean(serviceDate) && Boolean(serviceTime);
   useEffect(() => {
     if (!huecoAplica) return;
     const ctrl = new AbortController();
@@ -1472,10 +1472,10 @@ export default function HomeClient({
   // Cada horario que la agenda le cierra al cliente se cuenta en GA4 (1 dic
   // 2026): es la única forma de saber cuántas ventas de SUV Lux se pierden.
   useEffect(() => {
-    if (bloqueadoPorAgenda) {
+    if (bloqueadoPorAgenda && category === "suv") {
       track("suv_lux_bloqueado", { origen: "cotizador", fecha: serviceDate, hora: serviceTime, tipo_servicio: serviceType });
     }
-  }, [bloqueadoPorAgenda, serviceDate, serviceTime, serviceType]);
+  }, [bloqueadoPorAgenda, category, serviceDate, serviceTime, serviceType]);
 
   /** Mínimo por horas según la fecha y la categoría (SUV Lux 5 h; 10 h en sus fechas especiales). */
   const horasMin = horasMinimas(serviceDate, HORAS_MIN, category);

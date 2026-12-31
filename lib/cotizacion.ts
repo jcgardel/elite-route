@@ -5,7 +5,6 @@ import { registrarReserva } from "./reservas";
 import {
   airportCodeOf,
   calculatePrice,
-  precioRedondo,
   detectZone,
   isAirportAddress,
   serviceTypeLabel,
@@ -29,7 +28,8 @@ import {
   horasHastaServicio,
 } from "./booking-form";
 import { lookupRouteDistance } from "./distance";
-import { precioTraslado } from "./zona-centro";
+import { enSanMiguelDeAllende } from "./service-limits";
+import { precioRedondoForaneo, precioTraslado } from "./zona-centro";
 import { HORAS_MAX, HORAS_MIN } from "./rate-tables";
 import {
   CENTRO_CDMX,
@@ -266,7 +266,8 @@ export async function cotizar(
   const urgente = hoursUntilService < URGENTE_HORAS;
   const price = conRecargoUrgente(precioConEscalade(precioEspecialSuv(precioConEvento(
     quiereRedondo
-      ? precioRedondo(km, minutes, category, horasEspera, airportPickup)
+      ? precioRedondoForaneo(km, minutes, category, horasEspera, airportPickup,
+          [origin, destination].some((d) => enSanMiguelDeAllende(d)))
       : serviceType === "route"
         ? precioTraslado(medida, category, airportPickup, haciaAeropuerto, airportCodeOf(airportPickup ? origin : destination))
         : calculatePrice(km, minutes, category, serviceType, rentalHours, airportPickup),

@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { getMapsLimiter, getIp } from "@/lib/rate-limit";
 import { lookupRouteDistance, RouteLookupError } from "@/lib/distance";
-import { precioHoraExtraRedondo, precioRedondo } from "@/lib/booking";
-import { precioTraslado } from "@/lib/zona-centro";
+import { precioHoraExtraRedondo } from "@/lib/booking";
+import { enSanMiguelDeAllende } from "@/lib/service-limits";
+import { precioRedondoForaneo, precioTraslado } from "@/lib/zona-centro";
 import { CATEGORIES, airportCodeOf, isAirportAddress } from "@/lib/vehicles";
 import { admiteRedondo, REDONDO_HORAS_CORTESIA } from "@/lib/service-limits";
 import type { PrecioPorCategoria, TablasRedondo } from "@/lib/rate-tables";
@@ -81,7 +82,8 @@ export async function POST(req: Request) {
       isAirportAddress(String(destination)) || Boolean(airportDropoff);
     const redondo: TablasRedondo | null = admiteRedondo(km, destinoEsAeropuerto)
       ? {
-          base: porCat((c) => precioRedondo(km, minutes, c, REDONDO_HORAS_CORTESIA, airport)),
+          base: porCat((c) => precioRedondoForaneo(km, minutes, c, REDONDO_HORAS_CORTESIA, airport,
+            [origin, destination].some((d) => enSanMiguelDeAllende(String(d))))),
           horaExtra: porCat(precioHoraExtraRedondo),
         }
       : null;

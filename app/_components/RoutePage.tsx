@@ -3,7 +3,7 @@ import Link from "next/link";
 import WhatsAppLink from "./WhatsAppLink";
 import { SiteFooter, SiteHeader } from "./SiteChrome";
 import { calculatePrice } from "@/lib/booking";
-import { conMinimoValle } from "@/lib/zona-centro";
+import { conMinimoRuta } from "@/lib/zona-centro";
 import { vehicles, type Category } from "@/lib/vehicles";
 import { path, type Lang } from "@/lib/i18n";
 import { ROUTE_KEYS, ROUTES, routePath, type RouteKey } from "@/lib/routes";
@@ -334,7 +334,7 @@ export default function RoutePage({ lang, routeKey }: { lang: Lang; routeKey: Ro
    */
   const bruto = (cat: Category, airport: boolean) => {
     const p = calculatePrice(leg.km, leg.min, cat, "route", 3, airport, !airport && !unico, aeropuertoDeLeg(routeKey));
-    return routeKey === "vallebravo" ? conMinimoValle(p, airport) : p;
+    return conMinimoRuta(routeKey, p, cat, airport);
   };
   const precio = (cat: Category, airport: boolean) => mxn(bruto(cat, airport));
 

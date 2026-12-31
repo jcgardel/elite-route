@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import RoutePage from "../../../_components/RoutePage";
 import { calculatePrice } from "@/lib/booking";
-import { conMinimoValle } from "@/lib/zona-centro";
+import { conMinimoRuta } from "@/lib/zona-centro";
 import { CATEGORIES, type Category } from "@/lib/vehicles";
 import { isLang, path, SITE } from "@/lib/i18n";
 import { socialImage } from "@/lib/seo";
@@ -80,7 +80,7 @@ export default async function Page({ params }: Props) {
   const leg = LEGS[key];
   const precioUnico = (cat: Category) => {
     const p = calculatePrice(leg.km, leg.min, cat, "route", 0, false);
-    return key === "vallebravo" ? conMinimoValle(p) : p;
+    return conMinimoRuta(key, p, cat);
   };
   const precios = cats.flatMap((cat) =>
     route.precioUnico === true

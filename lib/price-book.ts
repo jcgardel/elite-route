@@ -28,6 +28,7 @@ import {
   type TablasTarifas,
 } from "./rate-tables";
 import { CATEGORIES, type Category } from "./vehicles";
+import { precioRedondoForaneo } from "./zona-centro";
 import { LEGS, B2B_LEGS, aeropuertoDeLeg, type LegKey } from "./distances";
 import type { AirportCode } from "./vehicles";
 import { REDONDO_HORAS_CORTESIA } from "./service-limits";
@@ -85,7 +86,12 @@ export function tablasTarifas(): TablasTarifas {
     ),
     horas: Object.fromEntries(DURACIONES.map((h) => [h, bloque(h)])),
     redondo: Object.fromEntries(
-      RUTAS_REDONDO.map((r) => [r.key, redondo(LEGS[r.key].km, LEGS[r.key].min)]),
+      RUTAS_REDONDO.map((r) => [
+        r.key,
+        porCategoria((c) =>
+          precioRedondoForaneo(LEGS[r.key].km, LEGS[r.key].min, c, REDONDO_HORAS_CORTESIA, false, r.key === "sanmiguel"),
+        ),
+      ]),
     ),
     redondoHoraExtra: porCategoria(precioHoraExtraRedondo),
   };

@@ -1,7 +1,8 @@
 import "server-only";
-import { enValleDeBravo } from "@/lib/service-limits";
+import { enSanMiguelDeAllende, enValleDeBravo } from "@/lib/service-limits";
 
-import { BRECHA_MINIMA_AEROPUERTO, calculatePrice, type AirportCode, type Category } from "./booking";
+import { BRECHA_MINIMA_AEROPUERTO, calculatePrice, precioHoraExtraRedondo, precioRedondo, type AirportCode, type Category } from "./booking";
+import { REDONDO_HORAS_CORTESIA, REDONDO_HORAS_MAX } from "./service-limits";
 import { LEGS } from "./distances";
 
 /**
@@ -44,7 +45,59 @@ export function conMinimoValle(precio: number, desdeAeropuerto = false): number 
   return Math.max(precio, minimo);
 }
 
-/** `calculatePrice` de un traslado, con la tarifa fija de la zona o el mínimo de Valle si aplican. */
+/**
+ * MÍNIMOS A SAN MIGUEL DE ALLENDE, con IVA. Decisión del dueño, 31 dic 2026:
+ * ningún traslado sencillo que vaya o venga por menos de $6,800 en Sedan Lite
+ * ni de $17,800 en SUV Lux. Executive y SUV Urban no cambian. Recoger en
+ * terminal suma 5 % en Sedan Lite y $200 en SUV Lux.
+ */
+const MINIMO_SAN_MIGUEL_LITE = 6800;
+const MINIMO_SAN_MIGUEL_LUX = 17800;
+
+export function conMinimoSanMiguel(precio: number, category: Category, desdeAeropuerto = false): number {
+  if (category === "suv") return Math.max(precio, MINIMO_SAN_MIGUEL_LUX + (desdeAeropuerto ? 200 : 0));
+  if (category !== "sedan") return precio;
+  const minimo = desdeAeropuerto
+    ? Math.ceil((MINIMO_SAN_MIGUEL_LITE * BRECHA_MINIMA_AEROPUERTO) / 50) * 50
+    : MINIMO_SAN_MIGUEL_LITE;
+  return Math.max(precio, minimo);
+}
+
+/**
+ * REDONDO A SAN MIGUEL (decisión del dueño, 31 dic 2026): 1.7 veces el
+ * sencillo mínimo en Sedan Lite y 1.45 en SUV Lux. Las horas extra van encima.
+ */
+const FACTOR_REDONDO_SAN_MIGUEL: Partial<Record<Category, number>> = { sedan: 1.7, suv: 1.45 };
+
+export function precioRedondoForaneo(
+  km: number,
+  minutes: number,
+  category: Category,
+  horasEspera: number,
+  airport: boolean,
+  aSanMiguel: boolean,
+): number {
+  const precio = precioRedondo(km, minutes, category, horasEspera, airport);
+  const factor = FACTOR_REDONDO_SAN_MIGUEL[category];
+  if (!aSanMiguel || !factor) return precio;
+  const horas = Math.min(Math.max(horasEspera, REDONDO_HORAS_CORTESIA), REDONDO_HORAS_MAX);
+  const sencillo = conMinimoSanMiguel(0, category);
+  // Recoger en terminal suma lo mismo que en el sencillo, una sola vez.
+  const recargo = airport ? conMinimoSanMiguel(0, category, true) - sencillo : 0;
+  const minimo =
+    Math.round(sencillo * factor) + recargo +
+    (horas - REDONDO_HORAS_CORTESIA) * precioHoraExtraRedondo(category);
+  return Math.max(precio, minimo);
+}
+
+/** El mínimo que le toque a una ruta publicada, si tiene alguno. */
+export function conMinimoRuta(key: string, precio: number, category: Category, desdeAeropuerto = false): number {
+  if (key === "vallebravo") return conMinimoValle(precio, desdeAeropuerto);
+  if (key === "sanmiguel") return conMinimoSanMiguel(precio, category, desdeAeropuerto);
+  return precio;
+}
+
+/** `calculatePrice` de un traslado, con la tarifa fija de la zona o los mínimos foráneos si aplican. */
 export function precioTraslado(
   r: { km: number; minutes: number; origen: string; destino: string },
   category: Category,
@@ -57,7 +110,10 @@ export function precioTraslado(
     r.km <= KM_MAX && enZonaCentro(desdeAeropuerto ? r.destino : r.origen);
   const { km, min } = fija ? LEGS.centro : { km: r.km, min: r.minutes };
   const precio = calculatePrice(km, min, category, "route", 0, desdeAeropuerto, haciaAeropuerto, aeropuerto);
-  return enValleDeBravo(r.origen) || enValleDeBravo(r.destino) ? conMinimoValle(precio, desdeAeropuerto) : precio;
+  if (enValleDeBravo(r.origen) || enValleDeBravo(r.destino)) return conMinimoValle(precio, desdeAeropuerto);
+  if (enSanMiguelDeAllende(r.origen) || enSanMiguelDeAllende(r.destino))
+    return conMinimoSanMiguel(precio, category, desdeAeropuerto);
+  return precio;
 }
 
 export { enValleDeBravo };

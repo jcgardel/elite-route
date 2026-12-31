@@ -510,6 +510,14 @@ export function enValleDeBravo(direccion: string): boolean {
   return /(valle de bravo|avandaro)/.test(a) && !/(ciudad de mexico|mexico city|cdmx)/.test(a);
 }
 
+/** Igual que `enValleDeBravo`: la dirección que resuelve Google. */
+export function enSanMiguelDeAllende(direccion: string): boolean {
+  const a = direccion.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const cps = a.match(/\b\d{5}\b/g);
+  if (cps) return cps.some((cp) => /^377\d\d$/.test(cp));
+  return /san miguel de allende/.test(a) && !/(ciudad de mexico|mexico city|cdmx)/.test(a);
+}
+
 /**
  * SÓLO POR WHATSAPP, decisión del dueño el 27 dic 2026: ningún traslado que
  * vaya o venga de Tepoztlán o Valle de Bravo se paga en línea. La web enseña

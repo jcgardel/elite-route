@@ -29,13 +29,13 @@ export const GOOGLE_PLACE_URL =
 export const GOOGLE_WRITE_REVIEW_URL = `https://search.google.com/local/writereview?placeid=${GOOGLE_PLACE_ID}`;
 
 /**
- * Lo que dice la ficha hoy. Verificado en Google Maps el 1 de diciembre de
- * 2026: 5.0 con 34 reseñas (32 el 17 de octubre). Eran 20 el 27 de agosto y 27
+ * Lo que dice la ficha hoy. Verificado en Google el 1 de enero de 2027:
+ * 5.0 con 43 reseñas (34 el 1 de diciembre de 2026, 32 el 17 de octubre). Eran 20 el 27 de agosto y 27
  * el 7 de septiembre, así que este número envejece solo. Conviene revisarlo cada cierto tiempo — decir menos reseñas de las
  * que hay es regalar prueba social que ya se ganó.
  */
 export const GOOGLE_RATING = "5.0";
-export const GOOGLE_REVIEW_COUNT = 34;
+export const GOOGLE_REVIEW_COUNT = 43;
 
 export type Review = {
   /** Transcrita literalmente de la ficha. */

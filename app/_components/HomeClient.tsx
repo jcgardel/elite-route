@@ -332,6 +332,7 @@ const TX = {
     stPickup: "Pickup", stDestination: "Destination", stOpenItinerary: "Open itinerary",
     stVehicle: "Vehicle", stDistance: "Distance", stDuration: "Duration", stZone: "Zone",
     totalVat: "Total with VAT",
+    desgBase: "Base fare", desgFecha: "High-demand date adjustment", desgEsc: "Guaranteed Escalade", desgUrg: "Urgent service",
     trustPay: "Secure payment with",
     proof1Value: `+${YEARS_OPERATING} YEARS`, proof1Label: "of experience in the sector",
     proof2Value: `+${TRANSFERS_PER_YEAR}`, proof2Label: "trips a year",
@@ -531,6 +532,7 @@ const TX = {
     stPickup: "Recogida", stDestination: "Destino", stOpenItinerary: "Disposición libre",
     stVehicle: "Vehículo", stDistance: "Distancia", stDuration: "Duración", stZone: "Zona",
     totalVat: "Total con IVA",
+    desgBase: "Tarifa base", desgFecha: "Ajuste por alta demanda", desgEsc: "Escalade garantizada", desgUrg: "Servicio urgente",
     trustPay: "Pago seguro con",
     proof1Value: `+${YEARS_OPERATING} AÑOS`, proof1Label: "de experiencia en el sector",
     proof2Value: `+${TRANSFERS_PER_YEAR}`, proof2Label: "viajes por año",
@@ -1516,6 +1518,18 @@ export default function HomeClient({
     return routePrices?.[cat] ?? 0;
   }
   const price = priceFor(category);
+  /** Desglose del total: sólo se pinta cuando difiere de la tarifa base. */
+  const base = precioBase(category);
+  const conFecha = precioEspecialSuv(
+    precioConEvento(base, category, serviceDate, serviceType === "day" ? 10 : serviceType === "hour" ? horasPara(category) : undefined,
+      origin, serviceTime, serviceType === "route" ? km : undefined),
+    category, serviceDate, serviceType === "route", serviceTime,
+  );
+  const conEsc = precioConEscalade(conFecha, category, escalade);
+  const desglose: Array<[string, number]> = price > 0 && base > 0 && price !== base
+    ? ([[t.desgBase, base], [t.desgFecha, conFecha - base], [t.desgEsc, conEsc - conFecha], [t.desgUrg, price - conEsc]] as Array<[string, number]>)
+        .filter(([, v]) => v !== 0)
+    : [];
   /**
    * Lo que suman las horas extra del redondo, YA con los recargos de la fecha
    * y de urgencia: la resta de los dos totales, no la tarifa suelta. La tarifa
@@ -1550,7 +1564,6 @@ export default function HomeClient({
         serviceType === "route"
           ? [t.stDistance, km > 0 ? `${km} km · ${minutes} min` : "—"]
           : [t.stDuration, serviceTypeLabelEs(serviceType, horasServicio)],
-        ...(urgente ? [[t.stUrgent, t.stUrgentValue] as [string, string]] : []),
       ]
     : [
         [t.stServiceType, labelServicio],
@@ -1562,7 +1575,6 @@ export default function HomeClient({
         serviceType === "route"
           ? [t.stDistance, km > 0 ? `${km} km · ${minutes} min` : "—"]
           : [t.stDuration, serviceTypeLabel(serviceType, horasServicio)],
-        ...(urgente ? [[t.stUrgent, t.stUrgentValue] as [string, string]] : []),
       ];
 
   function goStep(n: number) {
@@ -2495,6 +2507,12 @@ export default function HomeClient({
                 <div className="er-summary-row" key={k}>
                   <span className="er-summary-key">{k}</span>
                   <span className="er-summary-val">{v}</span>
+                </div>
+              ))}
+              {desglose.map(([k, v], i) => (
+                <div className="er-summary-row" key={k}>
+                  <span className="er-summary-key">{k}</span>
+                  <span className="er-summary-val">{i > 0 ? (v > 0 ? "+" : "−") : ""}${Math.abs(v).toLocaleString("es-MX")}</span>
                 </div>
               ))}
               <div className="er-summary-row">

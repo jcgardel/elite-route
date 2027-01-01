@@ -77,14 +77,14 @@ const TX = {
     navQuote: "Cotizar",
     navQuoteFull: "Cotizar en SUV Lux",
     kicker: "SUV Lux · Ciudad de México",
-    title: "Suburban High Country y Cadillac Escalade con chofer",
+    title: "Cadillac Escalade o similar con chofer",
     intro: (desde: string) =>
       `Camionetas de última generación, propias y aseguradas, con chofer profesional bilingüe. El precio es fijo, por vehículo y con IVA, y lo ves publicado antes de reservar: desde ${desde} del aeropuerto, sin cobros sorpresa.`,
-    heroAlt: "SUV Lux de Elite Route: Suburban High Country o Cadillac Escalade",
+    heroAlt: "SUV Lux de Elite Route: Cadillac Escalade o similar",
     ctaTop: "Cotizar en SUV Lux",
 
     factModelValue: "Última generación",
-    factModelLabel: "Suburban High Country y Cadillac Escalade, unidades propias",
+    factModelLabel: "Cadillac Escalade o similar, unidades propias",
     factCapValue: `Hasta ${CAPACIDAD.suv.pax} pasajeros`,
     factCapLabel: `y ${CAPACIDAD.suv.maletas} maletas`,
     factPriceValue: "Precio publicado",
@@ -101,7 +101,7 @@ const TX = {
     hourRow: (h: number) => (h === MIN_HORAS ? `${h} horas (mínimo)` : `${h} horas`),
     dayRow: `Día completo · ${DIA_COMPLETO} horas`,
     escaladeNote: (pct: number) =>
-      `La reserva es por categoría: te llega la Suburban o la Escalade según disponibilidad. Si quieres la Escalade garantizada, márcala al cotizar (+${pct}%).`,
+      `La reserva es por categoría: te llega una Escalade o similar según disponibilidad. Si quieres la Escalade garantizada, márcala al cotizar (+${pct}%).`,
     allRates: "Todas las tarifas",
 
     includedTitle: "Qué incluye el precio",
@@ -129,11 +129,11 @@ const TX = {
     faqs: (d: { aicm: string; h: string; pct: number }): ReadonlyArray<readonly [string, string]> => [
       [
         "¿Qué camionetas son?",
-        "Suburban High Country y Cadillac Escalade, unidades propias y aseguradas, con monitoreo GPS. Se reserva la categoría SUV Lux y la unidad se asigna según disponibilidad.",
+        "Cadillac Escalade o similar, unidades propias y aseguradas, con monitoreo GPS. Se reserva la categoría SUV Lux y la unidad se asigna según disponibilidad.",
       ],
       [
         "¿Puedo pedir que me toque la Escalade?",
-        `Sí. Al cotizar en SUV Lux marca "Garantizar Cadillac Escalade" y se suma el ${d.pct}% al precio. Sin esa opción te puede tocar cualquiera de las dos.`,
+        `Sí. Al cotizar en SUV Lux marca "Garantizar Cadillac Escalade" y se suma el ${d.pct}% al precio. Sin esa opción te puede tocar una unidad similar.`,
       ],
       [
         "¿Cuánto cuesta una Suburban con chofer en la CDMX?",
@@ -180,14 +180,14 @@ const TX = {
     navQuote: "Quote",
     navQuoteFull: "Get a quote in SUV Lux",
     kicker: "SUV Lux · Mexico City",
-    title: "Suburban High Country and Cadillac Escalade with a chauffeur",
+    title: "Cadillac Escalade or similar with a chauffeur",
     intro: (desde: string) =>
       `Latest-generation SUVs, our own and insured, with a professional bilingual chauffeur. The price is fixed, per vehicle and VAT included, and you see it published before you book: from ${desde} MXN from the airport, no surprise charges.`,
-    heroAlt: "Elite Route SUV Lux: Suburban High Country or Cadillac Escalade",
+    heroAlt: "Elite Route SUV Lux: Cadillac Escalade or similar",
     ctaTop: "Get a quote in SUV Lux",
 
     factModelValue: "Latest generation",
-    factModelLabel: "Suburban High Country and Cadillac Escalade, our own vehicles",
+    factModelLabel: "Cadillac Escalade or similar, our own vehicles",
     factCapValue: `Up to ${CAPACIDAD.suv.pax} passengers`,
     factCapLabel: `and ${CAPACIDAD.suv.maletas} bags`,
     factPriceValue: "Published price",
@@ -204,7 +204,7 @@ const TX = {
     hourRow: (h: number) => (h === MIN_HORAS ? `${h} hours (minimum)` : `${h} hours`),
     dayRow: `Full day · ${DIA_COMPLETO} hours`,
     escaladeNote: (pct: number) =>
-      `You book the category: you get the Suburban or the Escalade depending on availability. To guarantee the Escalade, tick it when you get a quote (+${pct}%).`,
+      `You book the category: you get an Escalade or similar depending on availability. To guarantee the Escalade, tick it when you get a quote (+${pct}%).`,
     allRates: "All rates",
 
     includedTitle: "What the price includes",
@@ -232,11 +232,11 @@ const TX = {
     faqs: (d: { aicm: string; h: string; pct: number }): ReadonlyArray<readonly [string, string]> => [
       [
         "Which SUVs are they?",
-        "Suburban High Country and Cadillac Escalade, our own insured vehicles with GPS monitoring. You book the SUV Lux category and the vehicle is assigned according to availability.",
+        "Cadillac Escalade or similar, our own insured vehicles with GPS monitoring. You book the SUV Lux category and the vehicle is assigned according to availability.",
       ],
       [
         "Can I make sure I get the Escalade?",
-        `Yes. When you get a quote in SUV Lux, tick "Guarantee the Cadillac Escalade" and ${d.pct}% is added to the price. Without it you may get either one.`,
+        `Yes. When you get a quote in SUV Lux, tick "Guarantee the Cadillac Escalade" and ${d.pct}% is added to the price. Without it you may get a similar vehicle.`,
       ],
       [
         "How much is a Suburban with a driver in Mexico City?",

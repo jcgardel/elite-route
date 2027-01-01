@@ -117,7 +117,7 @@ ${rutas}
 - ${link("Teotihuacan day trip", "teotihuacan")} (Spanish: ${url("es", "teotihuacan")})
 - ${link("Mexico City airport: Terminal 1 or 2", "guideTerminals")} (Spanish: ${url("es", "guideTerminals")})
 - ${link("Fleet", "fleet")} (Spanish: ${url("es", "fleet")})
-- ${link("Luxury SUV with chauffeur: Suburban High Country and Cadillac Escalade", "suvLux")} (Spanish: ${url("es", "suvLux")})
+- ${link("Luxury SUV with chauffeur: Cadillac Escalade or similar", "suvLux")} (Spanish: ${url("es", "suvLux")})
 - ${link("Terms", "terms")} (Spanish: ${url("es", "terms")})
 `;
 

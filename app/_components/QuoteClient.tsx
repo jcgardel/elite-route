@@ -1,5 +1,6 @@
 "use client";
 
+import { vehicleTag } from "@/lib/vehicles";
 import { track } from "@/lib/analytics";
 import { useState, useRef } from "react";
 import Link from "next/link";
@@ -184,9 +185,10 @@ type ServiceRowProps = {
   onRemove: (id: number) => void;
   t: Copy;
   tablas: TablasQuote;
+  lang: Lang;
 };
 
-function ServiceRow({ service: s, index, showRemove, isLoaded, onUpdate, onRemove, t, tablas }: ServiceRowProps) {
+function ServiceRow({ service: s, index, showRemove, isLoaded, onUpdate, onRemove, t, tablas, lang }: ServiceRowProps) {
   const originAcRef = useRef<google.maps.places.Autocomplete | null>(null);
   const destAcRef   = useRef<google.maps.places.Autocomplete | null>(null);
   const originInputRef = useRef<HTMLInputElement>(null);
@@ -367,7 +369,7 @@ function ServiceRow({ service: s, index, showRemove, isLoaded, onUpdate, onRemov
           <label>{t.vehicle}</label>
           <select value={s.vehiculo} onChange={(e) => onUpdate(s.id, { vehiculo: e.target.value as Category })}>
             {VEHICLES.map((v) => (
-              <option key={v.key} value={v.key}>{v.label} — {v.sub}</option>
+              <option key={v.key} value={v.key}>{v.label} — {vehicleTag(v.key, lang)}</option>
             ))}
           </select>
         </div>
@@ -700,6 +702,7 @@ export default function QuoteClient({
 
                 {services.map((s, idx) => (
                   <ServiceRow
+                    lang={lang}
                     key={s.id}
                     service={s}
                     index={idx}

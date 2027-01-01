@@ -1,4 +1,5 @@
 import { MIN_ADVANCE_HOURS, URGENTE_HORAS, RECARGO_URGENTE_PCT } from "@/lib/politicas";
+import { vehicleTag } from "@/lib/vehicles";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "./SiteChrome";
 import { calculatePrice } from "@/lib/booking";
@@ -513,7 +514,7 @@ export default function ExecutivePage({ lang }: { lang: Lang }) {
                   />
                   <div className="ex-fleet-meta">
                     <div className="ex-fleet-name">{v.name}</div>
-                    <div className="ex-fleet-cap">{v.tag} {t.orEquivalent}</div>
+                    <div className="ex-fleet-cap">{vehicleTag(k, lang, t.orEquivalent)}</div>
                     <div className="ex-fleet-cap">{lang === "es" ? v.capEs : v.cap}</div>
                     {nota && <div className="ex-fleet-note">{nota}</div>}
                   </div>

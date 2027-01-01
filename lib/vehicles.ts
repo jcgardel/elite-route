@@ -143,9 +143,15 @@ export const vehicles: Record<
     cap: cap("suv"),
     capEs: capEs("suv"),
     // 16 nov 2026: dos unidades propias. La Escalade se puede garantizar (+20 %).
-    tag: "Suburban High Country · Cadillac Escalade",
+    tag: "Cadillac Escalade",
   },
 };
+
+/** 31 dic 2026: SUV Lux se presenta como "Cadillac Escalade o similar". */
+export function vehicleTag(c: Category, lang: string, equivalente = "") {
+  const resto = c === "suv" ? (lang === "es" ? "o similar" : "or similar") : equivalente;
+  return resto ? `${vehicles[c].tag} ${resto}` : vehicles[c].tag;
+}
 
 /** Clasifica por distancia, no por precio: sólo dice en qué zona cae la ruta. */
 export function detectZone(km: number): Zone {

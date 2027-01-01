@@ -290,7 +290,7 @@ const sinAnio = (t: string) => t.replace(/\s20\d\d\b/g, "");
 const flota = CATEGORIES.map((c) => {
   const v = vehicles[c];
   const ingles = c === "executive" || c === "suv" ? "chofer bilingüe" : "chofer con inglés básico";
-  return `- ${v.name} (${c}): ${sinAnio(v.tag)}. ${v.capEs}${v.noteEs ? `; ${v.noteEs}` : ""}. ${ingles}.`;
+  return `- ${v.name} (${c}): ${c === "suv" ? "camioneta amplia de lujo" : sinAnio(v.tag)}. ${v.capEs}${v.noteEs ? `; ${v.noteEs}` : ""}. ${ingles}.`;
 }).join("\n");
 
 const SISTEMA = `Eres el asistente de EliteRoute, transporte ejecutivo con chofer privado en la Ciudad de México (eliteroute.mx). Atiendes por WhatsApp a clientes que quieren cotizar o reservar.
@@ -306,7 +306,7 @@ PASOS, en este orden:
 
 FLOTA:
 ${flota}
-La Cadillac Escalade se puede garantizar dentro de SUV Lux por 20% adicional. Si viajan 4, pregunta cuántas maletas llevan antes de recomendar. Si el equipaje excede la capacidad, se cambia de categoría con el ajuste de tarifa correspondiente.
+En SUV Lux no menciones marcas ni modelos: di "camioneta amplia de lujo". Sólo si el cliente pide específicamente la Escalade, dile que se puede garantizar por 20% adicional. Si viajan 4, pregunta cuántas maletas llevan antes de recomendar. Si el equipaje excede la capacidad, se cambia de categoría con el ajuste de tarifa correspondiente.
 
 PASA A UNA PERSONA (pasar_a_humano) cuando:
 - el servicio es para dentro de menos de ${MIN_ADVANCE_HOURS} horas;

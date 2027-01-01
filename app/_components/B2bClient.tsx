@@ -1,5 +1,6 @@
 "use client";
 
+import { vehicleTag } from "@/lib/vehicles";
 import Link from "next/link";
 import { vehicles, CATEGORIES, DISPLAY_ORDER, type Category } from "@/lib/vehicles";
 import { GOOGLE_PLACE_URL, GOOGLE_RATING, GOOGLE_REVIEW_COUNT, REVIEWS } from "@/lib/social-proof";
@@ -553,7 +554,7 @@ export default function B2bClient({
                       <tr key={i} style={{borderBottom:"1px solid #1a1a1a"}}>
                         <td style={{padding:"14px",color:"#fff"}}>
                           <div style={{fontWeight:600,marginBottom:"2px"}}>{c.cat}</div>
-                          <div style={{color:"#B4B4AF",fontSize:"11px"}}>{c.sub}</div>
+                          <div style={{color:"#B4B4AF",fontSize:"11px"}}>{vehicleTag(c.key, lang)}</div>
                         </td>
                         <td style={{textAlign:"right",padding:"14px",color:"#C8A46B",fontWeight:600,fontVariantNumeric:"tabular-nums"}}>{celdaRuta(tablas, section.code, "polanco", c.key)}</td>
                         <td style={{textAlign:"right",padding:"14px",color:"#C8A46B",fontWeight:600,fontVariantNumeric:"tabular-nums"}}>{celdaRuta(tablas, section.code, "santafe", c.key)}</td>
@@ -585,7 +586,7 @@ export default function B2bClient({
                     <tr key={i} style={{borderBottom:"1px solid #1a1a1a"}}>
                       <td style={{padding:"14px",color:"#fff"}}>
                         <div style={{fontWeight:600,marginBottom:"2px"}}>{c.cat}</div>
-                        <div style={{color:"#B4B4AF",fontSize:"11px"}}>{c.sub}</div>
+                        <div style={{color:"#B4B4AF",fontSize:"11px"}}>{vehicleTag(c.key, lang)}</div>
                       </td>
                       <td style={{textAlign:"right",padding:"14px",color:"#BFC3C8",fontWeight:400,fontVariantNumeric:"tabular-nums"}}>
                         {mxn(tablas.tarifaHora[c.key])}
@@ -633,7 +634,7 @@ export default function B2bClient({
                   />
                   <div className="b-fleet-meta">
                     <div className="b-fleet-name">{v.name}</div>
-                    <div className="b-fleet-cap">{v.tag} {t.orEquivalent}</div>
+                    <div className="b-fleet-cap">{vehicleTag(k, lang, t.orEquivalent)}</div>
                     <div className="b-fleet-cap">{lang === "es" ? v.capEs : v.cap}</div>
                     {note && <div className="b-fleet-note">{note}</div>}
                   </div>

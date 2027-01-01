@@ -1,5 +1,6 @@
 "use client";
 
+import { vehicleTag } from "@/lib/vehicles";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import BrandMark from "./BrandMark";
 import { path, type Lang } from "@/lib/i18n";
@@ -2270,7 +2271,7 @@ export default function HomeClient({
                     <div className="er-vehicle-overlay"/>
                     <div className="er-vehicle-content">
                       <div className="er-vehicle-name">{vehicles[cat].name}</div>
-                      <div className="er-vehicle-tag">{vehicles[cat].tag}</div>
+                      <div className="er-vehicle-tag">{vehicleTag(cat, lang)}</div>
                       <div className="er-vehicle-cap">{capFor(cat)}</div>
                       {noteFor(cat) && <div className="er-vehicle-cap">{noteFor(cat)}</div>}
                       {bloqueada && <div className="er-vehicle-cap">{t.notAvailable}</div>}
@@ -2482,7 +2483,7 @@ export default function HomeClient({
               <img src={vehicleThumbs[category]} alt="" width={120} height={68} loading="lazy" decoding="async" />
               <div>
                 <div className="er-pick-name">{vehicles[category].name}</div>
-                <div className="er-pick-tag">{vehicles[category].tag}</div>
+                <div className="er-pick-tag">{vehicleTag(category, lang)}</div>
                 <div className="er-pick-cap">{capFor(category)}</div>
                 {noteFor(category) && <div className="er-pick-cap">{noteFor(category)}</div>}
               </div>
@@ -2679,7 +2680,7 @@ export default function HomeClient({
                       />
                       <span className="er-cat-body">
                         <span className="er-cat-name">{vehicles[k].name}</span>
-                        <span className="er-cat-tag">{vehicles[k].tag}</span>
+                        <span className="er-cat-tag">{vehicleTag(k, lang)}</span>
                         <span className="er-cat-specs">
                           <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>{paxConMaletas(k)} {t.catPax}</span>
                           <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 7V4h6v3M9 20v1M15 20v1"/></svg>{CAPACIDAD[k].maletas} {t.catBags}</span>

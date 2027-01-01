@@ -299,7 +299,7 @@ const TX = {
     alertCapacity: (cat: string, capacidad: string, cabe: string) =>
       `${cat} takes ${capacidad}. For what you entered, choose ${cabe}.`,
     escLabel: "Guarantee the Cadillac Escalade",
-    escHelp: (pct: number) => `+${pct}% on the SUV Lux fare. Without it, we assign the Suburban High Country or the Cadillac Escalade depending on availability.`,
+    escHelp: (pct: number) => `+${pct}% on the SUV Lux fare. Without it, we assign a Cadillac Escalade or similar depending on availability.`,
     escVehicle: "SUV Lux · Cadillac Escalade guaranteed",
     rtTitle: "Want to come back the same day?",
     rtLabel: "Round trip with the chauffeur waiting",
@@ -499,7 +499,7 @@ const TX = {
     alertCapacity: (cat: string, capacidad: string, cabe: string) =>
       `En ${cat} caben ${capacidad}. Para lo que indicaste, elige ${cabe}.`,
     escLabel: "Garantizar Cadillac Escalade",
-    escHelp: (pct: number) => `+${pct}% sobre la tarifa de SUV Lux. Sin esta opción asignamos la Suburban High Country o la Cadillac Escalade según disponibilidad.`,
+    escHelp: (pct: number) => `+${pct}% sobre la tarifa de SUV Lux. Sin esta opción asignamos una Cadillac Escalade o similar según disponibilidad.`,
     escVehicle: "SUV Lux · Cadillac Escalade garantizada",
     rtTitle: "¿Quieres regresar el mismo día?",
     rtLabel: "Viaje redondo con el chofer esperándote",

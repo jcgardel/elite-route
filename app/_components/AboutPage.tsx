@@ -1,4 +1,5 @@
 import { ESPERA_AEROPUERTO_MIN } from "@/lib/politicas";
+import { vehicleTag } from "@/lib/vehicles";
 import Link from "next/link";
 import BrandMark from "./BrandMark";
 import LangToggle from "./LangToggle";
@@ -282,7 +283,7 @@ export default function AboutPage({ lang }: { lang: Lang }) {
             {DISPLAY_ORDER.map((c) => (
               <li key={c}>
                 <h3 className="ab-fleet-t">{vehicles[c].name}</h3>
-                <p className="ab-fleet-m">{vehicles[c].tag}</p>
+                <p className="ab-fleet-m">{vehicleTag(c, lang)}</p>
                 <p className="ab-fleet-c">{lang === "es" ? vehicles[c].capEs : vehicles[c].cap}</p>
               </li>
             ))}

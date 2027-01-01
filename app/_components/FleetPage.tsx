@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { vehicleTag } from "@/lib/vehicles";
 import { SiteFooter, SiteHeader } from "./SiteChrome";
 import { calculatePrice } from "@/lib/booking";
 import { CATEGORIES, DISPLAY_ORDER, vehicles, type Category } from "@/lib/vehicles";
@@ -490,7 +491,7 @@ export default function FleetPage({ lang }: { lang: Lang }) {
                 <h2 className="fl-cat-name">{v.name}</h2>
                 <span className="fl-cat-from">{t.fromLabel} {mxn(desde(k))}</span>
               </div>
-              <p className="fl-cat-models">{v.tag} {t.orEquivalent}</p>
+              <p className="fl-cat-models">{vehicleTag(k, lang, t.orEquivalent)}</p>
               <p className="fl-cat-cap">{es ? v.capEs : v.cap}</p>
               {nota && <p className="fl-cat-note">{nota}</p>}
 

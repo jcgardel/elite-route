@@ -518,6 +518,14 @@ export function enSanMiguelDeAllende(direccion: string): boolean {
   return /san miguel de allende/.test(a) && !/(ciudad de mexico|mexico city|cdmx)/.test(a);
 }
 
+/** Ciudad de Puebla y zona conurbada (CP 72xxx), de la dirección que resuelve Google. */
+export function enPuebla(direccion: string): boolean {
+  const a = direccion.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const cps = a.match(/\b\d{5}\b/g);
+  if (cps) return cps.some((cp) => /^72\d{3}$/.test(cp));
+  return /\bpuebla\b/.test(a) && !/(ciudad de mexico|mexico city|cdmx)/.test(a);
+}
+
 /**
  * SÓLO POR WHATSAPP, decisión del dueño el 27 dic 2026: ningún traslado que
  * vaya o venga de Tepoztlán o Valle de Bravo se paga en línea. La web enseña

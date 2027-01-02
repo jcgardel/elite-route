@@ -28,7 +28,7 @@ import {
   horasHastaServicio,
 } from "./booking-form";
 import { lookupRouteDistance } from "./distance";
-import { enSanMiguelDeAllende } from "./service-limits";
+import { enPuebla, enSanMiguelDeAllende } from "./service-limits";
 import { precioRedondoForaneo, precioTraslado } from "./zona-centro";
 import { HORAS_MAX, HORAS_MIN } from "./rate-tables";
 import {
@@ -267,7 +267,8 @@ export async function cotizar(
   const price = conRecargoUrgente(precioConEscalade(precioEspecialSuv(precioConEvento(
     quiereRedondo
       ? precioRedondoForaneo(km, minutes, category, horasEspera, airportPickup,
-          [origin, destination].some((d) => enSanMiguelDeAllende(d)))
+          [origin, destination].some((d) => enSanMiguelDeAllende(d)),
+          [origin, destination].some((d) => enPuebla(d)))
       : serviceType === "route"
         ? precioTraslado(medida, category, airportPickup, haciaAeropuerto, airportCodeOf(airportPickup ? origin : destination))
         : calculatePrice(km, minutes, category, serviceType, rentalHours, airportPickup),

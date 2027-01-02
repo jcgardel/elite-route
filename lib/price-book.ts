@@ -89,7 +89,7 @@ export function tablasTarifas(): TablasTarifas {
       RUTAS_REDONDO.map((r) => [
         r.key,
         porCategoria((c) =>
-          precioRedondoForaneo(LEGS[r.key].km, LEGS[r.key].min, c, REDONDO_HORAS_CORTESIA, false, r.key === "sanmiguel"),
+          precioRedondoForaneo(LEGS[r.key].km, LEGS[r.key].min, c, REDONDO_HORAS_CORTESIA, false, r.key === "sanmiguel", r.key === "puebla"),
         ),
       ]),
     ),

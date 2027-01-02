@@ -69,6 +69,8 @@ export function conMinimoSanMiguel(precio: number, category: Category, desdeAero
  * y el redondo tampoco. Recoger en terminal suma 5 %.
  */
 const MINIMO_PUEBLA_LITE = 3750;
+/** Redondo en Sedan Lite: sube en la misma proporción que el sencillo ($4,900 → $5,650). */
+const REDONDO_PUEBLA_LITE = 5650;
 /** Sólo foráneos: un traslado local dentro de Puebla no lleva este mínimo. */
 const KM_FORANEO_PUEBLA = 90;
 
@@ -93,8 +95,15 @@ export function precioRedondoForaneo(
   horasEspera: number,
   airport: boolean,
   aSanMiguel: boolean,
+  aPuebla = false,
 ): number {
-  const precio = precioRedondo(km, minutes, category, horasEspera, airport);
+  let precio = precioRedondo(km, minutes, category, horasEspera, airport);
+  if (aPuebla && category === "sedan" && km > KM_FORANEO_PUEBLA) {
+    const horas = Math.min(Math.max(horasEspera, REDONDO_HORAS_CORTESIA), REDONDO_HORAS_MAX);
+    const recargo = airport ? conMinimoPuebla(0, category, true) - MINIMO_PUEBLA_LITE : 0;
+    precio = Math.max(precio, REDONDO_PUEBLA_LITE + recargo +
+      (horas - REDONDO_HORAS_CORTESIA) * precioHoraExtraRedondo(category));
+  }
   const factor = FACTOR_REDONDO_SAN_MIGUEL[category];
   if (!aSanMiguel || !factor) return precio;
   const horas = Math.min(Math.max(horasEspera, REDONDO_HORAS_CORTESIA), REDONDO_HORAS_MAX);

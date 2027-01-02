@@ -1,5 +1,5 @@
 import "server-only";
-import { enSanMiguelDeAllende, enValleDeBravo } from "@/lib/service-limits";
+import { enPuebla, enSanMiguelDeAllende, enValleDeBravo } from "@/lib/service-limits";
 
 import { BRECHA_MINIMA_AEROPUERTO, calculatePrice, precioHoraExtraRedondo, precioRedondo, type AirportCode, type Category } from "./booking";
 import { REDONDO_HORAS_CORTESIA, REDONDO_HORAS_MAX } from "./service-limits";
@@ -64,6 +64,23 @@ export function conMinimoSanMiguel(precio: number, category: Category, desdeAero
 }
 
 /**
+ * MÍNIMO CDMX ↔ PUEBLA EN SEDAN LITE, con IVA. Decisión del dueño, 2 ene 2027:
+ * ningún traslado sencillo por menos de $3,750. Las demás categorías no cambian
+ * y el redondo tampoco. Recoger en terminal suma 5 %.
+ */
+const MINIMO_PUEBLA_LITE = 3750;
+/** Sólo foráneos: un traslado local dentro de Puebla no lleva este mínimo. */
+const KM_FORANEO_PUEBLA = 90;
+
+export function conMinimoPuebla(precio: number, category: Category, desdeAeropuerto = false): number {
+  if (category !== "sedan") return precio;
+  const minimo = desdeAeropuerto
+    ? Math.ceil((MINIMO_PUEBLA_LITE * BRECHA_MINIMA_AEROPUERTO) / 50) * 50
+    : MINIMO_PUEBLA_LITE;
+  return Math.max(precio, minimo);
+}
+
+/**
  * REDONDO A SAN MIGUEL (decisión del dueño, 31 dic 2026): 1.7 veces el
  * sencillo mínimo en Sedan Lite y 1.45 en SUV Lux. Las horas extra van encima.
  */
@@ -93,6 +110,7 @@ export function precioRedondoForaneo(
 /** El mínimo que le toque a una ruta publicada, si tiene alguno. */
 export function conMinimoRuta(key: string, precio: number, category: Category, desdeAeropuerto = false): number {
   if (key === "vallebravo") return conMinimoValle(precio, desdeAeropuerto);
+  if (key === "puebla") return conMinimoPuebla(precio, category, desdeAeropuerto);
   if (key === "sanmiguel") return conMinimoSanMiguel(precio, category, desdeAeropuerto);
   return precio;
 }
@@ -113,6 +131,8 @@ export function precioTraslado(
   if (enValleDeBravo(r.origen) || enValleDeBravo(r.destino)) return conMinimoValle(precio, desdeAeropuerto);
   if (enSanMiguelDeAllende(r.origen) || enSanMiguelDeAllende(r.destino))
     return conMinimoSanMiguel(precio, category, desdeAeropuerto);
+  if (r.km > KM_FORANEO_PUEBLA && (enPuebla(r.origen) || enPuebla(r.destino)))
+    return conMinimoPuebla(precio, category, desdeAeropuerto);
   return precio;
 }
 
